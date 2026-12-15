@@ -3,11 +3,14 @@
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sess={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}};
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+store.set('hr-mirror',null);
 const PAGE=document.body.dataset.page||'home';
 const M=HR.MENU,MP=Object.fromEntries(M.map(m=>[m.k,m]));
 const href=(k,s)=>`${k}.html${s?'#'+s:''}`;
-const IC={photo:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',menu:'<path d="M3 6h18M3 12h18M3 18h18"/>',home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',up:'<path d="M6 15l6-6 6 6"/>',print:'<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/>',share:'<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>'};
+{const t=(()=>{try{return localStorage.getItem('hr-theme')}catch(e){return null}})();if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}
+const IC={moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',photo:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',menu:'<path d="M3 6h18M3 12h18M3 18h18"/>',home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',up:'<path d="M6 15l6-6 6 6"/>',print:'<path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/>',share:'<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>'};
 const svg=(k,s=22,c='currentColor',w=2)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 const LOGO='<svg width="44" height="44" viewBox="0 0 40 40" aria-hidden="true"><circle class="lgbg" cx="20" cy="20" r="19" fill="#0B2E2E"/><circle cx="22" cy="15" r="8.5" fill="#efe6cf"/><path d="M6 21h22M11 26h24" stroke="#b9ccc8" stroke-width="2.6" stroke-linecap="round"/><circle cx="13" cy="31.5" r="2" fill="#E0480F"/></svg>';
 
@@ -18,7 +21,7 @@ $('hr-head').outerHTML=`<a class="skip" href="#main">본문 바로가기</a>
 <header class="hd"><div class="in">
 <a class="logo" href="index.html">${LOGO}<span><b>해령시 안개관리공단</b><small>Haeryeong Fog Authority</small></span></a>
 <div class="util"><span id="mem"></span>${PAGE==='en'?'<a class="ul" href="index.html" lang="ko">한국어</a>':'<a class="ul" href="english.html" lang="en">ENGLISH</a>'}
-<div class="fs" role="group" aria-label="글자크기">글자크기<button type="button" id="fsUp" aria-label="글자 크게">＋</button><button type="button" id="fsDn" aria-label="글자 작게">－</button></div></div>
+<div class="fs" role="group" aria-label="글자크기">글자크기<button type="button" id="fsUp" aria-label="글자 크게">＋</button><button type="button" id="fsDn" aria-label="글자 작게">－</button></div><button type="button" class="thb" aria-label="어두운 화면으로 보기"></button></div>
 <div class="acts"><button type="button" class="mbtn" data-search aria-label="통합검색">${svg('search')}</button><button type="button" class="mbtn" id="drOpen" aria-label="전체메뉴 열기">${svg('menu')}</button></div>
 </div></header>
 <nav class="gnb" id="gnb" aria-label="주 메뉴"><div class="in">
@@ -29,7 +32,7 @@ $('hr-head').outerHTML=`<a class="skip" href="#main">본문 바로가기</a>
 <div class="drawer" id="drawer" aria-hidden="true"><div class="dim" data-drclose></div><div class="pn" role="dialog" aria-label="전체메뉴">
 <div class="top"><div class="mm" id="dmem"></div><button type="button" data-drclose aria-label="닫기" style="font-size:24px;width:40px">×</button></div>
 ${vis.map(m=>`<details${m.k===PAGE?' open':''}><summary>${m.t}</summary>${m.sub.map(([s,t])=>`<a href="${href(m.k,s)}">${t}</a>`).join('')}</details>`).join('')}
-<div style="padding:16px 18px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><a class="btn ln sm" href="${PAGE==='en'?'index.html':'english.html'}">${PAGE==='en'?'한국어':'ENGLISH'}</a><div class="fs" role="group" aria-label="글자크기">글자크기<button type="button" class="fsU" aria-label="글자 크게">＋</button><button type="button" class="fsD" aria-label="글자 작게">－</button></div></div>
+<div style="padding:16px 18px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><a class="btn ln sm" href="${PAGE==='en'?'index.html':'english.html'}">${PAGE==='en'?'한국어':'ENGLISH'}</a><div class="fs" role="group" aria-label="글자크기">글자크기<button type="button" class="fsU" aria-label="글자 크게">＋</button><button type="button" class="fsD" aria-label="글자 작게">－</button></div><button type="button" class="thb btn ln sm" aria-label="어두운 화면으로 보기"></button></div>
 </div></div>`;
 
 $('hr-foot').outerHTML=`<div class="rel"><div class="in"><b>관련 사이트</b>${['해령시청','해령항만공사','해령기상대','해령시 소방본부','등대보존회'].map(s=>`<a href="#" data-dummy>${s}</a>`).join('')}</div></div>
@@ -93,6 +96,10 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-dummy]');i
 let fsz=+store.get('hr-fs')||100;
 const setFs=v=>{fsz=Math.min(130,Math.max(90,v));document.body.style.fontSize=(15*fsz/100)+'px';store.set('hr-fs',fsz)};
 setFs(fsz);
+{const mq=matchMedia('(prefers-color-scheme: dark)');const cur=()=>document.documentElement.dataset.theme||(mq.matches?'dark':'light');
+ const paint=()=>{const d=cur()==='dark';document.querySelectorAll('.thb').forEach(b=>{b.innerHTML=svg(d?'sun':'moon',16)+'<span>'+(d?'밝은 화면':'어두운 화면')+'</span>';b.setAttribute('aria-label',d?'밝은 화면으로 보기':'어두운 화면으로 보기');b.setAttribute('aria-pressed',d)})};
+ document.querySelectorAll('.thb').forEach(b=>b.addEventListener('click',()=>{const n=cur()==='dark'?'light':'dark';document.documentElement.dataset.theme=n;store.set('hr-theme',n);paint()}));
+ mq.addEventListener?.('change',paint);paint()}
 document.querySelectorAll('#fsUp,.fsU').forEach(b=>b.addEventListener('click',()=>setFs(fsz+10)));
 document.querySelectorAll('#fsDn,.fsD').forEach(b=>b.addEventListener('click',()=>setFs(fsz-10)));
 const tt=$('totop');addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>600),{passive:true});tt.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
@@ -172,12 +179,12 @@ HR.applyMirror=(on,announce=true)=>{const de=document.documentElement;de.classLi
  document.title=on?document.title.replace('해령시 안개관리공단','역해령 안개관리공단'):document.title.replace('역해령 안개관리공단','해령시 안개관리공단');
  HR.mirrorHooks.forEach(f=>f(on));
  if(announce)info(on?'역해령에 오신 것을 환영합니다':'이쪽 해령입니다',on?'이곳은 수면 아래의 안개관리공단입니다. 돌아가려면 화면 아래 버튼을 누르거나 검색창에 다시 34-0333을 입력하세요.':'저쪽 누리집에서 돌아왔습니다. 오늘 밤 이름을 불려도 대답하지 마십시오.')};
-HR.mirror=()=>{const on=store.get('hr-mirror')!=='1';store.set('hr-mirror',on?'1':null);
+HR.mirror=()=>{const on=sess.get('hr-mirror')!=='1';sess.set('hr-mirror',on?'1':null);
  if(RM){HR.applyMirror(on);return}
  wo.classList.remove('go');void wo.offsetWidth;wo.classList.add('go');
  setTimeout(()=>HR.applyMirror(on),900)};
 mx.querySelector('.mxb').addEventListener('click',()=>HR.mirror());
-const _route=()=>{if(store.get('hr-mirror')==='1')setTimeout(()=>HR.applyMirror(true,false),0)};addEventListener('hashchange',_route);
+const _route=()=>{if(sess.get('hr-mirror')==='1')setTimeout(()=>HR.applyMirror(true,false),0)};addEventListener('hashchange',_route);
 
 /* ---------- english page ---------- */
 function english(){const lv=['Clear','Haze','Mist','Dense fog','White Night'],ds=['Normal Haeryeong.','Strange lights appear on the water. Animals notice first.','Small objects and voices cross over.','Human-sized arrivals. Coastal road and old town closed.','Both cities overlap for 33 minutes. The sky turns bright at night.'];
@@ -345,7 +352,7 @@ function sub(){const m=MP[PAGE];if(!m)return;
 <div class="in sub"><aside class="lnb" aria-label="${m.t} 하위메뉴"><h2>${m.t}</h2><ul>${m.sub.map(([s,t])=>`<li><a href="#${s}" data-s="${s}">${t}</a></li>`).join('')}</ul></aside>
 <div class="cnt"><h3 class="pt" id="pt"></h3>${m.sub.map(([s])=>`<section data-v="${s}" hidden></section>`).join('')}<section data-v="post" hidden></section></div></div>`;
  $('shareBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href);info('주소 복사','현재 페이지 주소를 복사했습니다.')}catch(e){info('주소 복사','이 환경에서는 복사가 막혀 있습니다.')}});
- $('printBtn').addEventListener('click',()=>{try{print()}catch(e){}info('인쇄','인쇄 창이 열리지 않으면 브라우저 메뉴의 인쇄를 이용해 주십시오. 인쇄 시 메뉴와 푸터는 자동으로 빠집니다.')});
+ $('printBtn').addEventListener('click',()=>info('인쇄','현재 누리집 인쇄 서비스는 점검 중입니다. 이용에 불편을 드려 죄송합니다.'));
  const done={};
  const route=()=>{let h=decodeURIComponent(location.hash.slice(1));let key=m.sub.some(s=>s[0]===h)?h:m.sub[0][0],title;
   const secs=main.querySelectorAll('[data-v]');
@@ -437,7 +444,7 @@ function home(){
  $('rules').innerHTML=HR.RULES.slice(0,4).map((r,i)=>`<div><small>수칙 ${i+1}</small><b>${r[0]}</b><p>${r[1]}</p></div>`).join('');
  const VS0=[['해령시 안개관리공단','안개가 걷힐 때까지,<br>해령은 우리가 지킵니다','짙은 안개가 끼는 밤에도 시민의 내일이 평소와 같도록, 공단이 곁에 있겠습니다.','about.html#greeting','인사말 보기'],['오늘의 안개 예보','오늘 새벽 03:10,<br>백야가 예보되었습니다','해안도로와 구도심 일대가 통제됩니다. 창밖이 낮처럼 밝아도 지금은 새벽입니다.','fog.html#forecast','예보 자세히 보기'],['2026 제34기 공개채용','안개를 두려워하지 않는<br>당신을 기다립니다','최종 합격자 발표가 났습니다. 합격자는 수험번호를 확인해 주십시오.','recruit.html#result','합격자 확인']];
  const VSM=[['역해령 안개관리공단','안개가 걷히지 않도록,<br>해령은 우리가 지킵니다','이쪽의 밤은 낮보다 밝습니다. 저쪽 시민의 내일은 이쪽에서 정합니다.','about.html#greeting','인사말 보기'],['오늘의 안개 예보','오늘 하루 종일,<br>백야가 계속됩니다','통제는 없습니다. 창밖을 보셔도 괜찮습니다. 이쪽에서는.','fog.html#forecast','예보 자세히 보기'],['제34기 공개채용','저쪽에서 오지 않은<br>34기를 기다립니다','34-0333 님, 이쪽 관측동은 이미 불이 켜져 있습니다.','recruit.html#result','합격자 확인']];
- let VS=store.get('hr-mirror')==='1'?VSM:VS0;
+ let VS=sess.get('hr-mirror')==='1'?VSM:VS0;
  let vi=0,play=!matchMedia('(prefers-reduced-motion: reduce)').matches,tm;
  const vshow=i=>{vi=(i+VS.length)%VS.length;const v=VS[vi];const cp=document.querySelector('.vis .cp');document.querySelectorAll('.vimg').forEach((im,j)=>im.classList.toggle('on',j===vi));cp.classList.remove('swap');void cp.offsetWidth;cp.classList.add('swap');$('vk').textContent=v[0];$('vh').innerHTML=v[1];$('vp').textContent=v[2];$('vgo').href=v[3];$('vgo').textContent=v[4];$('vn').textContent=pad(vi+1);$('vbar').style.width=((vi+1)/VS.length*100)+'%'};
  const vrun=()=>{clearInterval(tm);if(play)tm=setInterval(()=>vshow(vi+1),6000);$('vPi').setAttribute('d',play?'M9 6v12M15 6v12':'M8 5l11 7-11 7z');$('vPlay').setAttribute('aria-label',play?'자동 넘김 정지':'자동 넘김 시작')};
@@ -459,6 +466,6 @@ function home(){
  HR.fx(document.getElementById('main'))}
 
 if(PAGE==='home')home();else if(PAGE==='en')english();else sub();
-HR.applyMirror(store.get('hr-mirror')==='1',false);
+HR.applyMirror(sess.get('hr-mirror')==='1',false);
 wnTick(true);setInterval(()=>wnTick(false),1000);
 }

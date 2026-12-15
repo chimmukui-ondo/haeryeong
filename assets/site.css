@@ -659,3 +659,5 @@ td .tag{white-space:nowrap}
 .rmeta div:nth-child(-n+2){border-top:0}
 .rmeta dt{color:var(--g5);font-size:13px}.rmeta dd{margin:0;font-weight:500}
 @media(max-width:700px){.rmeta{grid-template-columns:minmax(0,1fr)}.rmeta div:nth-child(2){border-top:1px solid var(--g2)}}
+.thb{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:0 10px;border:1px solid var(--g3);border-radius:6px;font-size:12px;font-weight:500;color:var(--g7);white-space:nowrap}
+.thb:hover{background:var(--g1)}.thb svg{flex:none}
