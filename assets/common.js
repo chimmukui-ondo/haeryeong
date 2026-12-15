@@ -17,15 +17,15 @@ $('hr-head').outerHTML=`<a class="skip" href="#main">본문 바로가기</a>
 <div class="gov" id="gov"><div class="in"><svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><rect x=".5" y=".5" width="17" height="11" fill="#fff" stroke="#C9CED2"/><circle cx="9" cy="6" r="3" fill="#1D6B6B"/><path d="M6 6a3 3 0 0 1 6 0" fill="#E0480F"/></svg><span class="l">이 누리집은 해령시 산하 공공기관 공식 누리집입니다.</span><span class="s">해령시 공식 누리집</span><button type="button" id="govBtn" aria-expanded="false">공식 누리집 확인 방법 ▾</button></div><div class="in how">공식 누리집 주소는 <b>.haeryeong.go</b>로 끝납니다. 안개가 짙은 밤 주소창의 글자가 거꾸로 보인다면 즉시 창을 닫아 주십시오.</div></div>
 <header class="hd"><div class="in">
 <a class="logo" href="index.html">${LOGO}<span><b>해령시 안개관리공단</b><small>Haeryeong Fog Authority</small></span></a>
-<div class="util"><span id="mem"></span><button type="button" class="ul" id="smBtn">사이트맵</button>${PAGE==='en'?'<a class="ul" href="index.html" lang="ko">한국어</a>':'<a class="ul" href="english.html" lang="en">ENGLISH</a>'}
+<div class="util"><span id="mem"></span>${PAGE==='en'?'<a class="ul" href="index.html" lang="ko">한국어</a>':'<a class="ul" href="english.html" lang="en">ENGLISH</a>'}
 <div class="fs" role="group" aria-label="글자크기">글자크기<button type="button" id="fsUp" aria-label="글자 크게">＋</button><button type="button" id="fsDn" aria-label="글자 작게">－</button></div></div>
 <div class="acts"><button type="button" class="mbtn" data-search aria-label="통합검색">${svg('search')}</button><button type="button" class="mbtn" id="drOpen" aria-label="전체메뉴 열기">${svg('menu')}</button></div>
 </div></header>
 <nav class="gnb" id="gnb" aria-label="주 메뉴"><div class="in">
 <ul class="menu">${vis.map(m=>`<li><a href="${href(m.k)}"${m.k===PAGE?' class="on" aria-current="page"':''}>${m.t}</a></li>`).join('')}</ul>
 <div class="gright"><button class="sbtn" type="button" data-search aria-label="통합검색">${svg('search',20)}</button><button class="allm" type="button" id="allm" aria-expanded="false" aria-controls="mega">${svg('menu')}전체메뉴</button></div>
-</div><div class="mega" id="mega"><div class="in">${vis.map((m,i)=>`<div data-i="${i}" role="group" aria-label="${m.t}">${m.sub.map(([s,t])=>`<a href="${href(m.k,s)}">${t}</a>`).join('')}</div>`).join('')}</div></div></nav>
-<div class="tick" id="tick" role="region" aria-label="안개 알림"><div class="in"><b class="tb"><i></i>안개 알림</b><div class="tk"><div class="tr" id="tkr"></div></div><button type="button" id="tkP" aria-label="알림 흐름 정지">❚❚</button></div></div>
+</div><div class="mega" id="mega" role="dialog" aria-label="전체메뉴" hidden><div class="in"><div class="mh"><b>전체메뉴</b><button type="button" class="mx-close" id="megaX" aria-label="전체메뉴 닫기">×</button></div><div class="mg">${vis.map(m=>`<div class="mc"><a class="mt" href="${href(m.k)}">${m.t}</a>${m.sub.map(([s,t])=>`<a href="${href(m.k,s)}">${t}</a>`).join('')}</div>`).join('')}</div></div></div></nav>
+<div class="tick" id="tick" role="region" aria-label="안개 알림"><div class="in"><b class="tb"><i></i>안개 알림</b><div class="tk"><div class="tr" id="tkr"></div></div><button type="button" id="tkP" aria-label="알림 흐름 정지"><svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 1.5h2.5v9H2.5zM7 1.5h2.5v9H7z" fill="currentColor"/></svg></button></div></div>
 <div class="drawer" id="drawer" aria-hidden="true"><div class="dim" data-drclose></div><div class="pn" role="dialog" aria-label="전체메뉴">
 <div class="top"><div class="mm" id="dmem"></div><button type="button" data-drclose aria-label="닫기" style="font-size:24px;width:40px">×</button></div>
 ${vis.map(m=>`<details${m.k===PAGE?' open':''}><summary>${m.t}</summary>${m.sub.map(([s,t])=>`<a href="${href(m.k,s)}">${t}</a>`).join('')}</details>`).join('')}
@@ -76,18 +76,14 @@ $('hr-foot').outerHTML=`<div class="rel"><div class="in"><b>관련 사이트</b>
 
 /* ---------- header behaviour ---------- */
 $('govBtn').addEventListener('click',()=>{const g=$('gov');g.classList.toggle('open');$('govBtn').setAttribute('aria-expanded',g.classList.contains('open'))});
-const fitMega=()=>{const lis=document.querySelectorAll('.menu>li'),cols=document.querySelectorAll('#mega .in>div');cols.forEach((c,i)=>{c.style.width=lis[i]?lis[i].offsetWidth+'px':''})};
-addEventListener('resize',fitMega);
-const mega=o=>{const m=$('mega');m.classList.toggle('open',o);if(m.classList.contains('open'))fitMega();$('allm').setAttribute('aria-expanded',m.classList.contains('open'))};
+const mega=o=>{const m=$('mega'),b=$('allm'),on=o===undefined?m.hidden:o;if(on===!m.hidden)return;m.hidden=!on;m.classList.toggle('open',on);b.setAttribute('aria-expanded',on);
+ b.innerHTML=on?`<span aria-hidden="true" style="font-size:22px;line-height:1;width:22px;text-align:center">×</span>닫기`:`${svg('menu')}전체메뉴`;
+ if(on)m.querySelector('.mt')?.focus({preventScroll:true});};
 $('allm').addEventListener('click',()=>mega());
-$('smBtn').addEventListener('click',()=>{mega(true);$('gnb').scrollIntoView({block:'nearest'})});
-document.querySelector('.menu').addEventListener('mouseenter',()=>mega(true));
-const megaHL=i=>document.querySelectorAll('#mega .in>div').forEach(c=>c.classList.toggle('on',c.dataset.i===String(i)));
-document.querySelectorAll('.menu>li').forEach((li,i)=>{li.addEventListener('mouseenter',()=>megaHL(i));li.addEventListener('focusin',()=>{mega(true);megaHL(i)})});
-document.querySelectorAll('#mega .in>div').forEach(c=>c.addEventListener('mouseenter',()=>megaHL(c.dataset.i)));
-$('gnb').addEventListener('mouseleave',()=>megaHL(-1));
-$('gnb').addEventListener('mouseleave',()=>mega(false));
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){mega(false);drawer(false)}});
+$('megaX').addEventListener('click',()=>{mega(false);$('allm').focus()});
+document.addEventListener('click',e=>{if(!$('mega').hidden&&!e.target.closest('#mega,#allm'))mega(false)});
+$('mega').addEventListener('click',e=>{if(e.target.closest('a'))mega(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('mega').hidden){mega(false);$('allm').focus()}drawer(false)}});
 const drawer=o=>{const d=$('drawer');d.classList.toggle('open',o);d.setAttribute('aria-hidden',!o);document.body.style.overflow=o?'hidden':''};
 $('drOpen').addEventListener('click',()=>drawer(true));
 $('drawer').addEventListener('click',e=>{if(e.target.closest('[data-drclose]')||e.target.closest('a'))drawer(false)});
@@ -139,7 +135,7 @@ if(!RM)document.documentElement.classList.add('mo');
 /* ticker */
 {const cur=HR.H[new Date().getHours()];const items=[`현재 안개 ${cur}등급 ${HR.LV[cur].n} · ${HR.LV[cur].x}`,'오늘 03:10~03:43 백야 예보 · 해안도로 전면 통제',...HR.BOARD.notice.slice(0,4).map(r=>r[3]),'이름을 부르는 소리에 대답하지 마십시오'];
  HR.tickItems=items;HR.setTick=a=>{$('tkr').innerHTML=a.map(t=>`<span>${esc(t)}</span>`).join('')+a.map(t=>`<span aria-hidden="true">${esc(t)}</span>`).join('')};HR.setTick(items);
- const tk=$('tick');let paused=RM;const set=()=>{tk.classList.toggle('paused',paused);$('tkP').textContent=paused?'▶':'❚❚';$('tkP').setAttribute('aria-label',paused?'알림 흐름 재생':'알림 흐름 정지')};
+ const tk=$('tick');let paused=RM;const set=()=>{tk.classList.toggle('paused',paused);$('tkP').innerHTML=paused?'<svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M3 1.5l7 4.5-7 4.5z" fill="currentColor"/></svg>':'<svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 1.5h2.5v9H2.5zM7 1.5h2.5v9H7z" fill="currentColor"/></svg>';$('tkP').setAttribute('aria-label',paused?'알림 흐름 재생':'알림 흐름 정지')};
  $('tkP').addEventListener('click',()=>{paused=!paused;set()});set();
  if(cur>=3)tk.classList.add('warn')}
 /* reveal + count + gauge */
@@ -459,7 +455,7 @@ function home(){
  sl.addEventListener('scroll',()=>{$('pzn').textContent=`${pidx()+1} / ${N}`},{passive:true});
  $('pzP').addEventListener('click',()=>pgo(pidx()-1));$('pzN').addEventListener('click',()=>pgo(pidx()+1));
  sl.addEventListener('keydown',e=>{if(e.key==='ArrowRight')pgo(pidx()+1);if(e.key==='ArrowLeft')pgo(pidx()-1)});
- if(!RM){let ph=false;const pz=document.querySelector('.pz');pz.addEventListener('mouseenter',()=>ph=true);pz.addEventListener('mouseleave',()=>ph=false);pz.addEventListener('focusin',()=>ph=true);pz.addEventListener('focusout',()=>ph=false);setInterval(()=>{if(!ph&&!document.hidden)pgo(pidx()+1)},5000)}
+ if(!RM){let ph=false;const pz=document.querySelector('.pz');pz.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')ph=true});pz.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')ph=false});pz.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))ph=true});pz.addEventListener('focusout',()=>ph=false);let pt=0;pz.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')pt=Date.now()},{passive:true});setInterval(()=>{if(!ph&&!document.hidden&&Date.now()-pt>12000)pgo(pidx()+1)},5000)}
  HR.fx(document.getElementById('main'))}
 
 if(PAGE==='home')home();else if(PAGE==='en')english();else sub();
