@@ -1,10 +1,11 @@
-:root{color-scheme:light dark;
---p9:#0B2E2E;--p7:#12494A;--p5:light-dark(#1D6B6B,#5fb3ad);--p1:light-dark(#E3EEEC,#1c3534);--p0:light-dark(#F2F7F6,#0f1c1c);
---ac:light-dark(#E0480F,#ff6a33);--ac1:#FDEBE3;
---g9:light-dark(#1A1D1F,#eef1f2);--g7:light-dark(#454B50,#c3c9cd);--g5:light-dark(#6F767C,#9aa2a8);--g3:light-dark(#C9CED2,#3b4448);--g2:light-dark(#E1E4E6,#2a3236);--g1:light-dark(#F3F4F5,#161c1f);
---bg:light-dark(#fff,#0e1416);--card:light-dark(#fff,#141c1f);
+:root{color-scheme:light;
+--p9:#0B2E2E;--p7:#12494A;--p5:#1D6B6B;--p1:#E3EEEC;--p0:#F2F7F6;
+--ac:#E0480F;--ac1:#FDEBE3;
+--g9:#1A1D1F;--g7:#454B50;--g5:#6F767C;--g3:#C9CED2;--g2:#E1E4E6;--g1:#F3F4F5;
+--bg:#fff;--card:#fff;
 --serif:"Noto Serif KR",serif}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=dark]{color-scheme:dark;--p5:#5fb3ad;--p1:#1c3534;--p0:#0f1c1c;--ac:#ff6a33;--g9:#eef1f2;--g7:#c3c9cd;--g5:#9aa2a8;--g3:#3b4448;--g2:#2a3236;--g1:#161c1f;--bg:#0e1416;--card:#141c1f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--p5:#5fb3ad;--p1:#1c3534;--p0:#0f1c1c;--ac:#ff6a33;--g9:#eef1f2;--g7:#c3c9cd;--g5:#9aa2a8;--g3:#3b4448;--g2:#2a3236;--g1:#161c1f;--bg:#0e1416;--card:#141c1f}}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:70px}
 body{margin:0;background:var(--bg);color:var(--g9);font:15px/1.65 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
@@ -236,6 +237,7 @@ tbody tr{transition:background .15s}tbody tr:hover td{background:var(--p0)}
 .post .pfig img{display:block;width:100%;max-width:760px;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:var(--g1)}
 .post .pfig figcaption{max-width:760px;margin-top:8px;font-size:13px;color:var(--g5)}
 .post .pfig+.bd{padding-top:20px}
+:root[data-theme=dark] .rd{background:#6b7579}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .rd{background:#6b7579}}
 .hasph{display:inline-flex;vertical-align:-2px;margin-left:6px;color:var(--p5)}.hasph .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .post .nv{border-bottom:1px solid var(--g2)}
 .post .nv a{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;padding:12px 6px;font-size:14px;border-top:1px solid var(--g2)}
@@ -538,7 +540,9 @@ legend{font-size:12.5px;font-weight:700;padding:0 4px}
 @media(max-width:600px){.vimg{object-position:70% 50%}.vshade{background:linear-gradient(90deg,rgba(7,22,22,.85),rgba(7,22,22,.45)),linear-gradient(0deg,rgba(7,22,22,.6),transparent 40%)}.svimg{object-position:78% 50%}}
 
 /* ===== 역해령 mirror mode ===== */
-html.mirror{--p9:#2a0d0b;--p7:#6a1a14;--p5:light-dark(#a83228,#ff8a7a);--p1:light-dark(#f6e2df,#3a1a17);--p0:light-dark(#fbf1ef,#1c0f0e);--ac:light-dark(#0f8a99,#3cc7d6);--ac1:#dff4f6}
+html.mirror{--p9:#2a0d0b;--p7:#6a1a14;--p5:#a83228;--p1:#f6e2df;--p0:#fbf1ef;--ac:#0f8a99;--ac1:#dff4f6}
+html.mirror[data-theme=dark]{--p5:#ff8a7a;--p1:#3a1a17;--p0:#1c0f0e;--ac:#3cc7d6}
+@media(prefers-color-scheme:dark){html.mirror:not([data-theme=light]){--p5:#ff8a7a;--p1:#3a1a17;--p0:#1c0f0e;--ac:#3cc7d6}}
 html.mirror body>*:not(.mx):not(.whiteout):not(dialog):not(.wn-fx):not(.wn-whs){transform:scaleX(-1)}
 html.mirror .totop:hover{transform:scaleX(-1) translateY(-3px)}
 html.mirror footer,html.mirror .tick{background:#2a0d0b}
@@ -650,7 +654,7 @@ html.wn .logo svg .lgbg{fill:#9fb0ad}
 /* 도래물 회수 일지 */
 .rnote{border-left:3px solid var(--ac);background:var(--g1);border-radius:0 10px 10px 0;padding:12px 16px;margin-bottom:16px;font-size:13.5px;color:var(--g7)}
 .rnote b{display:block;font-size:13px;color:var(--g9);margin-bottom:2px}.rnote p{margin:0}
-.rd{display:inline;background:light-dark(#111,#6b7579);color:transparent;border-radius:2px;padding:0 .1em;-webkit-box-decoration-break:clone;box-decoration-break:clone;user-select:none;word-break:break-all;overflow-wrap:anywhere;font-size:.9em;letter-spacing:-.02em}
+.rd{display:inline;background:#111;color:transparent;border-radius:2px;padding:0 .1em;-webkit-box-decoration-break:clone;box-decoration-break:clone;user-select:none;word-break:break-all;overflow-wrap:anywhere;font-size:.9em;letter-spacing:-.02em}
 .tag.gr{background:#2a2a2a;color:#fff}
 td .tag{white-space:nowrap}
 .rdo{background:rgba(224,72,15,.14);color:inherit;border-bottom:2px solid #E0480F;padding:0 .15em;border-radius:2px}
