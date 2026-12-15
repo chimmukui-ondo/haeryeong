@@ -232,6 +232,13 @@ tbody tr{transition:background .15s}tbody tr:hover td{background:var(--p0)}
 .post .ph2 h4{border:0;padding:0;margin:8px 0;font-size:clamp(18px,2.2vw,21px);font-family:var(--serif)}
 .post .meta{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:13px;color:var(--g5)}
 .post .bd{padding:28px 6px 36px;border-bottom:1px solid var(--g2);white-space:pre-line;font-size:15px}
+.post .pfig{margin:24px 6px 0}
+.post .pfig img{display:block;width:100%;max-width:760px;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:var(--g1)}
+.post .pfig figcaption{max-width:760px;margin-top:8px;font-size:13px;color:var(--g5)}
+.post .pfig+.bd{padding-top:20px}
+td a.wth{display:inline-flex;align-items:center;gap:12px}
+.bth{flex:none;width:72px;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:3px;background:var(--g1)}
+.mo td a.wth:hover .bth{transform:scale(1.04)}.bth{transition:transform .25s}
 .post .nv{border-bottom:1px solid var(--g2)}
 .post .nv a{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;padding:12px 6px;font-size:14px;border-top:1px solid var(--g2)}
 .post .nv a:first-child{border-top:0}.post .nv span{color:var(--g5)}.post .nv a:hover b{text-decoration:underline}
