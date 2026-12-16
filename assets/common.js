@@ -180,9 +180,9 @@ HR.applyMirror=(on,announce=true)=>{const de=document.documentElement;de.classLi
  HR.mirrorHooks.forEach(f=>f(on));
  if(announce)info(on?'역해령에 오신 것을 환영합니다':'이쪽 해령입니다',on?'이곳은 수면 아래의 안개관리공단입니다. 돌아가려면 화면 아래 버튼을 누르거나 검색창에 다시 34-0333을 입력하세요.':'저쪽 누리집에서 돌아왔습니다. 오늘 밤 이름을 불려도 대답하지 마십시오.')};
 HR.mirror=()=>{const on=sess.get('hr-mirror')!=='1';sess.set('hr-mirror',on?'1':null);
- if(RM){HR.applyMirror(on);return}
+ if(RM){HR.applyMirror(on);HR.onMirror?.(on);return}
  wo.classList.remove('go');void wo.offsetWidth;wo.classList.add('go');
- setTimeout(()=>HR.applyMirror(on),900)};
+ setTimeout(()=>{HR.applyMirror(on);HR.onMirror?.(on)},900)};
 mx.querySelector('.mxb').addEventListener('click',()=>HR.mirror());
 const _route=()=>{if(sess.get('hr-mirror')==='1')setTimeout(()=>HR.applyMirror(true,false),0)};addEventListener('hashchange',_route);
 
@@ -196,7 +196,7 @@ function english(){const lv=['Clear','Haze','Mist','Dense fog','White Night'],ds
 /* ---------- 백야 (white night) mode: real clock 03:10–03:43 ---------- */
 const WN_S=3*60+10,WN_E=3*60+44;
 const WTICK=['백야 발령 중 · 두 도시가 겹쳐 있습니다','창밖이 낮처럼 밝아도 지금은 새벽입니다','커튼을 치고 실내에 머무르십시오','거리에 있는 사람에게 말을 걸지 마십시오','33분이 지나면 다시 밤이 됩니다'];
-HR.refreshTick=()=>{if(!HR.setTick)return;const de=document.documentElement;HR.setTick(de.classList.contains('wn')?WTICK:de.classList.contains('mirror')?MTICK.map(t=>t.startsWith('34기 신규 직원')?({a:'34기 신규 직원 1명 출근 확인 · 1명 등대 빛 안에서 대기 중',b:'34기 신규 직원 2명 출근 확인 · 7번 자리 착석'}[HR.caseFlag?.()]||t):t):HR.tickItems)};
+HR.refreshTick=()=>{if(!HR.setTick)return;const de=document.documentElement;HR.setTick(de.classList.contains('wn')?WTICK:de.classList.contains('mirror')?MTICK.map(t=>t.startsWith('34기 신규 직원')?({a:'34기 신규 직원 1명 출근 확인 · 1명 등대 빛 안에서 대기 중',b:'34기 신규 직원 2명 출근 확인 · 7번 자리 착석',c:'34기 신규 직원 1명 출근 확인 · 승차권 13매 회수 완료'}[HR.caseFlag?.()]||t):t):HR.tickItems)};
 const wb=document.createElement('div');wb.className='wn-bar';wb.hidden=true;wb.setAttribute('role','status');
 wb.innerHTML='<div class="in"><b class="wn-pill">백야 발령 중</b><span class="wn-msg">03:10 ~ 03:43 · 실내에 머무르고 창밖의 낮 풍경을 보지 마십시오.</span><span class="wn-left">남은 시간 <b id="wnLeft">--:--</b></span><button type="button" class="wn-off" id="wnOff" hidden>미리보기 끄기</button></div>';
 const gov=document.getElementById('gov');gov.after(wb);
@@ -401,6 +401,7 @@ VIEWS.civil={
 <div class="rec" id="rec" aria-live="polite"><h3>접수 안내</h3><p>민원을 남기면 이곳에 접수번호와 담당 부서가 표시됩니다. 개인정보는 받지 않으며, 접수 내용은 어디에도 저장되지 않습니다.</p></div></div>`;
   const DPT={'누군가 내 이름을 불렀어요':'회수과','처음 보는 물건이 집에 있어요':'유실물과','아는 사람이 조금 달라졌어요':'민원과','거울·물웅덩이에 다른 풍경이 비쳐요':'예보과','유실물 문의':'유실물과'};
   el.querySelector('#cf').addEventListener('submit',e=>{e.preventDefault();const t=$('cType').value,pl=$('cPlace').value.trim()||'장소 미기재';
+  if(t==='아는 사람이 조금 달라졌어요'&&/등대|등실/.test(pl)&&HR.CASE?.reached(15)){$('rec').innerHTML=`<h3>접수되었습니다</h3><div class="no">해안-${now.getFullYear()}-0401</div><p>유형: ${esc(t)}<br>장소: ${esc(pl)}<br>담당: 등대과 (등대지기)</p><p class="bk">“아가, 봉투는 등실에 두렴. 열세 번째 표는 찢지 말고. 그건 돌아올 사람 몫이야.<br>나는 불을 지켜야 해서 못 가. 대신 이것만 기억해. 돌아올 길만 기억해.”</p><p>등대지기는 방문하지 않습니다. 등대 빛이 닿는 곳에 계십시오.</p>`;e.target.reset();return}
   $('rec').innerHTML=`<h3>접수되었습니다</h3><div class="no">해안-${now.getFullYear()}-${Math.floor(1000+Math.random()*9000)}</div><p>유형: ${esc(t)}<br>장소: ${esc(pl)}<br>담당: ${DPT[t]}</p><p>오늘 밤 23시 이후 담당자가 방문합니다. 방문자가 공단 점퍼를 입고 있지 않다면 문을 열지 마십시오.</p>`;e.target.reset()})},
  lost:el=>{const cats=[...new Set(HR.LOST.map(l=>l[1]))];
   el.innerHTML=`<p class="lead">유실물과에 보관 중인 물품입니다. 보관 기간은 180일이며, 열람 시 이름표를 소리 내어 읽지 마십시오.</p>
@@ -421,15 +422,26 @@ VIEWS.info={
 <tr><td>예산(억 원)</td>${g.budget.map(v=>`<td class="num">${v}</td>`).join('')}</tr><tr><td>정원(명)</td>${g.staff.map(v=>`<td class="num">${v}</td>`).join('')}</tr><tr><td>야간 출동(건)</td>${g.call.map(v=>`<td class="num">${v.toLocaleString()}</td>`).join('')}</tr><tr><td>백야(회)</td>${g.white.map(v=>`<td class="num">${v}</td>`).join('')}</tr></tbody></table></div>`},
  pre:el=>{el.innerHTML=`<p class="lead">공단이 사전에 공개하는 정보 목록입니다.</p><div class="tw"><table class="stack"><thead><tr><th style="width:60px">번호</th><th>공표 목록</th><th style="width:120px">담당 부서</th><th style="width:110px">공표일</th><th style="width:90px">열람</th></tr></thead><tbody>
 ${HR.PRE.map((p,i)=>`<tr><td data-l="번호" class="num hm">${HR.PRE.length-i}</td><td class="l" data-l="공표 목록">${p[0]}</td><td data-l="담당 부서">${p[1]}</td><td data-l="공표일" class="num">${p[2]}</td><td data-l="열람"><button type="button" class="btn ln sm" data-doc="${i}">열람</button></td></tr>`).join('')}</tbody></table></div>`;
-  el.addEventListener('click',e=>{const b=e.target.closest('[data-doc]');if(b){const p=HR.PRE[+b.dataset.doc];info(p[0],`<p>담당: ${p[1]} · 공표일: ${p[2]}</p><p style="color:var(--g5)">원문은 공단 민원실에서 열람하실 수 있습니다. 일부 내용은 시민 안전을 위해 비공개 처리되었습니다.</p>`)}})},
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-doc]');if(b){const k=+b.dataset.doc,p=HR.PRE[k],d=HR.DOCS?.[k];HR._rdOpen=!!HR.CASE?.unlocked('d'+k);const body=d?`<div class="docv">${rdx(d)}</div>`:'';HR._rdOpen=false;info(p[0],`<p style="color:var(--g5);font-size:13px">담당: ${p[1]} · 공표일: ${p[2]}</p>${body}<p style="color:var(--g5);font-size:12.5px;margin-top:12px">일부 내용은 시민 안전을 위해 비공개 처리되었습니다.</p>`)}})},
  request:el=>{el.innerHTML=`<p class="lead">공단이 보유한 정보의 공개를 청구할 수 있습니다.</p><h4>처리 절차</h4><div class="steps"><div><b>청구서 접수</b><span>민원실 방문 또는 우편</span></div><div><b>담당 부서 검토</b><span>공개 여부 결정</span></div><div><b>결정 통지</b><span>접수일로부터 10일 이내</span></div><div><b>정보 공개</b><span>열람 또는 사본 교부</span></div></div>
-<h4>비공개 대상 정보</h4><ul class="ul"><li>도래물의 이름이 기재된 기록</li><li>백야 중 촬영된 영상 원본</li><li>직원의 물때 상세 기록</li><li>그 밖에 공개될 경우 시민 안전을 해칠 우려가 있는 정보</li></ul>`}};
+<h4>비공개 대상 정보</h4><ul class="ul"><li>도래물의 이름이 기재된 기록</li><li>백야 중 촬영된 영상 원본</li><li>직원의 물때 상세 기록</li><li>그 밖에 공개될 경우 시민 안전을 해칠 우려가 있는 정보</li></ul>
+<h4>온라인 청구서</h4><div class="cvg"><form id="rqf"><label for="rqNo">사건번호<input id="rqNo" placeholder="예: R-2026-000" autocomplete="off"></label><label for="rqIt">청구 항목<select id="rqIt"><option>인물 신원</option><option>영상 원본</option><option>보관 기록</option><option>발송 기록</option></select></label><button class="btn pr" type="submit">청구서 제출</button></form>
+<div class="rec" id="rqr" aria-live="polite"><h3>결정 통지</h3><p>청구서를 제출하면 공개 여부 결정이 이곳에 표시됩니다. 정식 결정은 10일 이내지만, 누리집 청구는 즉시 처리됩니다.</p></div></div>`;
+  el.querySelector('#rqf').addEventListener('submit',e=>{e.preventDefault();const no=$('rqNo').value.toUpperCase().replace(/[^0-9R]/g,''),it=$('rqIt').value,R=HR.CASE?.reached;
+   const key=no.replace(/^R?2026/,'');const box=(t,b)=>$('rqr').innerHTML=`<h3>${t}</h3><div class="no">정보-2026-${String(Math.floor(100+Math.random()*900))}</div>${b}`;
+   if(!no){box('청구 반려','<p>사건번호를 적어 주십시오.</p>');return}
+   const map={'105':{'인물 신원':()=>R&&R(13)?'<p><b>부분 공개</b></p><p>R-2026-105 액자 속 네 번째 인물: 공단 등대과 소속 <b>등대지기</b>. 1991년 부임. 인사 기록상 부임 이후 외모 변화 기록 없음.</p><p>성명은 비공개합니다. 직책으로 직원 명부를 조회하실 수 있습니다.</p>':null,'보관 기록':()=>'<p><b>공개</b></p><p>액자는 등대 등실에 보관 중이며, 빛이 닿는 동안 사진 속 인물의 이동이 멈춘 것으로 기록되었습니다.</p>'},
+    '088':{'보관 기록':()=>'<p><b>공개</b></p><p>승차권 정리 대장: 현장 기록 13매(03:20) · 정리 후 12매(07:00). 회수 절차 요약본 제11조에 따라 결손 1매는 저쪽이 가져간 것으로 처리.</p>'},
+    '083':{'발송 기록':()=>'<p><b>부존재</b></p><p>이쪽 공단에는 해당 봉투의 발송 기록이 없습니다. 발신지의 기록을 확인하십시오.</p>','보관 기록':()=>'<p><b>공개</b></p><p>봉투 무게 기록: 10.21 12g · 11.21 31g · 12.14 58g. 등실 안에서는 늘지 않음.</p>'},
+    '118':{'영상 원본':()=>'<p><b>비공개</b></p><p>백야 중 촬영된 영상 원본은 비공개 대상입니다. 단, 해당 인물이 찍힌 02:14~02:16은 백야 발령(02:31) 이전입니다.</p>','인물 신원':()=>'<p><b>비공개</b></p><p>도래물의 이름이 기재된 기록은 비공개 대상입니다.</p>'}};
+   const f=map[key]?.[it];const r=f&&f();
+   r?box('공개 결정 통지',r):box('비공개 결정 통지','<p>청구하신 정보는 존재하지 않거나 비공개 대상입니다. 사건번호와 청구 항목을 다시 확인해 주십시오.</p>')})}};
 VIEWS.recruit={
  jobs:el=>HR.board(el,'jobs'),
  result:el=>{el.innerHTML=`<div class="box tint"><h4>2026년도 제34기 신규 직원 최종 합격자</h4><p>최종 합격자 ${HR.RESULT.length}명의 수험번호를 공고합니다. 합격자에게는 개별 임용 통지서가 발송됩니다.</p></div>
 <h4>합격 여부 조회</h4><form id="rf" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><label for="rq" style="flex:1;min-width:200px">수험번호<input id="rq" placeholder="예: 34-0107" autocomplete="off"></label><button class="btn pr" type="submit">조회</button></form><p id="rr" aria-live="polite" style="font-weight:700;margin-top:10px"></p>
 <h4>합격자 수험번호</h4><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px">${HR.RESULT.map(n=>`<span class="box" style="padding:10px;text-align:center;font-variant-numeric:tabular-nums">${n}</span>`).join('')}</div>`;
-  el.querySelector('#rf').addEventListener('submit',e=>{e.preventDefault();const d=$('rq').value.replace(/\D/g,''),q=d.length===6?d.slice(0,2)+'-'+d.slice(2):$('rq').value.trim();const fl=HR.caseFlag?.();const ok=HR.RESULT.includes(q)&&!(q==='34-0333'&&fl==='b');$('rr').style.color=ok?'var(--p5)':'var(--ac)';$('rr').textContent=q?(ok?(q==='34-0333'&&fl==='a'?`${q} — 최종 합격입니다. 첫 출근을 환영합니다.`:`${q} — 최종 합격입니다. 축하합니다.`):(q==='34-0333'&&fl==='b'?`${q} — 이쪽 명단에서 확인되지 않는 번호입니다.`:`${q} — 합격자 명단에 없는 번호입니다.`)):'수험번호를 입력해 주세요.'})},
+  el.querySelector('#rf').addEventListener('submit',e=>{e.preventDefault();const d=$('rq').value.replace(/\D/g,''),q=d.length===6?d.slice(0,2)+'-'+d.slice(2):$('rq').value.trim();const fl=HR.caseFlag?.();const ok=HR.RESULT.includes(q)&&!(q==='34-0333'&&fl==='b');$('rr').style.color=ok?'var(--p5)':'var(--ac)';$('rr').textContent=q?(ok?(q==='34-0333'&&fl==='a'?`${q} — 최종 합격입니다. 첫 출근을 환영합니다.`:q==='34-0333'&&fl==='c'?`${q} — 최종 합격입니다. 양쪽 명단에서 모두 확인되는 번호입니다.`:`${q} — 최종 합격입니다. 축하합니다.`):(q==='34-0333'&&fl==='b'?`${q} — 이쪽 명단에서 확인되지 않는 번호입니다.`:`${q} — 합격자 명단에 없는 번호입니다.`)):'수험번호를 입력해 주세요.'})},
  talent:el=>{el.innerHTML=`<p class="lead">공단은 안개 속에서도 길을 잃지 않는 사람을 찾습니다.</p><div class="talent"><div><i>眞</i><b>침착한 사람</b><p>낮처럼 밝은 새벽에도 시계를 믿는 사람.</p></div><div><i>守</i><b>지키는 사람</b><p>이름을 불려도 돌아보지 않고 시민 곁을 지키는 사람.</p></div><div><i>歸</i><b>돌아오는 사람</b><p>어떤 밤이 지나도 다음 날 아침 출근하는 사람.</p></div></div>`}};
 VIEWS.policy={
  privacy:el=>{el.innerHTML=`<div class="box tint"><b>해령시 안개관리공단 누리집은 개인정보를 수집하지 않습니다.</b></div><h4>1. 수집하는 개인정보</h4><p>없음. 회원가입 시 입력하는 아이디는 이용자 본인의 브라우저에만 보관되며, 공단 서버로 전송되지 않습니다.</p><h4>2. 민원 신청 정보</h4><p>민원 신청 시 입력한 내용은 화면에 접수번호를 표시하는 데에만 쓰이며 저장되지 않습니다.</p><h4>3. 쿠키 및 저장소</h4><p>글자 크기, 로그인 상태 등 편의 기능을 위해 브라우저 저장소를 사용합니다. 브라우저 설정에서 언제든 삭제할 수 있습니다.</p>`},

@@ -751,3 +751,20 @@ mark.rdc{background:rgba(224,72,15,.12);color:inherit;border-bottom:2px dashed #
 .cv-end .acts{margin-top:30px}
 @media(max-width:900px){.cv .in{grid-template-columns:1fr;gap:40px;padding-block:44px 60px}.letter{transform:rotate(1deg);padding:28px 22px}}
 .lk-case{font-size:12.5px;font-weight:700;color:var(--ac);white-space:nowrap}
+.docv{white-space:pre-line;font-size:14px;line-height:1.75;background:var(--g1);border-radius:8px;padding:14px 16px;max-height:52vh;overflow:auto}
+.rec .bk{font-family:"Noto Serif KR",serif;font-weight:700;color:var(--p5);border-left:3px solid var(--ac);padding-left:12px}
+.case-meta{display:flex;justify-content:space-between;align-items:center;padding:8px 18px;border-bottom:1px solid var(--cl);font-size:12.5px;color:var(--cm);background:#f4efe3}
+.case-stamps{display:flex;align-items:center;gap:5px}.case-stamps span{margin-right:2px}
+.case-stamps i{width:22px;height:22px;border:1.5px dashed #c9bfa8;border-radius:4px;display:grid;place-items:center;font:900 13px/1 "Noto Serif KR",serif;font-style:normal}
+.case-stamps i.on{border:2px solid var(--ca);color:var(--ca);transform:rotate(-6deg)}
+.case-chap{margin:-4px 0 10px!important;font:700 12.5px/1.4 "Noto Serif KR",serif;color:#12494A;border-bottom:1px solid var(--cl);padding-bottom:8px}
+.case-chend{font-weight:700;color:var(--ca)}
+.case-none{font-size:12.5px;color:var(--cm)}
+.case-hint small{font-weight:500;color:var(--cm)}
+.case-peek{font-size:12.5px;font-weight:700;color:var(--ca);text-decoration:underline;text-underline-offset:3px}
+.case-q.fog input,.case-q.fog button{opacity:.5;filter:blur(.6px)}
+.case-q.fog .case-msg{color:#12494A;font-weight:700}
+.case-c{margin-top:6px;padding-top:12px!important;border-top:1px dashed var(--cl)!important}
+.case-c label small{font-weight:400;color:var(--cm)}
+.cv-old{margin-top:18px;padding:10px 14px;border-radius:8px;background:rgba(224,72,15,.15);color:#ffb59a;font-size:13.5px}.cv .how ol+b{display:block;margin-top:10px}
+.case-choice .case-c button{background:#12494A;color:#fff;text-align:center;padding:0 16px;border:0;border-radius:8px;height:42px;line-height:1}.case-choice .case-c button:hover{background:#0B2E2E}.case-choice .case-c input{background:#fff}
