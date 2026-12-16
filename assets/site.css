@@ -543,7 +543,7 @@ legend{font-size:12.5px;font-weight:700;padding:0 4px}
 html.mirror{--p9:#2a0d0b;--p7:#6a1a14;--p5:#a83228;--p1:#f6e2df;--p0:#fbf1ef;--ac:#0f8a99;--ac1:#dff4f6}
 html.mirror[data-theme=dark]{--p5:#ff8a7a;--p1:#3a1a17;--p0:#1c0f0e;--ac:#3cc7d6}
 @media(prefers-color-scheme:dark){html.mirror:not([data-theme=light]){--p5:#ff8a7a;--p1:#3a1a17;--p0:#1c0f0e;--ac:#3cc7d6}}
-html.mirror body>*:not(.mx):not(.whiteout):not(dialog):not(.wn-fx):not(.wn-whs){transform:scaleX(-1)}
+html.mirror body>*:not(.mx):not(.whiteout):not(dialog):not(.wn-fx):not(.wn-whs):not(.case-hud){transform:scaleX(-1)}
 html.mirror .totop:hover{transform:scaleX(-1) translateY(-3px)}
 html.mirror footer,html.mirror .tick{background:#2a0d0b}
 html.mirror .rules div,html.mirror .fg .hbars .bars{background:#6a1a14}
@@ -665,3 +665,89 @@ td .tag{white-space:nowrap}
 @media(max-width:700px){.rmeta{grid-template-columns:minmax(0,1fr)}.rmeta div:nth-child(2){border-top:1px solid var(--g2)}}
 .thb{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:0 10px;border:1px solid var(--g3);border-radius:6px;font-size:12px;font-weight:500;color:var(--g7);white-space:nowrap}
 .thb:hover{background:var(--g1)}.thb svg{flex:none}
+/* ===== 사건 파일 34-0333 (case.js) ===== */
+.case-hud{--cp:#fbf8f1;--ci:#1f2326;--cm:#6b6459;--cl:#e4dccb;--ca:#b8390b;font-size:14px}
+.case-tab{position:fixed;left:16px;bottom:16px;z-index:60;display:flex;align-items:center;gap:10px;padding:7px 16px 7px 7px;border-radius:99px;background:#0B2E2E;color:#fff;box-shadow:0 10px 28px rgba(11,46,46,.35);text-align:left;line-height:1.25}
+.case-tab small{display:block;font-size:11px;color:#b9ccc8;font-weight:500}.case-tab b{font-size:13.5px}
+.case-tab:hover{background:#12494A}
+.case-seal{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:7px;background:#E0480F;color:#fff;font:900 17px/1 "Noto Serif KR",serif;transform:rotate(-6deg);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+html.mirror .case-tab{bottom:76px}html.mirror .case-panel{bottom:136px}
+.case-panel{position:fixed;left:16px;bottom:76px;z-index:61;width:min(410px,calc(100vw - 24px));max-height:min(76vh,700px);display:flex;flex-direction:column;background:var(--cp);color:var(--ci);border-radius:12px;box-shadow:0 24px 60px rgba(0,0,0,.35);overflow:hidden;border:1px solid var(--cl)}
+.case-panel[hidden]{display:none}
+.mo .case-panel:not([hidden]){animation:mega .22s ease-out}
+.case-panel header{display:flex;justify-content:space-between;align-items:flex-start;padding:16px 18px 12px;background:#0B2E2E;color:#fff}
+.case-panel header small{font-size:11.5px;color:#b9ccc8}.case-panel h2{margin:2px 0 0;font:900 20px/1.3 "Noto Serif KR",serif}
+.case-x{width:34px;height:34px;border-radius:50%;font-size:22px;line-height:1;color:#fff}.case-x:hover{background:rgba(255,255,255,.12)}
+.case-bar{height:4px;background:#12494A}.case-bar i{display:block;height:100%;background:#E0480F;transition:width .4s}
+.case-body{padding:16px 18px;overflow:auto;flex:1}
+.case-card{background:#fff;border:1px solid var(--cl);border-radius:10px;padding:16px;position:relative}
+.case-card h3{margin:2px 0 8px;font:700 18px/1.35 "Noto Serif KR",serif}
+.case-card p{margin:0 0 10px;line-height:1.65}
+.case-k{font-size:12px;font-weight:700;color:var(--ca);letter-spacing:.04em}
+.case-mirror{margin:12px 0!important;padding:12px;border-radius:8px;background:linear-gradient(135deg,#dfe8e6,#f3f6f5);border:1px solid #c9d3cf;text-align:center}
+.case-mirror span{display:inline-block;transform:scaleX(-1);font:700 16px/1.5 "Noto Serif KR",serif;color:#2a3236}
+.case-q{background:none;border:0;border-radius:0;padding:0;display:block}
+.case-q label{display:block;font-weight:700;margin:6px 0 8px;line-height:1.5}
+.case-q div{display:flex;gap:6px}
+.case-q input{flex:1;min-width:0;height:42px;padding:0 12px;border:1px solid #c9ced2;border-radius:8px;font:inherit;font-size:15px;background:#fff;color:var(--ci)}
+.case-q input:focus{outline:2px solid #1D6B6B;outline-offset:1px}
+.case-q button,.case-next,.case-go{height:42px;padding:0 16px;border-radius:8px;background:#12494A;color:#fff;font-weight:700;white-space:nowrap}
+.case-next,.case-go{display:inline-grid;place-items:center;margin-top:4px;text-decoration:none}
+.case-msg{min-height:1.4em;margin:6px 0 0!important;font-size:13px;color:var(--ca)}
+.case-q.shake{animation:cshake .35s}
+@keyframes cshake{25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+.case-hints{margin-top:10px;border-top:1px dashed var(--cl);padding-top:10px;font-size:13px;color:var(--cm)}
+.case-hints p{margin:0 0 6px}.case-hints b{color:var(--ci);margin-right:4px}
+.case-hint{font-size:12.5px;font-weight:700;color:#1D6B6B;text-decoration:underline;text-underline-offset:3px}
+.case-stamp{position:absolute;right:14px;top:12px;margin:0!important;padding:2px 10px;border:2.5px solid var(--ca);color:var(--ca);border-radius:6px;font:900 16px/1.3 "Noto Serif KR",serif;transform:rotate(8deg);opacity:.9}
+.mo .case-stamp{animation:cstamp .4s cubic-bezier(.2,1.6,.4,1)}
+@keyframes cstamp{from{transform:rotate(8deg) scale(2.2);opacity:0}}
+.case-after{font-weight:500;color:#12494A}
+.case-choice{display:grid;gap:8px;margin-top:6px}
+.case-choice button{text-align:left;padding:12px 14px;border-radius:10px;border:1px solid #c9ced2;background:#fff;font-weight:700;line-height:1.4}
+.case-choice button small{display:block;font-weight:400;color:var(--cm);font-size:12.5px}
+.case-choice button:hover{border-color:#1D6B6B;background:#f1f6f5}
+.case-choice button[data-end=b]:hover{border-color:var(--ca);background:#fdf1ec}
+.case-ev{margin-top:12px;font-size:13px}
+.case-ev summary{cursor:pointer;font-weight:700;padding:6px 0;color:#12494A}
+.case-ev ol{margin:6px 0 0;padding-left:20px;color:var(--cm)}.case-ev li{margin-bottom:8px;line-height:1.55}.case-ev li b{display:block;color:var(--ci)}
+.case-panel footer{display:flex;justify-content:space-between;align-items:center;padding:10px 18px;border-top:1px solid var(--cl);font-size:12.5px}
+.case-panel footer a,.case-panel footer button{color:var(--cm);text-decoration:underline;text-underline-offset:3px}
+mark.rdc{background:rgba(224,72,15,.12);color:inherit;border-bottom:2px dashed #E0480F;padding:0 2px;border-radius:2px}
+@media(max-width:640px){.case-tab{left:10px;bottom:10px;padding-right:12px}.case-tab small{display:none}
+ .case-panel{left:0;right:0;bottom:0;width:100%;max-height:82vh;border-radius:16px 16px 0 0}
+ html.mirror .case-tab{bottom:66px}html.mirror .case-panel{bottom:0}}
+@media print{.case-hud{display:none!important}}
+/* 표지 */
+.cv{background:#071c1c;color:#e9efed;position:relative;overflow:hidden}
+.cv::before{content:"";position:absolute;inset:0;background:url(img/hero-1.webp) center/cover;opacity:.18;filter:blur(2px) saturate(.6)}
+.cv .in{position:relative;padding-block:64px 80px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:56px;align-items:center}
+.cv h1{font:900 clamp(30px,4.2vw,44px)/1.25 "Noto Serif KR",serif;margin:8px 0 14px;color:#fff}
+.cv .eyebrow{font-size:13px;color:#ff8a5c;font-weight:700;letter-spacing:.06em}
+.cv p{color:#c9d6d3;line-height:1.8;margin:0 0 14px}
+.cv .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.cv .acts button{height:50px;padding:0 24px;border-radius:10px;font-weight:700;font-size:15.5px}
+.cv .b1{background:#E0480F;color:#fff}.cv .b1:hover{background:#c63a0b}
+.cv .b2{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45)}.cv .b2:hover{background:rgba(255,255,255,.08)}
+.cv .how{margin-top:26px;padding:16px 18px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);font-size:13.5px}
+.cv .how ol{margin:6px 0 0;padding-left:18px;color:#c9d6d3;line-height:1.75}.cv .how b{color:#fff}
+.letter{position:relative;background:#f4efe3;color:#2b2a27;border-radius:4px;padding:34px 32px 30px;box-shadow:0 30px 60px rgba(0,0,0,.5);transform:rotate(1.6deg);font-size:14px;line-height:1.75}
+.letter::after{content:"";position:absolute;inset:0;border-radius:4px;pointer-events:none;background:radial-gradient(ellipse 40% 30% at 78% 22%,rgba(70,110,110,.28),transparent 70%),radial-gradient(ellipse 30% 22% at 20% 85%,rgba(70,110,110,.22),transparent 70%),radial-gradient(ellipse 18% 12% at 60% 62%,rgba(70,110,110,.18),transparent 70%)}
+.letter h2{margin:0 0 4px;font:900 20px/1.3 "Noto Serif KR",serif;text-align:center;letter-spacing:.2em}
+.letter .no{text-align:center;font-size:12.5px;color:#6b6459;margin-bottom:18px}
+.letter .no s{text-decoration:none;filter:blur(3.5px);color:#4a6a6a}
+.letter dl{display:grid;grid-template-columns:80px 1fr;gap:4px 10px;margin:14px 0}.letter dt{color:#6b6459}.letter dd{margin:0;font-weight:500}
+.letter .warn{font-size:13px;color:#5a544a;margin:4px 0}
+.letter .warn b{color:#b8390b}
+.letter .hand{margin-top:18px;font:700 19px/1.5 "Noto Serif KR",serif;color:#1d4a4a;transform:rotate(-3deg) scaleX(-1);display:inline-block;opacity:.85}
+.letter .seal{position:absolute;right:26px;bottom:24px;width:64px;height:64px;border:3px solid rgba(184,57,11,.75);border-radius:8px;display:grid;place-items:center;color:rgba(184,57,11,.8);font:900 30px/1 "Noto Serif KR",serif;transform:rotate(-12deg) scaleX(-1)}
+.cv-end .in{display:block;max-width:760px;padding-block:72px 90px}
+.cv-end .eyebrow{display:block;margin-bottom:6px}
+.cv-end .story p{font-size:15.5px;color:#d7e1de;line-height:1.95;margin:0 0 18px}
+.cv-end .story q{display:block;quotes:none;font:700 17px/1.7 "Noto Serif KR",serif;color:#fff;margin:22px 0;padding-left:16px;border-left:3px solid #E0480F}
+.cv-end .tick-note{margin:26px 0 8px;padding:12px 16px;border-radius:8px;background:#E0480F;color:#fff;font-size:13.5px;font-weight:700}
+.cv-end.b .tick-note{background:#2a0d0b;border:1px solid #6a1a14}
+.cv-end .cv-score{font-size:13px;color:#9fb3af;margin-top:16px}
+.cv-end .acts{margin-top:30px}
+@media(max-width:900px){.cv .in{grid-template-columns:1fr;gap:40px;padding-block:44px 60px}.letter{transform:rotate(1deg);padding:28px 22px}}
+.lk-case{font-size:12.5px;font-weight:700;color:var(--ac);white-space:nowrap}

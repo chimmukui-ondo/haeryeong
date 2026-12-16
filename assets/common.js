@@ -196,7 +196,7 @@ function english(){const lv=['Clear','Haze','Mist','Dense fog','White Night'],ds
 /* ---------- 백야 (white night) mode: real clock 03:10–03:43 ---------- */
 const WN_S=3*60+10,WN_E=3*60+44;
 const WTICK=['백야 발령 중 · 두 도시가 겹쳐 있습니다','창밖이 낮처럼 밝아도 지금은 새벽입니다','커튼을 치고 실내에 머무르십시오','거리에 있는 사람에게 말을 걸지 마십시오','33분이 지나면 다시 밤이 됩니다'];
-HR.refreshTick=()=>{if(!HR.setTick)return;const de=document.documentElement;HR.setTick(de.classList.contains('wn')?WTICK:de.classList.contains('mirror')?MTICK:HR.tickItems)};
+HR.refreshTick=()=>{if(!HR.setTick)return;const de=document.documentElement;HR.setTick(de.classList.contains('wn')?WTICK:de.classList.contains('mirror')?MTICK.map(t=>t.startsWith('34기 신규 직원')?({a:'34기 신규 직원 1명 출근 확인 · 1명 등대 빛 안에서 대기 중',b:'34기 신규 직원 2명 출근 확인 · 7번 자리 착석'}[HR.caseFlag?.()]||t):t):HR.tickItems)};
 const wb=document.createElement('div');wb.className='wn-bar';wb.hidden=true;wb.setAttribute('role','status');
 wb.innerHTML='<div class="in"><b class="wn-pill">백야 발령 중</b><span class="wn-msg">03:10 ~ 03:43 · 실내에 머무르고 창밖의 낮 풍경을 보지 마십시오.</span><span class="wn-left">남은 시간 <b id="wnLeft">--:--</b></span><button type="button" class="wn-off" id="wnOff" hidden>미리보기 끄기</button></div>';
 const gov=document.getElementById('gov');gov.after(wb);
@@ -314,7 +314,7 @@ HR.widget=(el,lv=cur)=>{const L=HR.LV[lv];el.innerHTML=`<div class="t"><b>실시
 const lvPill=i=>`<span class="lvl-pill" style="--c:${HR.LV[i].c};--t:${HR.LV[i].t}">${i}등급 ${HR.LV[i].n}</span>`;
 
 /* board */
-const rdx=t=>esc(t).replace(/\[\[(.+?)\]\]/g,(m,x)=>store.get('hr-adm')==='1'?`<mark class="rdo" title="관리자 열람: 비공개 처리된 내용">${x}</mark>`:`<span class="rd" role="img" aria-label="비공개 처리된 내용">${'\u2588'.repeat(Math.max(3,Math.ceil(x.length*1.6)))}</span>`);
+const rdx=t=>esc(t).replace(/\[\[(.+?)\]\]/g,(m,x)=>store.get('hr-adm')==='1'?`<mark class="rdo" title="관리자 열람: 비공개 처리된 내용">${x}</mark>`:HR._rdOpen?`<mark class="rdo rdc" title="사건 수첩으로 확인한 내용">${x}</mark>`:`<span class="rd" role="img" aria-label="비공개 처리된 내용">${'\u2588'.repeat(Math.max(3,Math.ceil(x.length*1.6)))}</span>`);
 HR.rdx=rdx;
 const PER=10;
 const boardState={};
@@ -334,11 +334,11 @@ ${sl.length?sl.map((r,i)=>`<tr><td data-l="번호" class="num hm">${rows.length-
   el.addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(b&&!b.disabled){st.p=+b.dataset.pg;HR.board(el,cat);el.scrollIntoView({block:'start'})}})}};
 HR.findPost=id=>{for(const [c,a] of Object.entries(HR.BOARD)){const i=a.findIndex(r=>r[0]===id);if(i>=0)return {c,a,i}}return null};
 HR.post=(el,id)=>{const f=HR.findPost(id);if(!f){el.innerHTML='<p class="empty">게시물을 찾을 수 없습니다.</p>';return null}
- const r=f.a[f.i],prev=f.a[f.i+1],next=f.a[f.i-1];
+ const r=f.a[f.i],prev=f.a[f.i+1],next=f.a[f.i-1];HR._rdOpen=!!HR.CASE?.unlocked(r[0]);
  el.innerHTML=`<article class="post"><div class="ph2"><span class="tag ${r[1]}">${r[2]}</span><h4>${rdx(r[3])}</h4><div class="meta"><span>담당 ${r[5]}</span><span>등록일 ${r[4]}</span></div></div>
 ${f.c==='recovery'?(()=>{const i=r[7].indexOf('\n\n'),head=r[7].slice(0,i).split('\n').map(l=>{const k=l.indexOf(': ');return `<div><dt>${esc(l.slice(0,k))}</dt><dd>${rdx(l.slice(k+2))}</dd></div>`}).join('');return `<dl class="rmeta">${head}</dl><div class="bd">${rdx(r[7].slice(i+2))}</div>`})():`${HR.PHOTO[r[0]]?`<figure class="pfig"><img src="assets/img/post/${HR.PHOTO[r[0]][0]}.webp" width="1280" height="720" alt="${HR.PHOTO[r[0]][1]}"><figcaption>${HR.PHOTO[r[0]][1]}</figcaption></figure>`:''}<div class="bd">${rdx(r[7])}</div>`}
 <div class="nv">${next?`<a href="#post-${next[0]}"><span>다음글</span><b>${rdx(next[3])}</b></a>`:`<a aria-disabled="true"><span>다음글</span><b style="color:var(--g5)">다음 글이 없습니다.</b></a>`}${prev?`<a href="#post-${prev[0]}"><span>이전글</span><b>${rdx(prev[3])}</b></a>`:`<a aria-disabled="true"><span>이전글</span><b style="color:var(--g5)">이전 글이 없습니다.</b></a>`}</div>
-<div class="act"><a class="btn ln" href="#${f.c}">목록</a></div></article>`;return f.c};
+<div class="act"><a class="btn ln" href="#${f.c}">목록</a></div></article>`;HR._rdOpen=false;return f.c};
 
 /* ---------- sub page framework ---------- */
 const VIEWS={};
@@ -408,7 +408,7 @@ VIEWS.civil={
 <div class="tw"><table class="stack"><thead><tr><th style="width:105px">습득일</th><th style="width:85px">분류</th><th>물품명</th><th>습득 장소</th><th style="width:110px">상태</th></tr></thead><tbody id="lb"></tbody></table></div>`;
   const draw=()=>{const c=$('lcat').value,s=$('lst').value,q=$('lq').value.trim();const r=HR.LOST.filter(l=>(!c||l[1]===c)&&(!s||l[4]===s)&&(!q||(l[2]+l[3]).includes(q)));
    $('lc').innerHTML=`조회 결과 <b>${r.length}</b>건`;
-   $('lb').innerHTML=r.length?r.map(l=>`<tr><td data-l="습득일" class="num">${l[0]}</td><td data-l="분류">${l[1]}</td><td class="l" data-l="물품명"><b style="font-weight:500">${esc(l[2])}</b>${l[5]?`<br><small style="color:var(--g5)">${esc(l[5])}</small>`:''}</td><td data-l="습득 장소">${l[3]}</td><td data-l="상태"><span class="tag ${l[4]==='보관 중'?'br':l[4]==='주인 찾음'?'ok':'u'}">${l[4]}</span></td></tr>`).join(''):`<tr><td colspan="5" class="empty">조회 결과가 없습니다.</td></tr>`};
+   $('lb').innerHTML=r.length?r.map(l=>`<tr><td data-l="습득일" class="num">${l[0]}</td><td data-l="분류">${l[1]}</td><td class="l" data-l="물품명"><b style="font-weight:500">${esc(l[2])}</b>${l[5]?`<br><small style="color:var(--g5)">${esc(l[5])}</small>`:''}${l[2].includes('34기')?` <a class="lk-case" href="play.html">사건 파일 열기 ›</a>`:''}</td><td data-l="습득 장소">${l[3]}</td><td data-l="상태"><span class="tag ${l[4]==='보관 중'?'br':l[4]==='주인 찾음'?'ok':'u'}">${l[4]}</span></td></tr>`).join(''):`<tr><td colspan="5" class="empty">조회 결과가 없습니다.</td></tr>`};
   el.querySelector('#lf').addEventListener('submit',e=>{e.preventDefault();draw()});el.querySelectorAll('select').forEach(s=>s.addEventListener('change',draw));draw()},
  faq:el=>{el.innerHTML=`<div class="faq">${HR.FAQ.map(f=>`<details><summary>${f[0]}</summary><div class="a">${f[1]}</div></details>`).join('')}</div><div class="box tint" style="margin-top:20px">원하는 답을 찾지 못하셨나요? <a href="#apply" style="color:var(--p5);font-weight:700">민원 신청</a>으로 문의해 주십시오.</div>`}};
 VIEWS.notice=Object.fromEntries(['notice','press','bid','event'].map(c=>[c,el=>HR.board(el,c)]));
@@ -429,7 +429,7 @@ VIEWS.recruit={
  result:el=>{el.innerHTML=`<div class="box tint"><h4>2026년도 제34기 신규 직원 최종 합격자</h4><p>최종 합격자 ${HR.RESULT.length}명의 수험번호를 공고합니다. 합격자에게는 개별 임용 통지서가 발송됩니다.</p></div>
 <h4>합격 여부 조회</h4><form id="rf" style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><label for="rq" style="flex:1;min-width:200px">수험번호<input id="rq" placeholder="예: 34-0107" autocomplete="off"></label><button class="btn pr" type="submit">조회</button></form><p id="rr" aria-live="polite" style="font-weight:700;margin-top:10px"></p>
 <h4>합격자 수험번호</h4><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px">${HR.RESULT.map(n=>`<span class="box" style="padding:10px;text-align:center;font-variant-numeric:tabular-nums">${n}</span>`).join('')}</div>`;
-  el.querySelector('#rf').addEventListener('submit',e=>{e.preventDefault();const d=$('rq').value.replace(/\D/g,''),q=d.length===6?d.slice(0,2)+'-'+d.slice(2):$('rq').value.trim();const ok=HR.RESULT.includes(q);$('rr').style.color=ok?'var(--p5)':'var(--ac)';$('rr').textContent=q?(ok?`${q} — 최종 합격입니다. 축하합니다.`:`${q} — 합격자 명단에 없는 번호입니다.`):'수험번호를 입력해 주세요.'})},
+  el.querySelector('#rf').addEventListener('submit',e=>{e.preventDefault();const d=$('rq').value.replace(/\D/g,''),q=d.length===6?d.slice(0,2)+'-'+d.slice(2):$('rq').value.trim();const fl=HR.caseFlag?.();const ok=HR.RESULT.includes(q)&&!(q==='34-0333'&&fl==='b');$('rr').style.color=ok?'var(--p5)':'var(--ac)';$('rr').textContent=q?(ok?(q==='34-0333'&&fl==='a'?`${q} — 최종 합격입니다. 첫 출근을 환영합니다.`:`${q} — 최종 합격입니다. 축하합니다.`):(q==='34-0333'&&fl==='b'?`${q} — 이쪽 명단에서 확인되지 않는 번호입니다.`:`${q} — 합격자 명단에 없는 번호입니다.`)):'수험번호를 입력해 주세요.'})},
  talent:el=>{el.innerHTML=`<p class="lead">공단은 안개 속에서도 길을 잃지 않는 사람을 찾습니다.</p><div class="talent"><div><i>眞</i><b>침착한 사람</b><p>낮처럼 밝은 새벽에도 시계를 믿는 사람.</p></div><div><i>守</i><b>지키는 사람</b><p>이름을 불려도 돌아보지 않고 시민 곁을 지키는 사람.</p></div><div><i>歸</i><b>돌아오는 사람</b><p>어떤 밤이 지나도 다음 날 아침 출근하는 사람.</p></div></div>`}};
 VIEWS.policy={
  privacy:el=>{el.innerHTML=`<div class="box tint"><b>해령시 안개관리공단 누리집은 개인정보를 수집하지 않습니다.</b></div><h4>1. 수집하는 개인정보</h4><p>없음. 회원가입 시 입력하는 아이디는 이용자 본인의 브라우저에만 보관되며, 공단 서버로 전송되지 않습니다.</p><h4>2. 민원 신청 정보</h4><p>민원 신청 시 입력한 내용은 화면에 접수번호를 표시하는 데에만 쓰이며 저장되지 않습니다.</p><h4>3. 쿠키 및 저장소</h4><p>글자 크기, 로그인 상태 등 편의 기능을 위해 브라우저 저장소를 사용합니다. 브라우저 설정에서 언제든 삭제할 수 있습니다.</p>`},
