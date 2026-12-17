@@ -6,3 +6,4 @@ Thumbs.db
 desktop.ini
 node_modules/
 tests/out/
+tests/*.png

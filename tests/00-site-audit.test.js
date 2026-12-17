@@ -26,7 +26,7 @@ for(const w of [360,768,1024,1440]){const c2=await b.newContext({viewport:{width
  for(const pg of pages){await q.goto(B+pg);await q.waitForTimeout(120);const sw=await q.evaluate(()=>document.documentElement.scrollWidth);if(sw>w)issues.push([pg,'overflow@'+w,sw])}await c2.close()}
 // menu behaviour
 await p.goto(B+'notice.html');await p.hover('.menu li:nth-child(2) a');await p.waitForTimeout(200);const hovOpen=await p.evaluate(()=>!document.getElementById('mega').hidden);
-await p.click('#allm');await p.waitForTimeout(200);const clickOpen=await p.evaluate(()=>!document.getElementById('mega').hidden);await p.screenshot({path:'mega_a.png',clip:{x:0,y:100,width:1280,height:360}});
+await p.click('#allm');await p.waitForTimeout(200);const clickOpen=await p.evaluate(()=>!document.getElementById('mega').hidden);await p.screenshot({path:OUT+'/mega_a.png',clip:{x:0,y:100,width:1280,height:360}});
 await p.mouse.click(600,800);await p.waitForTimeout(150);const outside=await p.evaluate(()=>document.getElementById('mega').hidden);
 await p.click('#allm');await p.keyboard.press('Escape');const esc=await p.evaluate(()=>[document.getElementById('mega').hidden,document.activeElement.id]);
 finish({hovOpen,clickOpen,closesOutside:outside,esc,issues},[...new Set(errs)],R=>[[R.issues.length===0,'구조 · 링크 문제 없음: '+JSON.stringify(R.issues).slice(0,300)],[!R.hovOpen&&R.clickOpen&&R.closesOutside,'전체메뉴는 누를 때만 열림'],[R.esc&&R.esc[0]===true,'Esc로 전체메뉴 닫힘']]);
