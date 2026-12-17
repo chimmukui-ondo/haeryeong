@@ -1231,3 +1231,37 @@ html.hi-on{overflow:hidden}
 .cv-newb{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#ffb238;color:#2a1a00;font-size:11.5px;font-weight:900;vertical-align:2px}
 .cv-side.is-new{box-shadow:0 0 0 2px rgba(255,178,56,.7)}.cv-side.flash{animation:cvFlash 1.6s ease-out}@keyframes cvFlash{0%{box-shadow:0 0 0 8px rgba(255,178,56,.6)}100%{box-shadow:0 0 0 2px rgba(255,178,56,.7)}}
 .cv-new-end{margin:14px 0 0;font-size:14px;color:#e6efed}.cv-new-end .cv-newb{margin:0 6px 0 0}
+/* 도입 장면: 낮은 노트북 화면에서도 버튼까지 한 화면에 */
+.cv-pro{min-height:100vh}
+@media(max-height:860px){.pro-st{padding:44px 24px 48px}.pro-st p{line-height:1.8;margin-bottom:12px}.pro-st q{margin:14px 0}.pro-acts{margin-top:20px}.pro-letter{margin:14px 0;padding:16px}}
+@media(max-height:660px){.pro-st{padding:28px 24px 32px}.pro-st p{font-size:15.5px;line-height:1.7;margin-bottom:8px}}
+/* 승강장: 낮은 노트북 화면에서도 사람들이 한 화면에 */
+.cv-climax{min-height:100vh}
+.cl-stage{height:min(calc(100vh - 190px),520px);min-height:300px}
+@media(max-height:700px){.cl-top{padding-top:22px}.cl-s{margin:6px 0 10px;font-size:14px}}
+/* 승강장 · 상황실 CCTV */
+.cv-climax.cctv{background:#071312;color:#cfe3dc}
+.cctv .cl-top{max-width:1200px;padding:26px 20px 0;text-align:left}
+.cctv .cl-t{color:#9fd8c8;font-size:14.5px;letter-spacing:.02em}.cctv .cl-t b{color:#ffb38a;font-size:22px;margin-left:2px}
+.cc-rec{display:inline-block;margin-right:8px;padding:1px 8px;border-radius:4px;background:#b8240b;color:#fff;font-size:12px;font-weight:900;letter-spacing:.06em}.mo .cc-rec{animation:ccRec 1.4s steps(2) infinite}@keyframes ccRec{50%{opacity:.35}}
+.cctv .cl-s{color:#cfe3dc;margin:8px 0 12px}.cctv .cl-bar{background:rgba(255,255,255,.12)}
+.cctv .cl-stage{height:auto;min-height:0;margin:0 auto;max-width:1200px}
+.cc-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:14px 20px 26px}
+.cctv .cl-p{position:relative;left:auto;bottom:auto;transform:none;width:100%;height:min(calc(100vh - 260px),380px);min-height:220px;aspect-ratio:auto;border:2px solid #23423d;border-radius:6px;overflow:hidden;background:radial-gradient(ellipse 60% 40% at 86% 6%,rgba(200,255,225,.22),transparent 70%),linear-gradient(#10221f,#0b1816 62%,#122723);font-family:ui-monospace,Menlo,Consolas,monospace;transition:border-color .2s}
+.cctv .cl-p:hover{border-color:#4f8f82}.cctv .cl-p:focus-visible{outline:3px solid #ff9a5c;outline-offset:2px}
+.cc-cam,.cc-ts{position:absolute;z-index:3;left:8px;font-size:11.5px;color:#bfe8d6;opacity:.9;letter-spacing:.04em;text-shadow:0 0 4px rgba(0,0,0,.8)}.cc-cam{top:7px}.cc-ts{bottom:7px}
+.cc-lamp{position:absolute;z-index:1;right:12%;top:5%;width:22px;height:6px;border-radius:3px;background:#e6fff0;box-shadow:0 0 18px 7px rgba(190,255,220,.35)}
+.cc-floor{position:absolute;left:0;right:0;bottom:0;height:30%;background:linear-gradient(rgba(150,200,185,.08),rgba(150,200,185,.02));border-top:1px solid rgba(150,200,185,.15)}
+.cc-floor::after{content:"";position:absolute;left:18%;right:18%;bottom:20%;height:22%;border-radius:50%;background:radial-gradient(ellipse,rgba(120,190,180,.22),transparent 70%)}
+.cctv .cc-fig{position:absolute;z-index:2;left:50%;bottom:14%;height:60%;aspect-ratio:.35;transform:translateX(-50%)}
+.cctv .cl-p img{height:100%;width:auto;display:block;margin:0 auto;filter:grayscale(1) brightness(.6) contrast(1.25)}
+.cctv .cl-p .sh{background:rgba(0,0,0,.62);bottom:-5%;height:11%}
+.cc-noise{position:absolute;inset:0;z-index:4;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.045) 0 1px,transparent 1px 3px);mix-blend-mode:screen}
+.mo .cc-noise{animation:ccFl 3.2s steps(6) infinite}@keyframes ccFl{0%,100%{opacity:.9}40%{opacity:.6}70%{opacity:1}}
+.mo .cctv .cl-p.glitch .cc-fig{animation:ccGl .45s steps(3)}@keyframes ccGl{33%{transform:translateX(calc(-50% + 4px))}66%{transform:translateX(calc(-50% - 3px))}}
+.cctv .cl-p.gone{opacity:1;transform:none;pointer-events:none;border-color:#2a2f2e}.cctv .cl-p.gone .cc-fig,.cctv .cl-p.gone .cc-lamp,.cctv .cl-p.gone .cc-floor{visibility:hidden}
+.cctv .cl-p.gone::after{content:"신호 없음";position:absolute;inset:0;z-index:5;display:grid;place-items:center;color:#e6efed;font:700 15px/1 "Noto Sans KR",sans-serif;letter-spacing:.1em;background:repeating-linear-gradient(90deg,rgba(255,255,255,.08) 0 2px,rgba(0,0,0,.2) 2px 5px),#1b2120}
+.cctv .cl-p.on{border-color:#ff9a5c;box-shadow:0 0 0 3px rgba(255,154,92,.45)}.cctv .cl-p.on img{filter:grayscale(.6) brightness(.85) contrast(1.2)}
+.cctv .cl-lb{bottom:auto;top:28px;z-index:5;background:#ff9a5c;color:#1b0e05}
+.cctv .cl-dlg{top:50%;transform:translate(-50%,-46%);max-height:calc(100vh - 60px);overflow:auto;border:1px solid #2f5e56;box-shadow:0 0 0 100vmax rgba(3,10,9,.45),0 30px 70px rgba(0,0,0,.6)}
+@media(max-width:900px){.cc-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.cctv .cl-p{height:240px}}
