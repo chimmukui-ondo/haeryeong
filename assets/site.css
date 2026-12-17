@@ -876,4 +876,14 @@ html.case-shake body{animation:cShake .5s}
 .cl-dlg{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-30%);width:min(460px,90vw);padding:22px;border-radius:14px;background:#0b1a1a;color:#e9efed;box-shadow:0 30px 70px rgba(0,0,0,.5)}
 .cl-dlg p{margin:0 0 10px;line-height:1.7}.cl-dlg .who{font-size:12px;color:#ff9a5c;font-weight:700}
 
-.enc-a{transform-origin:50% 50%}
+.enc-a{transform-origin:50% 100%;transition:opacity .25s}
+.enc-ghost{position:absolute;left:0;top:0;pointer-events:none;transform-origin:50% 100%;opacity:.35;filter:blur(2px);animation:encGhost .5s ease-out forwards}
+@keyframes encGhost{to{opacity:0;filter:blur(6px)}}
+
+.cl-p img{transform-origin:50% 100%}
+.mo .cl-p:not(.gone):not(.turn) img{animation:clIdle 4.2s ease-in-out infinite}
+.mo .cl-p:nth-child(3) img{animation-duration:3.6s;animation-delay:-1.2s}.mo .cl-p:nth-child(4) img{animation-duration:4.8s;animation-delay:-.4s}.mo .cl-p:nth-child(5) img{animation-duration:3.9s;animation-delay:-2.1s}.mo .cl-p:nth-child(6) img{animation-duration:4.5s;animation-delay:-3s}
+@keyframes clIdle{0%,100%{transform:rotate(-1deg) scaleY(1)}50%{transform:rotate(1.2deg) scaleY(1.015)}}
+.mo .cl-p.tg img{animation:clTwitch 5s infinite}
+@keyframes clTwitch{0%,100%{transform:rotate(0) scaleY(1)}40%{transform:rotate(1deg) scaleY(1.012)}42%{transform:translateX(-6px) rotate(-5deg)}44%{transform:translateX(4px) rotate(3deg)}46%,90%{transform:rotate(0) scaleY(1)}}
+.mo .cl-p.turn img{animation:none;transform:scaleX(-1) rotate(-3deg)}

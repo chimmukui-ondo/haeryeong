@@ -275,6 +275,8 @@ function scare(word){const o=document.createElement('div');o.className='case-sca
  if(!CALM())document.documentElement.classList.add('case-shake');setTimeout(()=>{o.remove();document.documentElement.classList.remove('case-shake')},CALM()?500:750)}
 const FIGS=['man','woman','child','elder'],FAR={man:{walk:.5472,back:.3278,front:.3472},woman:{walk:.4694,back:.3056,front:.3139},child:{walk:.4444,back:.3361,front:.3306},elder:{walk:.4889,back:.4333,front:.3611}};
 function actor(layer,kind,pose,hgt,cls){const e=document.createElement('img');e.src=`assets/img/fig/${kind}-${pose}.webp`;e.alt='';e.className='enc-a '+(cls||'');e.style.height=hgt+'px';e.style.width=hgt*FAR[kind][pose]+'px';layer.appendChild(e);return e}
+function setPose(a,pose){if(a.pose===pose)return;a.pose=pose;a.el.src=`assets/img/fig/${a.kind}-${pose}.webp`;a.el.style.width=a.h*FAR[a.kind][pose]+'px'}
+function ghost(a){const g=a.el.cloneNode();g.className='enc-ghost';g.style.transform=a.el.style.transform;a.el.parentNode.insertBefore(g,a.el);setTimeout(()=>g.remove(),520)}
 let ENC=null;
 function wnEvent(){if(ENC||!S||S.end||S.wn1==='done')return;const DUR=240;
  if(!S.wn1){S.wn1='on';S.wn1end=Date.now()+DUR*1000;save()}
@@ -285,7 +287,7 @@ function wnEvent(){if(ENC||!S||S.end||S.wn1==='done')return;const DUR=240;
  const W=()=>innerWidth,H=()=>innerHeight;let px=-999,py=-999;const mv=e=>{px=e.clientX;py=e.clientY};addEventListener('pointermove',mv,{passive:true});addEventListener('pointerdown',mv,{passive:true});
  const A=[];const base=()=>Math.max(140,Math.min(H()*.32,300));
  for(let k=0;k<6;k++){const kind=FIGS[k%4],d=Math.random()<.5?1:-1,h=base()*(.7+Math.random()*.45)*(kind==='child'?.65:1);
-  const el=actor(L,kind,'walk',h,'walker');A.push({el,kind,t:'walk',x:Math.random()*W(),y:H()*(.62+Math.random()*.3),d,sp:.35+Math.random()*.4,h,fl:0})}
+  const el=actor(L,kind,'walk',h,'walker');A.push({el,kind,pose:'walk',t:'walk',x:Math.random()*W(),y:H()*(.62+Math.random()*.3),d,sp:.35+Math.random()*.4,h,fl:0})}
  let talker=null,chaser=null,t0=performance.now(),scares=0,done=false,talked=S.wn1talk||null;
  const clickScare=e=>{if(done||e.target.closest('.enc-cur,.enc-talk,.enc-dlg,.case-panel,.case-tab'))return;if(scares<2&&Math.random()<.3){scares++;scare(['대답해','여기야','34기?','돌아봐'][Math.random()*4|0])}};
  addEventListener('click',clickScare,true);
@@ -304,16 +306,26 @@ function wnEvent(){if(ENC||!S||S.end||S.wn1==='done')return;const DUR=240;
  let last=performance.now();
  const loop=now=>{if(done)return;const dt=Math.min(50,now-last)/16.7;last=now;const el=(now-t0)/1000;
   if(Date.now()>=S.wn1end){finish('time');return}
-  if(!talker&&!talked&&el>12){const h=base()*1.05;const e=actor(L,'man','front',h,'enc-talk');e.setAttribute('role','button');e.setAttribute('tabindex','0');e.setAttribute('aria-label','도망가지 않는 그림자에게 말을 건다');e.addEventListener('click',sayDlg);e.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();sayDlg()}});talker={el:e,kind:'man',t:'talk',x:W()*(.3+Math.random()*.4),y:H()*.86,d:0,sp:0,h,fl:0};A.push(talker)}
-  if(!chaser&&el>45){const h=base()*1.15,fromL=Math.random()<.5;const e=actor(L,'woman','walk',h,'enc-chase');chaser={el:e,kind:'woman',t:'chase',x:fromL?-80:W()+80,y:H()*.9,d:fromL?1:-1,sp:.9,h,fl:0,cool:0};A.push(chaser);toast('뒤에서 누군가 따라온다. 닿지 않게 피하세요.')}
-  for(const a of A){const cx=a.x,cy=a.y-a.h/2,dx=px-cx,dy=py-cy,dist=Math.hypot(dx,dy);
-   if(a.t==='walk'){if(dist<160&&!a.fl){a.fl=1;a.d=dx>0?-1:1;a.sp=3.2;a.el.classList.add('flee')}
-    a.x+=a.d*a.sp*dt;if(a.fl){a.sp=Math.max(.5,a.sp-.02*dt);if(a.sp<=.55){a.fl=0;a.el.classList.remove('flee')}}
+  if(!talker&&!talked&&el>12){const h=base()*1.05;const e=actor(L,'man','front',h,'enc-talk');e.setAttribute('role','button');e.setAttribute('tabindex','0');e.setAttribute('aria-label','도망가지 않는 그림자에게 말을 건다');e.addEventListener('click',sayDlg);e.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();sayDlg()}});talker={el:e,kind:'man',pose:'front',t:'talk',x:W()*(.3+Math.random()*.4),y:H()*.86,d:0,sp:0,h,fl:0};A.push(talker)}
+  if(!chaser&&el>45){const h=base()*1.15,fromL=Math.random()<.5;const e=actor(L,'woman','walk',h,'enc-chase');chaser={el:e,kind:'woman',pose:'walk',t:'chase',x:fromL?-80:W()+80,y:H()*.9,d:fromL?1:-1,sp:.9,h,fl:0,cool:0};A.push(chaser);toast('뒤에서 누군가 따라온다. 닿지 않게 피하세요.')}
+  const T=now/1000;
+  for(const a of A){const cx=a.x,cy=a.y-a.h/2,dx=px-cx,dy=py-cy,dist=Math.hypot(dx,dy);a.ph=a.ph??Math.random()*6;a.st=a.st||'walk';a.tm=a.tm??(2+Math.random()*5);
+   let bob=0,rot=0,sx=1,sy=1,jx=0,jy=0;const K={man:[7,1],woman:[7.5,.9],child:[10,1.4],elder:[4.5,.6]}[a.kind]||[7,1];
+   if(a.t==='walk'){
+    if(dist<160&&!a.fl&&a.st!=='jolt'){a.st='jolt';a.jt=.18;a.fl=1;a.d=dx>0?-1:1;a.el.classList.add('flee');setPose(a,'walk')}
+    if(a.st==='jolt'){a.jt-=dt/60;jx=(Math.random()-.5)*10;jy=-Math.random()*6;sy=1.05;if(a.jt<=0){a.st='walk';a.sp=3.4}}
+    else if(a.st==='look'||a.st==='away'){a.tm-=dt/60;sy=1+Math.sin(T*2.2+a.ph)*.012;rot=Math.sin(T*.9+a.ph)*1.4;if(a.st==='look'&&Math.random()<.01*dt){jx=(Math.random()-.5)*6;rot+=(Math.random()-.5)*8}
+     if(a.tm<=0){a.st='walk';a.tm=3+Math.random()*6;setPose(a,'walk')}}
+    else{a.x+=a.d*a.sp*dt;const f=K[0]*(a.fl?1.9:1)*(.6+a.sp*.4);bob=-Math.abs(Math.sin(T*f+a.ph))*a.h*.022*K[1]*(a.fl?1.5:1);rot=a.d*(a.fl?9:3)+Math.sin(T*f+a.ph)*(a.kind==='elder'?3.5:1.6);sy=1+Math.sin(T*f*2+a.ph)*.012;
+     if(a.fl){a.sp=Math.max(.5,a.sp-.02*dt);if(Math.random()<.25*dt)ghost(a);if(a.sp<=.55){a.fl=0;a.el.classList.remove('flee')}}
+     else{a.tm-=dt/60;if(a.tm<=0&&a.x>60&&a.x<W()-60){const r=Math.random();a.st=r<.55?'look':'away';a.tm=1.2+Math.random()*1.8;setPose(a,a.st==='look'?'front':'back')}}}
     if(a.x<-200){a.x=W()+150}if(a.x>W()+200){a.x=-150}}
-   else if(a.t==='talk'){if(a.fl){a.x+=2.5*dt;a.el.style.opacity=Math.max(0,(+a.el.style.opacity||1)-.01*dt);if(+a.el.style.opacity<=0.02){a.el.remove();a.t='gone'}}}
-   else if(a.t==='chase'){if(a.cool>0){a.cool-=dt;a.x+=a.d*2*dt}else{const tx=px<-900?W()/2:px;a.d=tx>a.x?1:-1;const sp=(1.1+Math.min(1.4,el/120))*dt;a.x+=a.d*sp;if(py>-900){const ty=Math.min(H(),Math.max(a.h,py+a.h*.45));a.y+=Math.sign(ty-a.y)*Math.min(Math.abs(ty-a.y),sp*.8)}
+   else if(a.t==='talk'){sy=1+Math.sin(T*1.8)*.014;rot=Math.sin(T*.7)*1.2+(dist<260?Math.max(-6,Math.min(6,dx/40)):0);if(Math.random()<.004*dt){jx=(Math.random()-.5)*14;a.el.style.opacity=.55}else if(!a.fl&&+a.el.style.opacity<1)a.el.style.opacity=1;
+    if(a.fl){a.x+=2.5*dt;rot=8;a.el.style.opacity=Math.max(0,(+a.el.style.opacity||1)-.01*dt);if(+a.el.style.opacity<=0.02){a.el.remove();a.t='gone'}}}
+   else if(a.t==='chase'){const burst=Math.max(0,Math.sin(T*3.2+a.ph));bob=-burst*a.h*.035;rot=a.d*(6+burst*8)+Math.sin(T*13)*1.5;sy=1-burst*.03;if(Math.random()<.02*dt){jx=a.d*(10+Math.random()*24);a.x+=jx*.6;a.el.style.opacity=.6}else a.el.style.opacity=1;
+    if(a.cool>0){a.cool-=dt;a.x+=a.d*2*dt}else{const tx=px<-900?W()/2:px;a.d=tx>a.x?1:-1;const sp=(1.1+Math.min(1.4,el/120))*dt*(.35+burst*1.5);a.x+=a.d*sp;if(py>-900){const ty=Math.min(H(),Math.max(a.h,py+a.h*.45));a.y+=Math.sign(ty-a.y)*Math.min(Math.abs(ty-a.y),sp*.8)}
      if(px>-900&&Math.abs(px-a.x)<a.h*.2&&py>a.y-a.h&&py<a.y+40){a.cool=180;scare('잡았다');toast('그림자에 닿았다. 15분이 사라졌다.');if(spendT(15))return;HR.caseRedraw?.()}}}
-   if(a.t!=='gone')a.el.style.transform=`translate(${a.x-a.el.offsetWidth/2}px,${a.y-a.h}px)${a.t!=='talk'&&a.d<0?' scaleX(-1)':''}`}
+   if(a.t!=='gone'){const fx=(a.t!=='talk'&&a.d<0&&a.pose!=='front'&&a.pose!=='back')?-1:1;a.el.style.transform=`translate(${a.x-a.el.offsetWidth/2+jx}px,${a.y-a.h+bob+jy}px) rotate(${rot.toFixed(2)}deg) scale(${(fx*sx).toFixed(3)},${sy.toFixed(3)})`}}
   requestAnimationFrame(loop)};
  ENC=1;requestAnimationFrame(loop)}
 function flow(){if(!S||S.end||document.body.dataset.page==='play'||document.visibilityState!=='visible')return;
