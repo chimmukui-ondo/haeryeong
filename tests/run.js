@@ -2,11 +2,14 @@
 /* 해령 누리집 자동 시험 실행기
    node tests/run.js            전부
    node tests/run.js --quick    오래 걸리는 페이지 전체 점검 · 접근성 검사 빼고
-   node tests/run.js 04 card    이름에 04나 card가 들어간 시험만 */
+   node tests/run.js 04 card    이름에 04나 card가 들어간 시험만
+   BROWSER=firefox node tests/run.js --quick   파이어폭스로 (webkit = 사파리 계열) */
 const {spawnSync}=require('child_process'),fs=require('fs'),path=require('path');
 const args=process.argv.slice(2),quick=args.includes('--quick'),pick=args.filter(a=>!a.startsWith('--'));
 let files=fs.readdirSync(__dirname).filter(f=>f.endsWith('.test.js')).sort();
 if(quick)files=files.filter(f=>!/page-sweep|contrast/.test(f));
+/* 크롬 전용 설정(소리 자동 재생)을 쓰는 시험은 다른 브라우저에서 뺌 */
+const BR=process.env.BROWSER||'chromium';if(BR!=='chromium')files=files.filter(f=>!/sound-beds/.test(f));if(BR!=='chromium')console.log('브라우저: '+BR);
 if(pick.length)files=files.filter(f=>pick.some(k=>f.includes(k)));
 const res=[];const t0=Date.now();
 for(const f of files){const s=Date.now();process.stdout.write(`▶ ${f} … `);

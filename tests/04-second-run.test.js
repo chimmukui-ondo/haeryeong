@@ -1,6 +1,6 @@
 const {B,OUT,ROOT,finish}=require('./lib');
 const EXPECT=(R,errs)=>[[R.sideBox,'표지 2회차 입구'],[R.mirror&&R.sideHud,'저쪽 누리집 · 2회차 수첩'],[R.hud==='단서 0 / 8','2회차 단서 수'],[R.rec090&&R.dirPre,'2회차 전용 기록 · 밤 이전 명부'],[String(R.call).includes('해령 등대'),'401 등대 전화'],...Object.keys(R).filter(k=>k.startsWith('s_')).map(k=>[R[k]===true,'2회차 '+k]),[R.final,'7번 승강장'],[R.end==='side-z'&&R.endTitle==='열세 번째 낮의 끝','2회차 진엔딩'],[String(R.ach).includes('other')&&String(R.ach).includes('dawn'),'2회차 도전 과제'],[R.mainKept==='c','본편 저장 유지'],[R.mirrorAfter===false,'끝나면 이쪽으로'],[R.afterLeave&&R.afterLeave[0]===null,'거울을 나가면 2회차 멈춤'],[R.contBtn,'이어서 하기 버튼']];
-const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];const R={};
+const chromium=require('playwright')[process.env.BROWSER||'chromium'];(async()=>{const b=await chromium.launch();const errs=[];const R={};
 const c=await b.newContext({viewport:{width:1280,height:860}});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message+' @'+p.url()));p.on('dialog',d=>d.accept());
 const go=async u=>{await p.goto(B+u);await p.waitForTimeout(600)};
 await go('index.html');await p.evaluate(()=>{localStorage.clear();localStorage.setItem('hr-intro','1');localStorage.setItem('hr-full','1');localStorage.setItem('hr-case-end','{"c":1}');localStorage.setItem('hr-case',JSON.stringify({v:3,n:23,mode:'r',step:23,solved:[...Array(23).keys()],hints:{},miss:{},cost:900,t0:Date.now(),end:'c',wn1:'done'}))});

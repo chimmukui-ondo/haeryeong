@@ -2,7 +2,7 @@
 const {B,OUT,finish}=require('./lib');
 const EXPECT=R=>[[R.side,'2회차 시작'],[R.lg2>=10,'2회차 머문 시간 기록 ('+R.lg2+'초)'],[R.miss2===1,'2회차 오답 기록'],[R.cur2,'2회차 진행 중 기록 노출'],[R.opt2,'관리자 표에 2회차 항목'],[/저쪽|2회차|단서/.test(R.adm2||''),'관리자 표 내용'],
  [R.lg3>=10,'3회차 머문 시간 기록 ('+R.lg3+'초)'],[R.miss3===1,'3회차 오답 기록'],[R.run3,'3회차 끝낸 판 보관'],[R.opt3,'관리자 표에 3회차 끝낸 판']];
-const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];const R={};
+const chromium=require('playwright')[process.env.BROWSER||'chromium'];(async()=>{const b=await chromium.launch();const errs=[];const R={};
 const c=await b.newContext({viewport:{width:1280,height:900}});const p=await c.newPage();p.setDefaultTimeout(8000);const L=(...a)=>process.env.DBG&&console.log(...a);p.on('pageerror',e=>errs.push(e.message));await p.clock.install();
 await p.goto(B+'play.html');await p.evaluate(()=>{localStorage.clear();localStorage.setItem('hr-intro','1');localStorage.setItem('hr-full','1');localStorage.setItem('hr-guide','off');localStorage.setItem('hr-case-end',JSON.stringify({a:1,c:1}));localStorage.setItem('hr-case2-end',JSON.stringify({z:1}))});await p.reload();await p.clock.runFor(500);
 await p.click('.cv-side:not(.arch):not(.y91) .cv-side-new');await p.clock.runFor(400);for(let i=0;i<6&&p.url().includes('play.html');i++){await p.locator('.hi-next, .hi-go').first().click().catch(()=>{});await p.clock.runFor(300)}

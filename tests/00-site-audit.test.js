@@ -1,4 +1,4 @@
-const {chromium}=require('playwright');const fs=require('fs');const {B,OUT,finish}=require('./lib');const ROOT=require('./lib').ROOT+'/';
+const chromium=require('playwright')[process.env.BROWSER||'chromium'];const fs=require('fs');const {B,OUT,finish}=require('./lib');const ROOT=require('./lib').ROOT+'/';
 const D=fs.readFileSync(ROOT+'assets/data.js','utf8');
 const pages=['index.html','about.html','fog.html','civil.html','notice.html','info.html','recruit.html','policy.html','english.html'];
 (async()=>{const b=await chromium.launch();const issues=[];const links=new Set();

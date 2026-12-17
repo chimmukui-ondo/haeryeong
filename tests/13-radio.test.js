@@ -1,6 +1,6 @@
 const {B,OUT,ROOT,finish}=require('./lib');
 const EXPECT=(R,errs)=>[[R.pop&&R.dot,'첫 무전 · 초록 점'],[R.log&&!R.dotAfter,'수첩 무전 기록'],[R.gapBlocked,'무전 간격'],[String(R.nudge).includes('n2'),'막혔을 때 무전'],[String(R.mirror).includes('mirror'),'저쪽 누리집 무전'],[String(R.warn).includes('warn'),'백야 경고'],[R.wNo==='start','백야 난이도 힌트 무전 없음'],[R.trial==='start','체험판은 첫 교신만']];
-const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];const R={};
+const chromium=require('playwright')[process.env.BROWSER||'chromium'];(async()=>{const b=await chromium.launch();const errs=[];const R={};
 const c=await b.newContext({viewport:{width:1280,height:860}});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());
 await p.clock.install({time:new Date('2026-12-17T14:00:00')});
 const go=async u=>{await p.goto(B+u);await p.clock.runFor(500)};

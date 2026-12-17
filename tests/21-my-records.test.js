@@ -7,7 +7,7 @@ const EXPECT=(R,errs)=>[
  [/4 \/ 4/.test(R.all)&&/3 \/ 3/.test(R.all)&&/2 \/ 2/.test(R.all)&&/20 \/ 20/.test(R.all)&&/12 \/ 12/.test(R.all)&&/열림/.test(R.all),'전부 모은 상태의 숫자'],[/모든 이야기와 기록을 모았습니다/.test(R.all),'전부 모은 문구'],
  [R.archSeen==='1','보관소를 열면 본 것으로 기록'],[R.ov===0,'390px에서 넘침 없음'],[R.tiles===6,'칸 여섯 개'],
  [R.og.title&&R.og.desc&&R.og.img==='thumb-play.jpg'&&R.og.card==='summary_large_image','표지 미리보기 태그'],[R.imgOk,'미리보기 그림 1200×630']];
-const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];const R={};
+const chromium=require('playwright')[process.env.BROWSER||'chromium'];(async()=>{const b=await chromium.launch();const errs=[];const R={};
 const c=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
 const seed=async o=>{await p.goto(B+'play.html');await p.evaluate(o=>{localStorage.clear();localStorage.setItem('hr-intro','1');for(const [k,v] of Object.entries(o))localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v))},o);await p.reload();await p.waitForTimeout(500)};
 const txt=()=>p.evaluate(()=>{const m=document.getElementById('cv-mine');return m.hidden?null:m.innerText});

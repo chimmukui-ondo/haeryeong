@@ -1,6 +1,6 @@
 const {B,OUT,ROOT,finish}=require('./lib');
 const EXPECT=(R,errs)=>[[R.mode&&R.mode.includes('백야'),'백야 난이도로 시작'],...Object.keys(R).filter(k=>/^[ab]/.test(k)&&k!=='mode').map(k=>[R[k]===true,'단서 '+k]),[R.c1&&R.c2&&R.c3&&R.c4&&R.c5&&R.c6&&R.c7,'3장 단서'],[R.c6wrong===false,'틀린 답은 거절'],[R.civYes&&!R.civNo,'민원 답장 조건'],[R.d1&&R.d2&&R.d3,'4장 단서'],[R.evHidden===0,'백야 난이도는 증거 목록 숨김'],[R.climax==='climax','승강장 장면'],[R.end==='ending-c','진엔딩 도착']];
-const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];
+const chromium=require('playwright')[process.env.BROWSER||'chromium'];(async()=>{const b=await chromium.launch();const errs=[];
 const c=(await (async()=>{const _c=await b.newContext({viewport:{width:1280,height:860}});return _c})());const p=await c.newPage();p.on('pageerror',e=>{errs.push(e.message);console.log('STACK',e.stack.split('\n').slice(0,4).join(' | '),p.url())});p.on('dialog',d=>d.accept());
 const go=async u=>{await p.goto(B+u);await p.waitForTimeout(450)};const txt=async()=>p.evaluate(()=>document.querySelector('main').innerText);
 const R={};

@@ -5,7 +5,7 @@ const MIME={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg'
 const EXPECT=R=>[...['short','deep'].flatMap(k=>[[R[k].h1&&R[k].h1.includes('안개 속에'),k+' 404 제목'],[R[k].css,k+' 스타일 적용'],[R[k].head,k+' 머리글·바닥글'],[R[k].assets,k+' 그림·스크립트를 사이트 첫 폴더에서 불러옴'],[R[k].home,k+' 첫 화면 링크가 사이트로']]),
  [R.menuD&&R.menuM,'전체 메뉴 보기 (PC·휴대폰)'],[R.axe404===0,'404 접근성 심각 0 ('+R.axe404+')'],
  [R.map.svg&&R.map.pins===5&&R.map.keys===5,'약도 · 표시 5개 · 범례 5줄'],[R.map.label,'약도 글 설명'],[R.axeMap===0,'오시는 길 접근성 심각 0 ('+R.axeMap+')'],[!R.ovM,'휴대폰 넘침 없음']];
-const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];const R={};
+const chromium=require('playwright')[process.env.BROWSER||'chromium'];(async()=>{const b=await chromium.launch();const errs=[];const R={};
 const serve=async c=>c.route('https://test.github.io/**',async r=>{const u=new URL(r.request().url());let rel=decodeURIComponent(u.pathname.replace(/^\/haeryeong\//,''))||'index.html';const f=path.join(ROOT,rel);
  if(u.pathname.startsWith('/haeryeong/')&&fs.existsSync(f)&&fs.statSync(f).isFile())return r.fulfill({status:200,contentType:MIME[path.extname(f)]||'application/octet-stream',body:fs.readFileSync(f)});
  return r.fulfill({status:404,contentType:'text/html',body:fs.readFileSync(path.join(ROOT,'404.html'))})});

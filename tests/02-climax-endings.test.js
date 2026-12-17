@@ -1,6 +1,6 @@
 const {B,OUT,ROOT,finish}=require('./lib');
 const EXPECT=(R,errs)=>[[R.url==='climax','승강장 장면'],[R.people===5,'다섯 사람'],[R.wrongGone===1,'틀린 사람은 사라짐'],[R.end_c==='ending-c','엔딩 C'],[R.end_b==='ending-b','엔딩 B'],[R.to==='ending-a','시간 초과 → 엔딩 A']];
-const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];const R={};
+const chromium=require('playwright')[process.env.BROWSER||'chromium'];(async()=>{const b=await chromium.launch();const errs=[];const R={};
 for(const choice of ['c','b','timeout']){
 const c=(await (async()=>{const _c=await b.newContext({viewport:{width:1280,height:860}});return _c})());const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());
 await p.clock.install({time:new Date('2026-12-17T14:00:00')});

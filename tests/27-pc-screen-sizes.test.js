@@ -2,7 +2,7 @@
 const {B,OUT,finish}=require('./lib');
 const SZ=[[1366,768,'노트북'],[1093,614,'노트북125%'],[1280,720,'1280x720'],[1920,1080,'큰모니터']];
 const EXPECT=R=>SZ.flatMap(([,,t])=>[[R[t+'pro']==='ok',t+' 도입 장면 버튼 '+R[t+'pro']],[R[t+'cam']==='ok',t+' CCTV 다섯 화면 '+R[t+'cam']],[R[t+'dlg']==='ok',t+' 고른 뒤 선택지 '+R[t+'dlg']]]).concat([[R.cctv,'CCTV 화면 · 신호 없음 · 조명']]);
-const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];const R={};
+const chromium=require('playwright')[process.env.BROWSER||'chromium'];(async()=>{const b=await chromium.launch();const errs=[];const R={};
 const inView=sel=>`[...document.querySelectorAll('${sel}')].every(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1&&r.left>=0&&r.right<=innerWidth+1})`;
 for(const [w,h,t] of SZ){const c=await b.newContext({viewport:{width:w,height:h}});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));await p.clock.install();
  const base=async(x,u)=>{await p.goto(B+u);await p.evaluate(x=>{localStorage.clear();localStorage.setItem('hr-full','1');localStorage.setItem('hr-intro','1');localStorage.setItem('hr-case-calm','1');eval(x)},x||'');await p.goto('about:blank');await p.goto(B+u);await p.clock.runFor(900)};

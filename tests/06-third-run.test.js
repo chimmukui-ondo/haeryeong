@@ -1,6 +1,6 @@
 const {B,OUT,ROOT,finish}=require('./lib');
 const EXPECT=(R,errs)=>[...['d','m'].flatMap(t=>[[R[t+'box'],t+' 표지 3회차 입구'],[R[t+'hash']==='y1991',t+' 등실'],[R[t+'lensLocked'],t+' 렌즈는 열쇠 뒤에'],[String(R[t+'radio']).includes('물웅덩이'),t+' 무전'],[String(R[t+'lens']).includes('표에 찍힌 숫자'),t+' 렌즈'],[R[t+'ach'],t+' 도전 과제']]),[R.dend&&R.dend[0]==='y1991-go','정사 엔딩'],[R.mend&&R.mend[0]==='y1991-stay','남는 엔딩']];
-const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];const R={};
+const chromium=require('playwright')[process.env.BROWSER||'chromium'];(async()=>{const b=await chromium.launch();const errs=[];const R={};
 for(const [w,h,tag] of [[1280,900,'d'],[390,844,'m']]){const c=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:tag==='m'?2:1});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());
 await p.goto(B+'index.html');await p.evaluate(()=>{localStorage.clear();localStorage.setItem('hr-intro','1');localStorage.setItem('hr-full','1');localStorage.setItem('hr-case-end','{"c":1}');localStorage.setItem('hr-case2-end','{"z":1}')});
 await p.goto(B+'play.html');await p.waitForTimeout(600);R[tag+'box']=await p.isVisible('.cv-side.y91');

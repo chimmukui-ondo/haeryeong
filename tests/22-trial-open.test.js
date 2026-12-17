@@ -3,7 +3,7 @@ const {B,OUT,finish}=require('./lib');
 const EXPECT=R=>[[R.slowJs>=0&&R.slowJs<2500,'글꼴 8초 지연에도 2.5초 안에 버튼 작동 ('+R.slowJs+'ms)'],[R.flow,'체험판 시작 → 도입 → 누리집 수첩'],[R.trialProg==='단서 0 / 2','체험판 단서 수'],
  [R.nols,'저장 공간이 막히면 안내'],[R.noErr,'저장 공간이 막혀도 오류 없음'],
  ...['#ending-t','#side-1','#side-x','#nothing'].map(h=>[R['h'+h]==='cv-intro','처음 온 사람이 '+h+'로 들어오면 표지'])];
-const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];const R={};
+const chromium=require('playwright')[process.env.BROWSER||'chromium'];(async()=>{const b=await chromium.launch();const errs=[];const R={};
 {const c=await b.newContext();await c.route(/fonts\.(googleapis|gstatic)\.com/,async r=>{await new Promise(z=>setTimeout(z,8000));r.abort().catch(()=>{})});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
  const t0=Date.now();await p.goto(B+'play.html',{waitUntil:'commit'});R.slowJs=-1;for(let i=0;i<80;i++){if(await p.evaluate(()=>document.getElementById('cv-start')?.textContent==='체험판 시작').catch(()=>false)){R.slowJs=Date.now()-t0;break}await p.waitForTimeout(50)}
  await p.locator('.hr-intro .hi-go').click({timeout:4000}).catch(()=>p.keyboard.press('Escape'));await p.click('#cv-start');

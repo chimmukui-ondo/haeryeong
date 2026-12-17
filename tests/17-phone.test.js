@@ -1,6 +1,6 @@
 const {B,OUT,ROOT,finish}=require('./lib');
 const EXPECT=(R,errs)=>[[String(R.c0343).includes('없는 번호'),'0343 처음엔 없는 번호'],[String(R.c7).includes('7번 좌석'),'숨은 번호 7'],[String(R.c0343c).includes('밤이 왔어'),'진엔딩 뒤 0343'],[String(R.ach).includes('night'),'밤이 온 도시'],[String(R.m0333).includes('저쪽'),'거울 모드 0333'],[R.cost>=400,'통화마다 3분']];
-const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];const R={};
+const chromium=require('playwright')[process.env.BROWSER||'chromium'];(async()=>{const b=await chromium.launch();const errs=[];const R={};
 const c=await b.newContext({viewport:{width:1280,height:860}});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
 await p.clock.install({time:new Date('2026-12-17T14:00:00')});
 const dial=async n=>{for(let i=0;i<6;i++)await p.click('#telDel');for(const k of n)await p.click(`.tel-keys [data-k="${k}"]`);await p.click('#telCall');await p.clock.runFor(25000);return (await p.textContent('#telLog')).replace(/\s+/g,' ').slice(0,150)};

@@ -1,6 +1,6 @@
 const {B,OUT,ROOT,finish}=require('./lib');
 const EXPECT=(R,errs)=>[...['d','m'].flatMap(t=>[[R[t+'open'],t+' 보관함 열림'],[R[t+'ach'],t+' B열 열람자'],[R[t+'rule2'],t+' 수칙 2 경고'],[R[t+'scare']===1&&R[t+'cost']===10,t+' 소리 내어 읽기 → 튀어나옴 · 10분'],[R[t+'b7'],t+' B-07'],[R[t+'closed'],t+' Esc로 닫힘'],[R[t+'memo']&&R[t+'memo'][1]==='caseMemo'&&String(R[t+'memo'][0]).includes('추가'),t+' 메모 입력 중 다시 그려도 유지'],[String(R[t+'memoKept']).includes('추가'),t+' 새로 고침 뒤 메모 유지']])];
-const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];const R={};
+const chromium=require('playwright')[process.env.BROWSER||'chromium'];(async()=>{const b=await chromium.launch();const errs=[];const R={};
 for(const [w,h,tag] of [[1280,860,'d'],[390,844,'m']]){const c=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:2});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());
 await p.goto(B+'index.html');await p.evaluate(()=>{localStorage.setItem('hr-intro','1');localStorage.setItem('hr-full','1');localStorage.setItem('hr-case',JSON.stringify({v:3,n:23,mode:'r',step:3,solved:[0,1,2],hints:{},miss:{},peek:0,used:0,t0:Date.now(),cost:60,rad:[{id:'start',t:0,l:['x']}],rlast:Date.now()}))});
 await p.goto(B+'civil.html#lost');await p.waitForTimeout(700);await p.click('#lkGo');await p.waitForTimeout(400);R[tag+'open']=await p.isVisible('.lk');

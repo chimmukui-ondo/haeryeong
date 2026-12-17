@@ -1,4 +1,4 @@
-const {B,OUT,finish}=require('./lib');const {chromium}=require('playwright');
+const {B,OUT,finish}=require('./lib');const chromium=require('playwright')[process.env.BROWSER||'chromium'];
 /* 모든 페이지 · 하위 메뉴를 여러 조합으로 열어 오류 · 옆 넘침 · 깨진 이미지 · 빈 화면 확인
    조합: PC 밝게 보통 · 휴대폰 어둡게 거울 · PC 어둡게 백야 · 휴대폰 밝게 보통 (전체 12조합은 SWEEP=all) */
 const ALL=[];for(const v of [[1280,900],[390,844]])for(const t of ['light','dark'])for(const m of ['normal','mirror','wn'])ALL.push([...v,t,m]);

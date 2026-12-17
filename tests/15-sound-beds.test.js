@@ -1,6 +1,6 @@
 const {B,OUT,ROOT,finish}=require('./lib');
 const EXPECT=(R,errs)=>[[R.day&&R.day[1],'2회차 소리'],[R.off&&R.off[1]===false&&R.on2,'소리 끄고 켜기'],[R.y91&&R.y91[1],'3회차 소리'],[R.leave&&R.leave[1]===false,'등실 나가면 멈춤'],[R.level>0.01,'실제 출력이 있음']];
-const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});const errs=[];const R={};const c=await b.newContext({viewport:{width:1280,height:900}});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
+const chromium=require('playwright')[process.env.BROWSER||'chromium'];(async()=>{const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});const errs=[];const R={};const c=await b.newContext({viewport:{width:1280,height:900}});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
 await p.goto(B+'index.html');
 await p.evaluate(()=>{localStorage.clear();localStorage.setItem('hr-intro','1');localStorage.setItem('hr-full','1');localStorage.setItem('hr-case-sound','1');localStorage.setItem('hr-case-end','{"c":1}');localStorage.setItem('hr-case2-end','{"z":1}');localStorage.setItem('hr-case2',JSON.stringify({v:1,step:0,solved:[],hints:{},t0:Date.now(),open:false}));sessionStorage.setItem('hr-side','1');sessionStorage.setItem('hr-mirror','1')});
 await p.goto(B+'index.html');await p.waitForTimeout(800);await p.mouse.click(5,400);await p.waitForTimeout(2500);

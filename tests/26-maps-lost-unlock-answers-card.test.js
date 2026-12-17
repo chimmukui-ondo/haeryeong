@@ -5,7 +5,7 @@ const EXPECT=R=>[[R.zones.svg&&R.zones.areas===6&&R.zones.pins===6,'통제구역
  [R.un1==='side'&&R.un1b===0,'2회차 열림 알림 · 확인하면 사라짐'],[R.un2==='y91,arch','3회차 · 보관소 알림'],[R.unEnd,'엔딩 화면 알림'],
  [R.ans.bad.length===0,'답 표현 '+R.ans.n+'개 인정 '+R.ans.bad.join(',')],[R.ans.wrong.length===0,'틀린 답은 계속 틀림 '+R.ans.wrong.join(',')],
  [R.card3&&R.card3.alt.includes('3회차')&&R.card3.fn==='haeryeong-1991-go.png'&&R.card3.w===1080,'3회차 결과 카드']];
-const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];const R={};
+const chromium=require('playwright')[process.env.BROWSER||'chromium'];(async()=>{const b=await chromium.launch();const errs=[];const R={};
 const c=await b.newContext({viewport:{width:1280,height:900}});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
 const seed=async(o,u='play.html')=>{await p.goto(B+u);await p.evaluate(o=>{localStorage.clear();localStorage.setItem('hr-intro','1');localStorage.setItem('hr-full','1');for(const k in o)localStorage.setItem(k,typeof o[k]==='string'?o[k]:JSON.stringify(o[k]))},o);await p.reload();await p.waitForTimeout(600)};
 await seed({},'fog.html#zones');R.zones=await p.evaluate(()=>({svg:!!document.querySelector('.zmap svg'),areas:document.querySelectorAll('.zmap .mz').length,pins:document.querySelectorAll('.zmap .mz-pin').length,on:document.querySelectorAll('.zmap g.mz.mz-on').length,onTable:HR.ZONES.filter(z=>z[3]==='통제 중').length,desc:(document.querySelector('.zmap desc')||{}).textContent?.includes('1번')}));

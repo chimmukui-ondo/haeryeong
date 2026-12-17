@@ -1,6 +1,6 @@
 const {B,OUT,ROOT,finish}=require('./lib');
 const EXPECT=(R,errs)=>[[R.got===12,'이상 현상 12개 회수'],[R.ach===true,'회수반 도전 과제']];
-const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];const R={};
+const chromium=require('playwright')[process.env.BROWSER||'chromium'];(async()=>{const b=await chromium.launch();const errs=[];const R={};
 const c=(await (async()=>{const _c=await b.newContext({viewport:{width:1280,height:900}});return _c})());const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
 
 await p.goto(B+'index.html');await p.evaluate(()=>{localStorage.clear();localStorage.setItem('hr-intro','1');localStorage.setItem('hr-full','1');localStorage.setItem('hr-case',JSON.stringify({v:3,n:23,mode:'r',step:3,solved:[0,1,2],hints:{},miss:{},cost:0,t0:Date.now()}))});

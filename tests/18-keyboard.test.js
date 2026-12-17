@@ -1,4 +1,4 @@
-const {B,OUT,finish}=require('./lib');const {chromium}=require('playwright');
+const {B,OUT,finish}=require('./lib');const chromium=require('playwright')[process.env.BROWSER||'chromium'];
 /* 마우스 없이: 백야 그림자에게 말 걸기 · B열 보관함 · 이상 현상(보조 기능) · 승강장에서 진엔딩까지 */
 (async()=>{const b=await chromium.launch();const errs=[];const R={};
 const c=await b.newContext({viewport:{width:1280,height:860}});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());

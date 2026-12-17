@@ -32,3 +32,35 @@ jobs:
           name: test-screens
           path: tests/out
           retention-days: 7
+
+  # 파이어폭스 · 사파리 계열(WebKit)에서도 빠른 시험을 돌려 봅니다. 결과는 참고용이라 실패해도 위의 크롬 시험 표시는 바뀌지 않습니다.
+  browsers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 한글 글꼴
+        run: sudo apt-get update -q && sudo apt-get install -y -q fonts-noto-cjk
+      - name: 의존성
+        run: npm install --no-audit --no-fund
+      - name: 브라우저
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: 자동 시험 (${{ matrix.browser }})
+        run: node tests/run.js --quick
+        env:
+          BROWSER: ${{ matrix.browser }}
+      - name: 실패 화면 보관
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-screens-${{ matrix.browser }}
+          path: tests/out
+          retention-days: 7

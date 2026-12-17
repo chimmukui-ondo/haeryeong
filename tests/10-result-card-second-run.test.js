@@ -1,6 +1,6 @@
 const {B,OUT,ROOT,finish}=require('./lib');
 const EXPECT=(R,errs)=>[[R.modal,'2회차 카드 미리보기'],[R.dl==='haeryeong-side-z.png','2회차 저장 파일 이름']];
-const {chromium}=require('playwright');const fs=require('fs');(async()=>{const b=await chromium.launch();const errs=[];const R={};const p=await (await b.newContext({viewport:{width:1280,height:900}})).newPage();p.on('pageerror',e=>errs.push(e.message));
+const chromium=require('playwright')[process.env.BROWSER||'chromium'];const fs=require('fs');(async()=>{const b=await chromium.launch();const errs=[];const R={};const p=await (await b.newContext({viewport:{width:1280,height:900}})).newPage();p.on('pageerror',e=>errs.push(e.message));
 await p.goto(B+'index.html');await p.evaluate(()=>{localStorage.clear();localStorage.setItem('hr-intro','1');localStorage.setItem('hr-full','1');localStorage.setItem('hr-case-end','{"c":1,"a":1}');localStorage.setItem('hr-case2-end','{"z":1,"y":1}');localStorage.setItem('hr-case2',JSON.stringify({v:1,step:8,solved:[0,1,2,3,4,5,6,7],hints:{},t0:Date.now()-2400e3,t1:Date.now(),used:2,wrong:3,end:'z'}));localStorage.setItem('hr-case',JSON.stringify({v:3,n:23,mode:'r',step:23,solved:[...Array(23).keys()],hints:{},miss:{},t0:Date.now()-3e6,t1:Date.now(),cost:900,end:'c'}))});
 await p.goto(B+'play.html#ending-c');await p.waitForTimeout(600);fs.writeFileSync(OUT+'/card2_main.png',Buffer.from((await p.evaluate(()=>HR._card('c'))).split(',')[1],'base64'));
 fs.writeFileSync(OUT+'/card2_side.png',Buffer.from((await p.evaluate(()=>HR._card('z',1))).split(',')[1],'base64'));

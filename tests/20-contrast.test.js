@@ -1,4 +1,4 @@
-const {B,OUT,finish,AXE}=require('./lib');const {chromium}=require('playwright');
+const {B,OUT,finish,AXE}=require('./lib');const chromium=require('playwright')[process.env.BROWSER||'chromium'];
 /* 접근성 자동 검사(axe-core): 주요 화면을 밝은/어두운 화면에서 검사해 심각한 문제(글자 대비 등)가 없는지 */
 (async()=>{const b=await chromium.launch();const errs=[];const found=[];const axe=AXE();
 for(const theme of ['light','dark']){const c=await b.newContext({viewport:{width:1280,height:900},reducedMotion:'reduce'});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
