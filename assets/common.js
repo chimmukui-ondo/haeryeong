@@ -225,12 +225,12 @@ const wnApply=(on,fromTick)=>{const de=document.documentElement;
  const go=()=>{de.classList.toggle('wn',on);wb.hidden=!on;HR.refreshTick();on?WNFX.start():WNFX.stop();
   if(on){wnTitle=wnTitle||document.title;if(!document.title.startsWith('[백야]'))document.title='[백야] '+document.title}else if(document.title.startsWith('[백야] '))document.title=document.title.slice(5);
   const w=document.getElementById('wd');if(w){HR.widget(w,on?4:HR.cur);HR.fx(w.parentElement)}
-  if(!on&&fromTick)info('백야가 끝났습니다','33분이 지났습니다. 다시 밤입니다. 오늘 밤 창밖에서 본 것은 잊어 주십시오.')};
+  if(!on&&fromTick&&store.get('hr-wn-game')!=='1')info('백야가 끝났습니다','33분이 지났습니다. 다시 밤입니다. 오늘 밤 창밖에서 본 것은 잊어 주십시오.')};
  on&&fromTick&&!RM?setTimeout(go,900):go()};
 const wnTick=first=>{const st=wnEnd(),on=!!st;
  if(on!==wnOn){wnApply(on,!first);wnOn=on;if(on&&store.get('hr-wn-seen')!==String(st.end))setTimeout(()=>showIntro(st.end),first||RM?200:1100)}
  if(on){const left=Math.max(0,Math.round((st.end-Date.now())/1000));document.getElementById('wnLeft').textContent=`${pad(Math.floor(left/60))}:${pad(left%60)}`;
-  document.getElementById('wnOff').hidden=!!st.live;wb.classList.toggle('prev',!st.live)}};
+  document.getElementById('wnOff').hidden=!!st.live||store.get('hr-wn-game')==='1';wb.classList.toggle('prev',!st.live&&store.get('hr-wn-game')!=='1')}};
 document.getElementById('wnOff').addEventListener('click',()=>{store.set('hr-wn-prev',null);wnTick()});
 document.getElementById('wnPrev').addEventListener('click',()=>{store.set('hr-wn-prev',String(Date.now()+5*60*1000));$('dPanel').close();wnTick()});
 
