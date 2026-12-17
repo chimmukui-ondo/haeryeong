@@ -224,6 +224,11 @@ function hud(){
   else if(i>=N){k='마지막';t='수첩에서 무엇을 할지 고르세요.'}
   else{const q=String(STEPS[i].q||'').replace(/<[^>]+>/g,'');k=`제${STEPS[i].ch+1}장 목표 · ${g}`;t=`단서 ${i+1} · ${q.length>70?q.slice(0,68)+'…':q}`}
   const tip=!S.end&&S.just==null&&i<N&&n<2&&S.nb&&!(TRIAL&&i>=TN)&&lockLeft()<=0?'<em>답은 공단 누리집 어딘가에 있습니다. 위쪽 메뉴와 게시판을 둘러보고, 찾으면 수첩에 적으세요.</em>':'';nowB.innerHTML=`<small>${esc(k)}</small><span>${esc(t)}</span>${tip}`;nowB.setAttribute('aria-label',`${k}. ${t} 누르면 사건 수첩이 열립니다.`);nowB.hidden=false};
+ /* 머리글에도 사건 수첩 · 게임 설정 (왼쪽 아래를 못 찾을 때) */
+ {const u=document.querySelector('.hd .util'),m=document.querySelector('.hd .acts');
+  if(u&&!u.querySelector('.case-hdb')){u.insertAdjacentHTML('afterbegin','<button type="button" class="ul case-hdb" data-hd="nb"><i aria-hidden="true">霧</i>사건 수첩</button><button type="button" class="ul case-hdb" data-hd="cfg">게임 설정</button>')}
+  if(m&&!m.querySelector('.case-hdm')){m.insertAdjacentHTML('afterbegin','<button type="button" class="mbtn case-hdm" data-hd="nb" aria-label="사건 수첩 열기">霧</button>')}
+  document.querySelectorAll('[data-hd]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.hd==='cfg')cfgOpen(b);else setOpen(true)}))}
  HR._now=nowDraw;addEventListener('hashchange',()=>setTimeout(nowDraw,200));setInterval(()=>{if(lockLeft()>0||!nowB.hidden)nowDraw()},2000);addEventListener('hr-cfg',()=>{sdraw?.();nowDraw()});
  const sb=$p('caseSnd'),sdraw=()=>{sb.textContent=SND.on()?'소리 켜짐':'소리 꺼짐';sb.setAttribute('aria-pressed',SND.on())};sdraw();sb.addEventListener('click',()=>{SND.set(!SND.on());sdraw();if(SND.on()&&ENC)SND.amb(true)});
  $p('caseX').addEventListener('click',()=>{setOpen(false);tab.focus()});
@@ -585,7 +590,7 @@ HR.caseCall=num=>SIDEON?(HR._mods.more?HR._mods.more.sideCall(num):{who:'연결 
 /* ---------- 나눠 불러오는 코드 (2·3회차 · 보관소 → case-more.js, 결과 카드 → case-card.js, B열 보관함 → case-locker.js) ---------- */
 const S2K='hr-case2',S3K='hr-case3',rdj=k=>{try{return JSON.parse(ls.get(k)||'null')}catch(e){return null}};
 const found2=()=>rdj('hr-case2-end')||{},found3=()=>rdj('hr-case3-end')||{};
-HR._mods=HR._mods||{};const LZ={};const lazy=n=>LZ[n]||(LZ[n]=new Promise((res,rej)=>{if(HR._mods[n])return res(HR._mods[n]);const sc=document.createElement('script');sc.src='assets/case-'+n+'.js?v=2.41';sc.onload=()=>HR._mods[n]?res(HR._mods[n]):rej(new Error('module '+n));sc.onerror=()=>{delete LZ[n];rej(new Error('load '+n))};document.head.appendChild(sc)}));
+HR._mods=HR._mods||{};const LZ={};const lazy=n=>LZ[n]||(LZ[n]=new Promise((res,rej)=>{if(HR._mods[n])return res(HR._mods[n]);const sc=document.createElement('script');sc.src='assets/case-'+n+'.js?v=2.42';sc.onload=()=>HR._mods[n]?res(HR._mods[n]):rej(new Error('module '+n));sc.onerror=()=>{delete LZ[n];rej(new Error('load '+n))};document.head.appendChild(sc)}));
 HR.lazy=lazy;HR.caseLocker=()=>lazy('locker').then(m=>m.open());
 /* ---------- 이상 현상 (누리집 곳곳에 잠깐 나타나는 도래물) ---------- */
 const ANK='hr-case-anom';const anGot=()=>{try{return JSON.parse(ls.get(ANK)||'{}')}catch(e){return {}}};

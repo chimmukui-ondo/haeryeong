@@ -1329,3 +1329,8 @@ html.hi-on{overflow:hidden}
 .case-cfg svg{stroke-width:1.8}
 .case-tab{min-height:48px}.case-cfg{bottom:20px}.case-now{bottom:74px}
 html.mirror .case-cfg{bottom:80px}html.mirror .case-now{bottom:134px}
+/* 머리글 사건 수첩 · 게임 설정 */
+.util .case-hdb{display:inline-flex;align-items:center;gap:6px;padding:0 10px;border-radius:99px;background:#0B2E2E;color:#fff;font-weight:700;min-height:30px}
+.util .case-hdb:hover{background:#12494A}.util .case-hdb i{font-style:normal;font-family:"Noto Serif KR",serif;color:#ffb38a}
+.util .case-hdb+.case-hdb{background:transparent;color:var(--g9);border:1px solid var(--g3)}
+.mbtn.case-hdm{background:#0B2E2E;color:#ffb38a;border-radius:50%;font:900 16px "Noto Serif KR",serif}

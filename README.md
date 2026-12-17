@@ -130,7 +130,7 @@ python3 -m http.server 8000
 
 ## 자동 시험
 
-누리집과 게임이 망가지지 않았는지 브라우저로 직접 눌러 보며 확인하는 시험 31가지가 `tests/` 폴더에 있습니다.
+누리집과 게임이 망가지지 않았는지 브라우저로 직접 눌러 보며 확인하는 시험 32가지가 `tests/` 폴더에 있습니다.
 
 GitHub에 새 버전을 올리면 같은 시험이 GitHub Actions(`.github/workflows/test.yml`)에서 저절로 돕니다. 크롬 계열(Chromium)로 전부, 파이어폭스와 사파리 계열(WebKit)로 빠른 시험을 함께 돌립니다. 다른 브라우저로 직접 돌릴 때는 `BROWSER=firefox node tests/run.js --quick`처럼 씁니다. 실패하면 커밋 옆에 빨간 ✕가 뜨고, 그 실행 화면의 `test-screens`에서 시험 화면 캡처를 내려받을 수 있습니다.
 
@@ -182,3 +182,11 @@ node tests/run.js 04 card
 | 20 contrast | 주요 화면 접근성 검사 (axe-core) |
 
 결과 그림은 `tests/out/`에 저장되며 저장소에는 올라가지 않습니다. 시험 하나라도 실패하면 어떤 확인이 틀렸는지와 함께 실패 목록을 보여 줍니다.
+
+## 새 버전 올릴 때
+
+```bash
+node tools/stamp.js 2.43
+```
+
+모든 페이지의 스타일 · 게임 파일 주소와 `version.json`에 새 번호를 찍습니다. 페이지는 열릴 때마다 `version.json`을 캐시 없이 확인해서, 브라우저에 예전 페이지가 남아 있으면 저절로 최신으로 다시 불러옵니다.

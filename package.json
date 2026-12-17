@@ -5,7 +5,8 @@
   "scripts": {
     "test": "node tests/run.js",
     "test:quick": "node tests/run.js --quick",
-    "test:sweep-all": "SWEEP=all node tests/run.js sweep"
+    "test:sweep-all": "SWEEP=all node tests/run.js sweep",
+    "stamp": "node tools/stamp.js"
   },
   "devDependencies": {
     "axe-core": "^4.10.0",
