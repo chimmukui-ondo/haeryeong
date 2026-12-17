@@ -4,7 +4,7 @@ const pages=['index.html','about.html','fog.html','civil.html','notice.html','in
 (async()=>{const b=await chromium.launch();const issues=[];const links=new Set();
 const ctx=(await (async()=>{const _c=await b.newContext({viewport:{width:1280,height:900},reducedMotion:'reduce'});await _c.addInitScript(()=>{try{localStorage.setItem('hr-intro','1')}catch(e){}});return _c})());const p=await ctx.newPage();
 await p.clock.setFixedTime(new Date('2026-12-15T14:00:00'));
-const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('requestfailed',r=>errs.push('FAIL '+r.url()));
+const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('requestfailed',r=>{/* 바깥 글꼴 서버 요청은 페이지를 넘길 때 끊길 수 있어 제외 */if(!/fonts\.(googleapis|gstatic)\.com/.test(r.url()))errs.push('FAIL '+r.url())});
 for(const pg of pages){await p.goto(B+pg);await p.waitForTimeout(250);
  const subs=await p.$$eval('.lnb a',a=>a.map(x=>x.getAttribute('href')));
  for(const h of ['',...subs]){if(h){await p.goto(B+pg+h);await p.waitForTimeout(150)}
