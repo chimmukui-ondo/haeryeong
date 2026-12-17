@@ -441,7 +441,8 @@ const SND=(()=>{let C=null,M=null,NB=null,amb=null;const on=()=>ls.get('hr-case-
  const tone=(f,d,type='sine',v=.15,a=.01,w=0,f2)=>{if(!ok())return;const t=C.currentTime+w,o=C.createOscillator(),g=C.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);env(g,t,v,a,d);o.connect(g).connect(M);o.start(t);o.stop(t+a+d+.05)};
  const noise=(d,v=.2,type='bandpass',fr=1000,q=1,w=0,fr2,a=.01)=>{if(!ok())return;const t=C.currentTime+w,src=C.createBufferSource(),f=C.createBiquadFilter(),g=C.createGain();src.buffer=NB;src.loop=true;f.type=type;f.frequency.setValueAtTime(fr,t);if(fr2)f.frequency.exponentialRampToValueAtTime(fr2,t+d);f.Q.value=q;env(g,t,v,a,d);src.connect(f).connect(g).connect(M);src.start(t,Math.random());src.stop(t+a+d+.05)};
  return {on,ok,unlock(){if(on())ok()},
-  set(v){ls.set('hr-case-sound',v?'1':null);if(v){ok();this.chime()}else this.amb(false)},
+  set(v){ls.set('hr-case-sound',v?'1':null);if(v){ok();this.chime();if(this._want)this.bed(this._want)}else{this.amb(false);this.bed(null)}},
+  want(k){this._want=k;this.bed(k)},
   beep:d=>tone(880,d/1000,'square',.05,.005),
   dtmf(k){const r=[697,770,852,941],c=[1209,1336,1477],i='123456789*0#'.indexOf(k);if(i<0)return;tone(r[Math.floor(i/3)],.13,'sine',.06);tone(c[i%3],.13,'sine',.06)},
   click(){noise(.05,.15,'highpass',3000,1)},
@@ -462,6 +463,20 @@ const SND=(()=>{let C=null,M=null,NB=null,amb=null;const on=()=>ls.get('hr-case-
   waves(){noise(3.5,.3,'lowpass',250,.6,0,900,1.4);noise(3,.2,'lowpass',400,.6,1.6,1200,1.2)},
   rustle(){for(let k=0;k<4;k++)noise(.08,.12,'highpass',2500,1,k*.07)},
   thud(){tone(70,.8,'sine',.4,.01,0,40);noise(.5,.15,'lowpass',200,1)},
+  /* 회차별 배경 소리: 'day'(2회차 · 끝나지 않는 낮) · 'y91'(3회차 · 무전 잡음과 렌즈 모터) */
+  bed(kind){if(this._bed){const b=this._bed;this._bed=null;try{b.g.gain.setTargetAtTime(0,C.currentTime,.5);setTimeout(()=>{b.stop.forEach(f=>{try{f()}catch(e){}});clearInterval(b.iv)},1800)}catch(e){}}
+   if(!kind||!ok())return;const g=C.createGain();g.gain.value=0;g.connect(M);const stop=[];const src=(type,fr,q,v,dst)=>{const n=C.createBufferSource();n.buffer=NB;n.loop=true;n.loopStart=Math.random();const f=C.createBiquadFilter();f.type=type;f.frequency.value=fr;f.Q.value=q;const gg=C.createGain();gg.gain.value=v;n.connect(f).connect(gg).connect(dst||g);n.start();stop.push(()=>n.stop());return {n,f,gg}};
+   const lfo=(fr,depth,param,type='sine')=>{const o=C.createOscillator();o.type=type;o.frequency.value=fr;const d=C.createGain();d.gain.value=depth;o.connect(d).connect(param);o.start();stop.push(()=>o.stop());return o};
+   let iv=0;
+   if(kind==='day'){const ci=src('bandpass',4600,6,.0);lfo(28,.05,ci.gg.gain,'square');lfo(.09,.035,ci.gg.gain);ci.gg.gain.value=.05;const ci2=src('bandpass',5400,9,.03);lfo(23,.025,ci2.gg.gain,'square');
+    src('lowpass',320,.7,.35);const w=src('lowpass',700,.5,.12);lfo(.06,300,w.f.frequency);
+    iv=setInterval(()=>{if(Math.random()<.35){const t=C.currentTime;for(let k=0;k<2;k++)tone(1500-k*120,.45,'triangle',.018,.06,k*.5,950)}},9000)}
+   else if(kind==='y91'){const st=src('bandpass',2600,1.2,.07);lfo(.13,.025,st.gg.gain);src('highpass',5000,.7,.02);
+    const o=C.createOscillator();o.type='sawtooth';o.frequency.value=46;const of=C.createBiquadFilter();of.type='lowpass';of.frequency.value=170;const og=C.createGain();og.gain.value=.22;o.connect(of).connect(og).connect(g);o.start();stop.push(()=>o.stop());lfo(.25,.12,og.gain);
+    const wh=C.createOscillator();wh.frequency.value=220;const wg=C.createGain();wg.gain.value=.012;wh.connect(wg).connect(g);wh.start();stop.push(()=>wh.stop());lfo(.25,6,wh.frequency);
+    iv=setInterval(()=>{if(Math.random()<.5)for(let k=0;k<3+Math.random()*4;k++)noise(.03,.08,'highpass',3500,1,k*.06+Math.random()*.05)},2600)}
+   g.gain.setTargetAtTime(kind==='day'?.5:.55,C.currentTime,1.5);this._bed={g,stop,iv}},
+  squelch(){noise(.18,.22,'bandpass',2200,2);tone(1650,.08,'square',.03,.002,.2);noise(.5,.1,'bandpass',2600,1.5,.28,1800)},
   amb(v){if(!v){if(amb){try{amb.g.gain.setTargetAtTime(0,C.currentTime,.4);const a=amb;setTimeout(()=>{a.n.stop();a.o.stop();a.o2.stop()},1500)}catch(e){}amb=null}return}
    if(amb||!ok())return;const g=C.createGain();g.gain.value=0;g.connect(M);const n=C.createBufferSource();n.buffer=NB;n.loop=true;const f=C.createBiquadFilter();f.type='lowpass';f.frequency.value=380;n.connect(f).connect(g);
    const o=C.createOscillator();o.frequency.value=55;const og=C.createGain();og.gain.value=.25;o.connect(og).connect(g);const o2=C.createOscillator();o2.frequency.value=82.4;const og2=C.createGain();og2.gain.value=.12;o2.connect(og2).connect(g);
@@ -554,11 +569,11 @@ function hud2(){if(!S2||S2.end)return;
  const w=document.createElement('div');w.className='case-hud side';w.innerHTML=`<button type="button" class="case-tab" id="caseTab" aria-expanded="false" aria-controls="casePanel"><span class="case-seal" aria-hidden="true">夜</span><span><small>2회차 · 저쪽 수첩</small><b id="caseProg"></b></span></button>
 <section class="case-panel" id="casePanel" role="dialog" aria-label="저쪽 34기의 수첩" hidden><header><div><small id="caseCh"></small><h2>저쪽 34기의 수첩</h2></div><button type="button" class="case-x" id="caseX" aria-label="수첩 닫기">×</button></header><div class="case-bar"><i id="caseBarI"></i></div>
 <div class="case-clock"><b>12월 15일 · 계속 낮</b><span>첫 출근 12월 16일 03:10 (이쪽 시각)</span></div><div class="case-body" id="caseBody"></div>
-<footer><a href="play.html">사건 파일 표지</a><button type="button" id="caseLeave">2회차 잠시 멈추기</button></footer></section>`;document.body.appendChild(w);
+<footer><a href="play.html">사건 파일 표지</a><button type="button" id="caseSnd" aria-pressed="false"></button><button type="button" id="caseLeave">2회차 잠시 멈추기</button></footer></section>`;document.body.appendChild(w);
  const $p=id=>w.querySelector('#'+id),tab=$p('caseTab'),pan=$p('casePanel'),body=$p('caseBody');
  const setOpen=o=>{pan.hidden=!o;tab.setAttribute('aria-expanded',o);S2.open=o;save2();if(o){draw();setTimeout(()=>pan.querySelector('input,.case-next,.case-go')?.focus(),30)}};
  tab.addEventListener('click',()=>setOpen(pan.hidden));$p('caseX').addEventListener('click',()=>{setOpen(false);tab.focus()});pan.addEventListener('keydown',e=>{if(e.key==='Escape'){setOpen(false);tab.focus()}});
- $p('caseLeave').addEventListener('click',()=>{sideLeave();location.reload()});
+ $p('caseLeave').addEventListener('click',()=>{SND.bed(null);sideLeave();location.reload()});const sb2=$p('caseSnd'),sd2=()=>{sb2.textContent=SND.on()?'소리 켜짐':'소리 꺼짐';sb2.setAttribute('aria-pressed',SND.on())};sd2();sb2.addEventListener('click',()=>{SND.set(!SND.on());sd2()});SND.want('day');
  function draw(){const n=S2.solved.length,i=S2.step;$p('caseProg').textContent=i>=SN?'마지막 선택':`단서 ${Math.min(n,SN)} / ${SN}`;$p('caseBarI').style.width=(n/SN*100)+'%';$p('caseCh').textContent=i>=SN?'2회차 · 7번 승강장':`2회차 · 제${SST[i].ch+1}장 · ${SCH[SST[i].ch]}`;
   let h=`<details class="case-goal"${n<1?' open':''}><summary>목표</summary><ol><li>첫 출근(12월 16일 03:10) 전에 이름을 되찾을 방법을 찾는다.</li><li>저쪽 사람의 이름이나 자리를 빼앗지 않는 길이 있는지 알아낸다.</li></ol></details>`;
   if(i>=SN)h+=`<div class="case-card"><p class="case-k">마지막</p><h3>7번 승강장</h3><p>12월 16일 03:10 (이쪽 시각). 구 해령역 지하도 B구간. 물웅덩이 너머에 저쪽 34기가 올 것이다. 당신이 보낸 표를 들고.</p><a class="case-go" href="play.html#side-final">승강장으로 간다</a></div>`;
@@ -608,7 +623,7 @@ const Y91Q=Y91.filter(o=>o.q);
 const Y91E={go:['건너간 사람','열쇠를 들고 7번 자리에 앉는다',['당신은 놋쇠 열쇠를 주머니에 넣는다. 돌아올 때 쓸 생각이었다.','계단 아래 물웅덩이에 건너편 지하도 7번 승강장이 비친다. 막차가 들어온다. 7번 자리는 비어 있다. 당신은 앉는다. 아무와도 자리를 바꾸지 않았다. 표는 물 위로 건너왔으니까.','열차가 움직일 때 마지막으로 뒤를 본다. 하얀 낮 속에서 당신의 등대가 아직 빛난다. 7시간 뒤 꺼질 빛.','건너편 해령. 칠흑 같은 밤. 꺼진 등대의 계단을 오른다. 렌즈는 4년 전 그대로다. 손잡이를 돌린다.','불이 켜진다.','무전기에서 아이 목소리가 들린다. “…보여요! 아저씨, 보여요!”','아침 10시, 바다 건너 당신의 등대가 꺼진다. 그날 이후 역해령에는 밤이 오지 않는다. 당신은 돌아가지 않았다. 이쪽 불을 지켜야 하니까.','주머니 속 열쇠는 언젠가 등대곶 계단에서 떨어뜨렸다. 33년 뒤, 누군가 그것을 주워 유실물과에 맡긴다. "어느 문에도 맞지 않는 놋쇠 열쇠."','그해 11월, 건너편 해령에는 안개관리공단이 생겼다. 사람들은 하얗게 센 머리의 등대지기를 백로라고 불렀다.','무전기 너머의 아이는 일곱 살이었다. 이름은 윤재. 33년 뒤, 그 아이는 회수과 1팀장이 되어 신입에게 무전을 친다. “이름은 아직 말하지 마.”'],'1991.11.14 · 해령 등대 재점등 · 역해령 낮 연속 기록 1일째'],
  stay:['꺼지지 않은 등대','등실에 남는다',['당신은 표를 서랍에 다시 넣는다. 등대지기는 교대하지 않는다. 그건 이쪽도 마찬가지다.','03:10. 창밖이 하얗게 밝아진다. 두 바다가 겹친다. 당신은 렌즈를 돌린다. 이쪽의 밤은 지켜졌다.','무전기가 한 번 울린다. 잡음 사이로 아이 목소리. “…아저씨?” 당신은 대답하지 않는다. 그쪽에서 이름을 부르면 대답하지 말라고 했으니까.','03:43. 다시 밤. 무전기는 그 뒤로 울리지 않는다.','건너편 등대 자리는 다음 해에도, 그다음 해에도 어둡다.','서랍 속 승차권은 해마다 조금씩 무거워진다.'],'1991.11.14 · 역해령 등대 정상 점등 · 건너편 등대 소등 5년째']};
 function y91Start(fresh){if(fresh||!S3||S3.end){S3={v:1,solved:[],hints:{},open:null,t0:Date.now()};save3()}sideCards(Y91PRO,'등실을 둘러본다',()=>{location.hash='y1991';scrollTo(0,0)})}
-function y91Scene(){const $=id=>document.getElementById(id);document.querySelector('.cv-y91sec')?.remove();document.querySelector('.cv-archsec')?.remove();const m=location.hash.match(/^#y1991(?:-(go|stay))?$/);if(!m)return false;
+function y91Scene(){const $=id=>document.getElementById(id);document.querySelector('.cv-y91sec')?.remove();document.querySelector('.cv-archsec')?.remove();const m=location.hash.match(/^#y1991(?:-(go|stay))?$/);if(!m){if(SND._want==='y91')SND.want(null);return false}SND.want(m[1]?null:'y91');
  $('cv-intro').hidden=true;['a','b','c','d','t'].forEach(k=>{if($('cv-end-'+k))$('cv-end-'+k).hidden=true});const sec=document.createElement('section');sec.className='cv cv-end cv-y91sec';$('main').appendChild(sec);scrollTo(0,0);
  if(m[1]){const E=Y91E[m[1]],f=found3(),st=S3||{};sec.classList.add('y-'+m[1]);
   sec.innerHTML=`<div class="in"><span class="eyebrow">3회차 엔딩 · ${m[1]==='go'?'정사(正史)':'다른 밤'}</span><h1>${E[0]}</h1><div class="story">${E[2].map(x=>x.startsWith('“')?`<q>${esc(x)}</q>`:`<p>${esc(x)}</p>`).join('')}</div><p class="tick-note">${E[3]}</p>
@@ -619,7 +634,7 @@ function y91Scene(){const $=id=>document.getElementById(id);document.querySelect
  if(!S3||S3.end){sec.innerHTML='<div class="in"><p>3회차는 표지에서 시작할 수 있습니다.</p><div class="acts"><a class="b1" href="play.html">표지로</a></div></div>';return true}
  const draw=()=>{const sv=S3.solved,all=Y91Q.every(o=>sv.includes(o.id));
   sec.innerHTML=`<div class="in y91"><span class="eyebrow">3회차 · 1991년 11월 13일 밤 · 역해령 등대 등실</span><h1>1991년의 등대지기</h1>
-<p class="y91-k">살펴본 단서 ${sv.length} / ${Y91Q.length}${all?' · 03:10이 다가온다':''}</p>
+<p class="y91-k">살펴본 단서 ${sv.length} / ${Y91Q.length}${all?' · 03:10이 다가온다':''} <button type="button" class="y91-snd" aria-pressed="${SND.on()}">${SND.on()?'소리 켜짐':'소리 꺼짐'}</button></p>
 <div class="y91-room" role="group" aria-label="등실의 물건">${Y91.map(o=>{const lk=o.need&&!sv.includes(o.need),dn=o.q&&sv.includes(o.id);return `<button type="button" class="y91-o${S3.open===o.id?' on':''}${dn?' done':''}${lk?' locked':''}" data-o="${o.id}" aria-pressed="${S3.open===o.id}"><b>${o.t}</b><small>${lk?'잠겨 있음':dn?'확인함':o.s}</small></button>`}).join('')}</div>
 <div class="y91-pane" aria-live="polite"></div>${all?'<div class="acts"><button type="button" class="b1 y91-final">03:10 · 백야가 온다</button></div>':''}</div>`;
   const pane=sec.querySelector('.y91-pane'),o=Y91.find(x=>x.id===S3.open);
@@ -627,10 +642,10 @@ function y91Scene(){const $=id=>document.getElementById(id);document.querySelect
   else if(o.need&&!sv.includes(o.need))pane.innerHTML=`<h3>${o.t}</h3><p>${esc(o.lock)}</p>`;
   else{const dn=sv.includes(o.id),hn=S3.hints[o.id]||0;pane.innerHTML=`<h3>${o.t}</h3>${o.body.map(t=>`<p>${esc(t)}</p>`).join('')}${o.q?(dn?`<p class="y91-after">${esc(o.m)}</p>`:`<form class="y91-q" novalidate><label for="y91In">${esc(o.q)}</label><div><input id="y91In" autocomplete="off" spellcheck="false" placeholder="답 입력"><button type="submit">확인</button></div><p class="y91-msg" role="status" aria-live="polite"></p></form><div class="y91-h">${o.h.slice(0,hn).map((t,k)=>`<p><b>힌트 ${k+1}</b> ${esc(t)}</p>`).join('')}${hn<2?`<button type="button" class="y91-hb">힌트 ${hn+1} 보기 (무료)</button>`:''}</div>`):''}`;
    const f=pane.querySelector('.y91-q');if(f)f.addEventListener('submit',e=>{e.preventDefault();const v=pane.querySelector('#y91In').value,msg=pane.querySelector('.y91-msg');if(!v.trim()){msg.textContent='답을 입력해 주세요.';return}
-    if(o.a.some(x=>z(norm(x))===z(norm(v)))){SND.stamp();setTimeout(()=>SND.chime(),180);S3.solved.push(o.id);save3();draw();sec.querySelector('.y91-after')?.scrollIntoView({block:'nearest'})}else{SND.wrong();S3.wrong=(S3.wrong||0)+1;save3();msg.textContent='맞지 않는다. 방 안을 다시 보자.';f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')}});
+    if(o.a.some(x=>z(norm(x))===z(norm(v)))){SND.stamp();setTimeout(()=>SND.chime(),180);if(o.id==='radio')setTimeout(()=>SND.squelch(),500);S3.solved.push(o.id);save3();draw();sec.querySelector('.y91-after')?.scrollIntoView({block:'nearest'})}else{SND.wrong();S3.wrong=(S3.wrong||0)+1;save3();msg.textContent='맞지 않는다. 방 안을 다시 보자.';f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')}});
    pane.querySelector('.y91-hb')?.addEventListener('click',()=>{SND.hint();S3.hints[o.id]=hn+1;S3.used=(S3.used||0)+1;save3();draw();pane.querySelector('.y91-hb,.y91-q input')?.focus()})}
   sec.querySelector('.y91-room').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;S3.open=b.dataset.o;save3();SND.click();draw();setTimeout(()=>(sec.querySelector('.y91-pane input')||sec.querySelector(`[data-o="${b.dataset.o}"]`)).focus(),20)});
-  sec.querySelector('.y91-final')?.addEventListener('click',final)};
+  sec.querySelector('.y91-final')?.addEventListener('click',final);sec.querySelector('.y91-snd').onclick=()=>{SND.set(!SND.on());draw()}};
  const final=()=>{SND.thud();sec.innerHTML=`<div class="in"><span class="eyebrow">3회차 · 마지막</span><h1>03:10</h1><div class="story"><p class="ci-t">1991년 11월 14일 03:10 · 역해령 등대</p><p>창밖이 하얗게 밝아진다. 두 바다가 겹친다. 부두 아래 물웅덩이에 건너편 지하도 7번 승강장이 비친다. 막차가 들어온다.</p><p>무전기에서 잡음 사이로 아이 목소리가 들린다. “…아저씨?”</p><p>손에는 7번 승차권. 주머니에는 등실 열쇠. 당신이 떠나면 7시간 뒤 이 등대는 꺼지고, 다시는 켜지지 않는다.</p></div><div class="cv-sch" role="group" aria-label="선택"><button type="button" data-c="go">열쇠를 들고 7번 자리에 앉는다<small>건너편 등대를 켜러 간다</small></button><button type="button" data-c="stay">등실에 남는다<small>이쪽의 밤을 지킨다</small></button></div></div>`;
   sec.querySelector('.cv-sch button').focus();sec.querySelector('.cv-sch').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const k=b.dataset.c;S3.end=k;S3.t1=Date.now();save3();const f=found3();f[k]=f[k]||Date.now();ls.set(S3EK,JSON.stringify(f));achieve('keeper');location.hash='y1991-'+k})};
  draw();return true}

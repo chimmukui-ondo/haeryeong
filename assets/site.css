@@ -1150,3 +1150,4 @@ html.hi-on{overflow:hidden}
 .arch-q p{margin:10px 0 2px;color:#d7e1de;line-height:1.85;font-size:15px}
 .arch-sg{margin-top:28px;text-align:right;color:#cfdcd8;font-family:var(--serif)}.arch-sg small{color:#9fb3af}
 @media(max-width:760px){.arch-h{display:none}.arch-r{grid-template-columns:1fr;gap:4px}.arch-r p:nth-of-type(1):not(:empty):before{content:"이쪽 · ";color:#f0d48a;font-size:12px}.arch-r p:nth-of-type(2):not(:empty):before{content:"저쪽 · ";color:#9ff0e2;font-size:12px}}
+.y91-snd{margin-left:10px;padding:3px 10px;border-radius:99px;border:1px solid rgba(255,208,138,.5);color:#ffd08a;font-size:12px;font-weight:700;vertical-align:1px}.y91-snd[aria-pressed=true]{background:rgba(255,178,56,.15)}
