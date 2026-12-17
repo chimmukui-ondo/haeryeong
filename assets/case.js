@@ -201,15 +201,30 @@ const fmt=ms=>{const m=Math.max(1,Math.round(ms/60000));return m<60?`${m}분`:`$
 const mmss=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
 function hud(){
  if(document.body.dataset.page==='play'||!S)return;
- const w=document.createElement('div');w.className='case-hud';w.innerHTML=`<button type="button" class="case-tab" id="caseTab" aria-expanded="false" aria-controls="casePanel"><span class="case-seal" aria-hidden="true">霧</span><span><small>사건 파일 34-0333</small><b id="caseProg"></b></span></button>
+ const w=document.createElement('div');w.className='case-hud';w.innerHTML=`<button type="button" class="case-tab" id="caseTab" aria-expanded="false" aria-controls="casePanel"><span class="case-seal" aria-hidden="true">霧</span><span><small>사건 파일 34-0333</small><b id="caseProg"></b></span></button><button type="button" class="case-cfg" id="caseCfg" aria-label="게임 설정" title="게임 설정"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><button type="button" class="case-now" id="caseNow" hidden></button>
 <section class="case-panel" id="casePanel" role="dialog" aria-label="사건 수첩" hidden><header><div><small id="caseCh"></small><h2>사건 수첩</h2></div><button type="button" class="case-x" id="caseX" aria-label="수첩 닫기">×</button></header><div class="case-bar"><i id="caseBarI"></i></div>
 <div class="case-clock" id="caseClock"></div><div class="case-meta"><span class="case-stamps" id="caseStamps"></span><span id="caseHints"></span></div><div class="case-body" id="caseBody"></div>
-<footer><a href="play.html">사건 파일 표지</a><button type="button" id="caseSnd" aria-pressed="false"></button><button type="button" id="caseReset">처음부터 다시</button></footer></section>`;
+<footer><a href="play.html">사건 파일 표지</a><button type="button" id="caseSnd" aria-pressed="false"></button><button type="button" id="caseCfg2">설정</button><button type="button" id="caseReset">처음부터 다시</button></footer></section>`;
  document.body.appendChild(w);
  const $p=id=>w.querySelector('#'+id),tab=$p('caseTab'),pan=$p('casePanel'),body=$p('caseBody');
  const rerender=()=>dispatchEvent(new HashChangeEvent('hashchange'));
- const setOpen=o=>{pan.hidden=!o;tab.setAttribute('aria-expanded',o);S.open=o;save();setTimeout(()=>HR._gd?.(),60);if(o){draw();setTimeout(()=>pan.querySelector('input:not(:disabled),.case-next,.case-choice button')?.focus(),30)}};
+ const setOpen=o=>{pan.hidden=!o;tab.setAttribute('aria-expanded',o);S.open=o;if(o)S.nb=1;save();setTimeout(()=>HR._now?.(),30);setTimeout(()=>HR._gd?.(),60);if(o){draw();setTimeout(()=>pan.querySelector('input:not(:disabled),.case-next,.case-choice button')?.focus(),30)}};
  tab.addEventListener('click',()=>setOpen(pan.hidden));
+ /* 설정 버튼 · 지금 할 일 */
+ const cfgB=$p('caseCfg'),nowB=$p('caseNow');const place=()=>{const r=tab.getBoundingClientRect();if(r.width)cfgB.style.left=Math.round(r.right+8)+'px'};
+ cfgB.addEventListener('click',()=>cfgOpen(cfgB));$p('caseCfg2').addEventListener('click',e=>cfgOpen(e.currentTarget));addEventListener('resize',place);
+ nowB.addEventListener('click',()=>{if(S.lock&&lockLeft()>0)return;setOpen(true)});
+ const nowDraw=()=>{if(!nowB.isConnected)return;place();const off=ls.get('hr-case-goal')==='off',i=S.step,n=S.solved.length;
+  if(off||S.end||ENC||!pan.hidden||document.querySelector('.gd,.case-inter,.hr-intro')){nowB.hidden=true;return}
+  let k='지금 할 일',t;const g=(GOALS.find(([e])=>e>=i)||GOALS[GOALS.length-1])[1];
+  if(TRIAL&&i>=TN)t='체험판이 끝났습니다. 사건 파일 표지에서 정식판 코드를 넣으면 이어집니다.';
+  else if(lockLeft()>0)t=`안개가 짙어졌습니다. ${lockLeft()}초 뒤 다시 답할 수 있습니다.`;
+  else if(!S.nb&&!n)t='왼쪽 아래 사건 수첩을 눌러 첫 단서를 확인하세요.';
+  else if(S.just!=null)t='단서를 풀었습니다. 수첩에서 "다음 단서"를 누르세요.';
+  else if(i>=N){k='마지막';t='수첩에서 무엇을 할지 고르세요.'}
+  else{const q=String(STEPS[i].q||'').replace(/<[^>]+>/g,'');k=`제${STEPS[i].ch+1}장 목표 · ${g}`;t=`단서 ${i+1} · ${q.length>70?q.slice(0,68)+'…':q}`}
+  const tip=!S.end&&S.just==null&&i<N&&n<2&&S.nb&&!(TRIAL&&i>=TN)&&lockLeft()<=0?'<em>답은 공단 누리집 어딘가에 있습니다. 위쪽 메뉴와 게시판을 둘러보고, 찾으면 수첩에 적으세요.</em>':'';nowB.innerHTML=`<small>${esc(k)}</small><span>${esc(t)}</span>${tip}`;nowB.setAttribute('aria-label',`${k}. ${t} 누르면 사건 수첩이 열립니다.`);nowB.hidden=false};
+ HR._now=nowDraw;addEventListener('hashchange',()=>setTimeout(nowDraw,200));setInterval(()=>{if(lockLeft()>0||!nowB.hidden)nowDraw()},2000);addEventListener('hr-cfg',()=>{sdraw?.();nowDraw()});
  const sb=$p('caseSnd'),sdraw=()=>{sb.textContent=SND.on()?'소리 켜짐':'소리 꺼짐';sb.setAttribute('aria-pressed',SND.on())};sdraw();sb.addEventListener('click',()=>{SND.set(!SND.on());sdraw();if(SND.on()&&ENC)SND.amb(true)});
  $p('caseX').addEventListener('click',()=>{setOpen(false);tab.focus()});
  pan.addEventListener('keydown',e=>{if(e.key==='Escape'){setOpen(false);tab.focus()}});
@@ -349,9 +364,30 @@ ${just?`<p class="case-stamp" role="status">확인</p><p class="case-after">${es
   gdClose()}
  addEventListener('hashchange',()=>setTimeout(gdRun,120));addEventListener('resize',()=>setTimeout(gdRun,120));HR._gd=gdRun;
  HR.caseRedraw=()=>{if(!pan.hidden)draw();else{const L=left();tab.querySelector('small').textContent=S.end?'사건 파일 34-0333':`출근까지 ${lefts()}`}};
- draw();if(S.open&&!S.end)setOpen(true);badge();setTimeout(radio,5000);setTimeout(gdRun,900);
+ draw();if(S.open&&!S.end)setOpen(true);badge();setTimeout(radio,5000);setTimeout(gdRun,900);setTimeout(nowDraw,1000);
  if(S.pi!=null&&!TRIAL){const k=S.pi;delete S.pi;save();setTimeout(()=>inter(k),300)}
 }
+
+/* ---------- 게임 설정 (누리집 어디서나) ---------- */
+function cfgOpen(from){document.querySelector('.case-cfgd')?.remove();const o=document.createElement('div');o.className='case-cfgd';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','cfgT');
+ const R=[['snd','소리 켜기','바람 · 속삭임 · 심장 소리 · 등대 신호음 등. 헤드폰 권장',()=>SND.on(),v=>SND.set(v)],
+  ['calm','깜짝 연출 약하게','튀어나올 때 번쩍임 · 화면 흔들림 없음',CALM,v=>ls.set('hr-case-calm',v?'1':null)],
+  ['assist','시각 단서를 글자로도 보기','깜빡이는 신호를 글자 기록으로, 그림자의 방향과 역할을 글자로 표시',ASSIST,v=>ls.set('hr-case-assist',v?'1':null)],
+  ['mread','거울 글씨 바로 보기','뒤집힌 저쪽 누리집의 글씨를 바로 읽을 수 있게',MREAD,v=>{ls.set('hr-case-mread',v?'1':null);applyRead()}],
+  ['goal','지금 할 일 표시','수첩 탭 위에 지금 목표와 단서 질문을 작게 띄움',()=>ls.get('hr-case-goal')!=='off',v=>ls.set('hr-case-goal',v?null:'off')],
+  ['guide','첫 단서 길잡이','처음 하는 사람을 위해 수첩과 메뉴를 짚어 줌. 첫 단서를 풀면 저절로 끝남',()=>ls.get('hr-guide')!=='off',v=>ls.set('hr-guide',v?null:'off')]];
+ const st=S||{};o.innerHTML=`<div class="cfg-in"><header><h2 id="cfgT">게임 설정</h2><button type="button" class="cfg-x" aria-label="설정 닫기">×</button></header>
+<div class="cfg-l">${R.map(r=>`<label><input type="checkbox" data-k="${r[0]}"${r[3]()?' checked':''}><span><b>${r[1]}</b><small>${r[2]}</small></span></label>`).join('')}</div>
+<p class="cfg-m">${S&&S.t0?`난이도 <b>${(MODES[st.mode]||MODES.r).name}</b> · 난이도는 진행 중에 바꿀 수 없습니다 (표지에서 처음부터 다시).`:''} 설정은 이 브라우저에 저장되고 바로 적용됩니다.</p>
+<div class="cfg-a"><button type="button" class="cfg-intro">게임 소개 다시 보기</button><a href="play.html">사건 파일 표지</a><button type="button" class="cfg-ok">닫기</button></div></div>`;
+ document.body.appendChild(o);document.documentElement.classList.add('hi-on');
+ o.querySelectorAll('input[data-k]').forEach(c=>c.addEventListener('change',()=>{const r=R.find(x=>x[0]===c.dataset.k);r[4](c.checked);if(r[0]==='guide'&&c.checked&&ls.get('hr-guide')==='done')ls.set('hr-guide',null);dispatchEvent(new Event('hr-cfg'));srSay(`${r[1]} ${c.checked?'켬':'끔'}`)}));
+ const close=()=>{o.remove();document.documentElement.classList.remove('hi-on');(from&&from.isConnected?from:document.getElementById('caseTab'))?.focus();setTimeout(()=>{HR._now?.();HR._gd?.()},50)};
+ o.querySelector('.cfg-x').onclick=close;o.querySelector('.cfg-ok').onclick=close;o.addEventListener('click',e=>{if(e.target===o)close()});o.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close()}});
+ o.querySelector('.cfg-intro').onclick=()=>{close();setTimeout(()=>intro(true),60)};
+ const f=[...o.querySelectorAll('input,button,a')];o.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}});
+ setTimeout(()=>o.querySelector('input').focus(),30)}
+HR.caseSettings=cfgOpen;
 
 /* ---------- 표지(play.html) ---------- */
 function cover(){
