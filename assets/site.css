@@ -887,3 +887,6 @@ html.case-shake body{animation:cShake .5s}
 .mo .cl-p.tg img{animation:clTwitch 5s infinite}
 @keyframes clTwitch{0%,100%{transform:rotate(0) scaleY(1)}40%{transform:rotate(1deg) scaleY(1.012)}42%{transform:translateX(-6px) rotate(-5deg)}44%{transform:translateX(4px) rotate(3deg)}46%,90%{transform:rotate(0) scaleY(1)}}
 .mo .cl-p.turn img{animation:none;transform:scaleX(-1) rotate(-3deg)}
+.cl-p.xp img{height:96%}
+.mo .cl-p.twitch img{animation:clTw .7s}
+@keyframes clTw{0%{transform:none}15%{transform:translateX(-8px) rotate(-8deg)}30%{transform:translateX(6px) rotate(6deg)}45%{transform:rotate(-3deg)}100%{transform:none}}

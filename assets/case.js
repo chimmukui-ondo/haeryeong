@@ -243,9 +243,9 @@ function cover(){
   C.innerHTML=`<div class="cl-top"><p class="cl-t">12월 16일 <b id="clT">03:28</b> · 구 해령역 지하도 B구간 7번 승강장</p><p class="cl-s" id="clS">물웅덩이 속 승강장에 사람들이 서 있다. 저쪽 34기는 이 중 하나다. 표를 돌려줄 수 있는 시간은 03:43까지.</p><div class="cl-bar"><i id="clBar"></i></div></div><div class="cl-stage" id="clStage"><div class="cl-water"></div></div><div class="cl-dlg" id="clDlg" hidden></div>`;
   $('main').appendChild(C);scrollTo(0,0);
   const st=C.querySelector('#clStage'),N=5,target=Math.random()*N|0,kinds=['man','woman','elder','man','woman'];let left=75,done=false,pen=0;
-  const ppl=[];for(let k=0;k<N;k++){const kind=k===target?'man':kinds[k];const b=document.createElement('button');b.type='button';b.className='cl-p'+(k===target?' tg':'');b.style.left=(10+k*18)+'%';b.setAttribute('aria-label',`승강장의 ${k+1}번째 사람`);
-   b.innerHTML=`<img src="assets/img/fig/${kind}-front.webp" alt=""><i class="sh"></i>`;st.appendChild(b);ppl.push(b);
-   b.addEventListener('pointerenter',()=>{if(done||k===target)return;b.classList.add('turn');b.querySelector('img').src=`assets/img/fig/${kind}-back.webp`;setTimeout(()=>{b.classList.remove('turn');b.querySelector('img').src=`assets/img/fig/${kind}-front.webp`},900)});
+  const xs=['droop','tilt','look'];const ppl=[];for(let k=0;k<N;k++){const kind=k===target?'man':kinds[k];const xp=k!==target&&k%2===1?xs[(k>>1)%3]:null;const b=document.createElement('button');b.type='button';b.className='cl-p'+(k===target?' tg':'');b.style.left=(10+k*18)+'%';b.setAttribute('aria-label',`승강장의 ${k+1}번째 사람`);
+   b.innerHTML=`<img src="${xp?`assets/img/fig/x/${xp}.webp`:`assets/img/fig/${kind}-front.webp`}" alt=""><i class="sh"></i>`;if(xp)b.classList.add('xp');st.appendChild(b);ppl.push(b);
+   b.addEventListener('pointerenter',()=>{if(done||k===target)return;if(xp){b.classList.add('twitch');setTimeout(()=>b.classList.remove('twitch'),700);return}b.classList.add('turn');b.querySelector('img').src=`assets/img/fig/${kind}-back.webp`;setTimeout(()=>{b.classList.remove('turn');b.querySelector('img').src=`assets/img/fig/${kind}-front.webp`},900)});
    b.addEventListener('click',()=>{if(done)return;if(k!==target){left-=10;pen++;scare(['아니야','나 말고','틀렸어'][pen%3]);b.classList.add('gone');b.disabled=true;$('clS').textContent='그 사람은 당신을 보고 웃더니 물속으로 가라앉았다. 시간이 흐른다.';return}pick()})}
   const tick=setInterval(()=>{if(done)return;left--;const m=28+Math.floor((75-left)/5);$('clT').textContent=`03:${String(Math.min(43,m)).padStart(2,'0')}`;$('clBar').style.width=Math.max(0,left/75*100)+'%';if(left<=0)end('a')},1000);
   function pick(){done=true;clearInterval(tick);const d=$('clDlg');d.hidden=false;ppl[target].classList.add('on');
@@ -277,6 +277,31 @@ const FIGS=['man','woman','child','elder'],FAR={man:{walk:.5472,back:.3278,front
 function actor(layer,kind,pose,hgt,cls){const e=document.createElement('img');e.src=`assets/img/fig/${kind}-${pose}.webp`;e.alt='';e.className='enc-a '+(cls||'');e.style.height=hgt+'px';e.style.width=hgt*FAR[kind][pose]+'px';layer.appendChild(e);return e}
 function setPose(a,pose){if(a.pose===pose)return;a.pose=pose;a.el.src=`assets/img/fig/${a.kind}-${pose}.webp`;a.el.style.width=a.h*FAR[a.kind][pose]+'px'}
 function ghost(a){const g=a.el.cloneNode();g.className='enc-ghost';g.style.transform=a.el.style.transform;a.el.parentNode.insertBefore(g,a.el);setTimeout(()=>g.remove(),520)}
+const XM={"walk0":[0.5792,1.0,0.5116],"walk1":[0.3979,0.9922,0.5009],"walk2":[0.6518,0.9922,0.5769],"walk3":[0.5495,0.9974,0.6555],"walk4":[0.5859,0.9974,0.513],"walk5":[0.3916,0.9948,0.5279],"walk6":[0.651,0.9974,0.5698],"walk7":[0.5407,0.9896,0.6678],"crouch":[0.751,0.598,0.5],"sit":[1.2893,0.6005,0.5],"reach":[0.397,1.0,0.5],"tilt":[0.4051,0.9801,0.5],"crawl":[1.545,0.5509,0.5],"look":[0.3282,0.9752,0.5],"droop":[0.4708,0.8486,0.5],"run":[1.0265,0.8437,0.5]},XNAT={reach:-1};
+function setX(a,name){if(a.xp===name)return;a.xp=name;const M=XM[name];a.el.src=`assets/img/fig/x/${name}.webp`;a.xh=a.h*M[1];a.xw=a.xh*M[0];a.el.style.height=a.xh+'px';a.el.style.width=a.xw+'px'}
+function placeX(a,jx,bob,rot,sy){const flip=a.d*(XNAT[a.xp]||1),ax=a.xp.startsWith('walk')?XM[a.xp][2]:.5,left=a.x-a.xw*(flip<0?1-ax:ax);
+ a.el.style.transform=`translate(${(left+jx).toFixed(1)}px,${(a.y-a.xh+bob).toFixed(1)}px) rotate(${rot.toFixed(2)}deg) scale(${flip<0?-1:1},${sy.toFixed(3)})`}
+const XB=[['walk',30],['run',6],['crouch',10],['sit',8],['crawl',10],['tilt',10],['droop',10],['look',8]];
+function pickB(not){let t=XB.reduce((s,b)=>s+b[1],0),r=Math.random()*t;for(const b of XB){r-=b[1];if(r<=0)return b[0]===not?'walk':b[0]}return 'walk'}
+function updX(a,dt,T,dist,dx,W){let bob=0,rot=0,sy=1,jx=0;
+ if(dist<150&&a.st!=='flee'&&a.st!=='jolt'){a.st='jolt';a.tm=.2;a.d=dx>0?-1:1;a.el.classList.add('flee')}
+ else if(dist>=150&&dist<300&&['walk','tilt','droop','look'].includes(a.st)&&Math.random()<.02*dt){a.st='reach';a.tm=1.4+Math.random();a.d=dx>0?1:-1}
+ a.tm-=dt/60;
+ switch(a.st){
+  case 'jolt':setX(a,'tilt');jx=(Math.random()-.5)*12;sy=1.06;if(a.tm<=0){a.st='flee';a.tm=1.6+Math.random()}break;
+  case 'flee':setX(a,'run');a.x+=a.d*5.2*dt;bob=-Math.abs(Math.sin(T*16+a.ph))*a.h*.04;rot=a.d*6;if(Math.random()<.3*dt)ghost(a);if(a.tm<=0){a.st='walk';a.tm=3+Math.random()*4;a.el.classList.remove('flee')}break;
+  case 'run':setX(a,'run');a.x+=a.d*3.6*dt;bob=-Math.abs(Math.sin(T*14+a.ph))*a.h*.035;rot=a.d*4;break;
+  case 'walk':a.fr=(a.fr||0)+dt*.16;setX(a,'walk'+(Math.floor(a.fr)%8));a.x+=a.d*.9*dt;bob=-Math.abs(Math.sin(a.fr*Math.PI/2))*a.h*.01;break;
+  case 'crawl':setX(a,'crawl');a.x+=a.d*(.35+Math.max(0,Math.sin(T*5+a.ph))*.9)*dt;bob=-Math.abs(Math.sin(T*5+a.ph))*a.h*.02;rot=Math.sin(T*5+a.ph)*1.5;break;
+  case 'crouch':setX(a,'crouch');jx=Math.sin(T*40)*1.2;sy=1+Math.sin(T*3+a.ph)*.02;break;
+  case 'sit':setX(a,'sit');sy=1+Math.sin(T*1.6+a.ph)*.02;rot=Math.sin(T*.8+a.ph);break;
+  case 'tilt':setX(a,'tilt');rot=Math.sin(T*.6+a.ph)*3;if(Math.random()<.012*dt){rot+=a.d*14;jx=a.d*6}break;
+  case 'droop':setX(a,'droop');rot=Math.sin(T*1.1+a.ph)*4;sy=1+Math.sin(T*1.4)*.015;break;
+  case 'look':setX(a,'look');rot=Math.sin(T*.5+a.ph)*1.5;break;
+  case 'reach':setX(a,'reach');rot=-a.d*2+Math.sin(T*2)*1.5;jx=Math.sin(T*25)*.8;break}
+ if(a.tm<=0&&!['flee','jolt'].includes(a.st)){a.st=pickB(a.st);a.tm=a.st==='walk'?3+Math.random()*5:1.8+Math.random()*3;if(Math.random()<.3)a.d=-a.d}
+ if(a.x<-220)a.x=W+180;if(a.x>W+220)a.x=-180;
+ placeX(a,jx,bob,rot,sy)}
 let ENC=null;
 function wnEvent(){if(ENC||!S||S.end||S.wn1==='done')return;const DUR=240;
  if(!S.wn1){S.wn1='on';S.wn1end=Date.now()+DUR*1000;save()}
@@ -287,7 +312,7 @@ function wnEvent(){if(ENC||!S||S.end||S.wn1==='done')return;const DUR=240;
  const W=()=>innerWidth,H=()=>innerHeight;let px=-999,py=-999;const mv=e=>{px=e.clientX;py=e.clientY};addEventListener('pointermove',mv,{passive:true});addEventListener('pointerdown',mv,{passive:true});
  const A=[];const base=()=>Math.max(140,Math.min(H()*.32,300));
  for(let k=0;k<6;k++){const kind=FIGS[k%4],d=Math.random()<.5?1:-1,h=base()*(.7+Math.random()*.45)*(kind==='child'?.65:1);
-  const el=actor(L,kind,'walk',h,'walker');A.push({el,kind,pose:'walk',t:'walk',x:Math.random()*W(),y:H()*(.62+Math.random()*.3),d,sp:.35+Math.random()*.4,h,fl:0})}
+  const isX=k%2===0,hh=isX?base()*(.85+Math.random()*.3):h,el=actor(L,kind,'walk',hh,'walker');const o={el,kind,pose:'walk',t:isX?'x':'walk',st:'walk',tm:2+Math.random()*4,ph:Math.random()*6,x:Math.random()*W(),y:H()*(.62+Math.random()*.3),d,sp:.35+Math.random()*.4,h:hh,fl:0};if(isX)setX(o,'walk0');A.push(o)}
  let talker=null,chaser=null,t0=performance.now(),scares=0,done=false,talked=S.wn1talk||null;
  const clickScare=e=>{if(done||e.target.closest('.enc-cur,.enc-talk,.enc-dlg,.case-panel,.case-tab'))return;if(scares<2&&Math.random()<.3){scares++;scare(['대답해','여기야','34기?','돌아봐'][Math.random()*4|0])}};
  addEventListener('click',clickScare,true);
@@ -309,7 +334,7 @@ function wnEvent(){if(ENC||!S||S.end||S.wn1==='done')return;const DUR=240;
   if(!talker&&!talked&&el>12){const h=base()*1.05;const e=actor(L,'man','front',h,'enc-talk');e.setAttribute('role','button');e.setAttribute('tabindex','0');e.setAttribute('aria-label','도망가지 않는 그림자에게 말을 건다');e.addEventListener('click',sayDlg);e.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();sayDlg()}});talker={el:e,kind:'man',pose:'front',t:'talk',x:W()*(.3+Math.random()*.4),y:H()*.86,d:0,sp:0,h,fl:0};A.push(talker)}
   if(!chaser&&el>45){const h=base()*1.15,fromL=Math.random()<.5;const e=actor(L,'woman','walk',h,'enc-chase');chaser={el:e,kind:'woman',pose:'walk',t:'chase',x:fromL?-80:W()+80,y:H()*.9,d:fromL?1:-1,sp:.9,h,fl:0,cool:0};A.push(chaser);toast('뒤에서 누군가 따라온다. 닿지 않게 피하세요.')}
   const T=now/1000;
-  for(const a of A){const cx=a.x,cy=a.y-a.h/2,dx=px-cx,dy=py-cy,dist=Math.hypot(dx,dy);a.ph=a.ph??Math.random()*6;a.st=a.st||'walk';a.tm=a.tm??(2+Math.random()*5);
+  for(const a of A){const cx=a.x,cy=a.y-a.h/2,dx=px-cx,dy=py-cy,dist=Math.hypot(dx,dy);if(a.t==='x'){updX(a,dt,T,dist,dx,W());continue}a.ph=a.ph??Math.random()*6;a.st=a.st||'walk';a.tm=a.tm??(2+Math.random()*5);
    let bob=0,rot=0,sx=1,sy=1,jx=0,jy=0;const K={man:[7,1],woman:[7.5,.9],child:[10,1.4],elder:[4.5,.6]}[a.kind]||[7,1];
    if(a.t==='walk'){
     if(dist<160&&!a.fl&&a.st!=='jolt'){a.st='jolt';a.jt=.18;a.fl=1;a.d=dx>0?-1:1;a.el.classList.add('flee');setPose(a,'walk')}
@@ -322,9 +347,11 @@ function wnEvent(){if(ENC||!S||S.end||S.wn1==='done')return;const DUR=240;
     if(a.x<-200){a.x=W()+150}if(a.x>W()+200){a.x=-150}}
    else if(a.t==='talk'){sy=1+Math.sin(T*1.8)*.014;rot=Math.sin(T*.7)*1.2+(dist<260?Math.max(-6,Math.min(6,dx/40)):0);if(Math.random()<.004*dt){jx=(Math.random()-.5)*14;a.el.style.opacity=.55}else if(!a.fl&&+a.el.style.opacity<1)a.el.style.opacity=1;
     if(a.fl){a.x+=2.5*dt;rot=8;a.el.style.opacity=Math.max(0,(+a.el.style.opacity||1)-.01*dt);if(+a.el.style.opacity<=0.02){a.el.remove();a.t='gone'}}}
-   else if(a.t==='chase'){const burst=Math.max(0,Math.sin(T*3.2+a.ph));bob=-burst*a.h*.035;rot=a.d*(6+burst*8)+Math.sin(T*13)*1.5;sy=1-burst*.03;if(Math.random()<.02*dt){jx=a.d*(10+Math.random()*24);a.x+=jx*.6;a.el.style.opacity=.6}else a.el.style.opacity=1;
-    if(a.cool>0){a.cool-=dt;a.x+=a.d*2*dt}else{const tx=px<-900?W()/2:px;a.d=tx>a.x?1:-1;const sp=(1.1+Math.min(1.4,el/120))*dt*(.35+burst*1.5);a.x+=a.d*sp;if(py>-900){const ty=Math.min(H(),Math.max(a.h,py+a.h*.45));a.y+=Math.sign(ty-a.y)*Math.min(Math.abs(ty-a.y),sp*.8)}
-     if(px>-900&&Math.abs(px-a.x)<a.h*.2&&py>a.y-a.h&&py<a.y+40){a.cool=180;scare('잡았다');toast('그림자에 닿았다. 15분이 사라졌다.');if(spendT(15))return;HR.caseRedraw?.()}}}
+   else if(a.t==='chase'){const burst=Math.max(0,Math.sin(T*3.2+a.ph));const near=px>-900&&dist<a.h*1.1;setX(a,near?'reach':(burst>.2?'crawl':'tilt'));
+    let cb=a.xp==='crawl'?-burst*a.h*.02:0,cr=a.xp==='crawl'?Math.sin(T*6)*2:a.d*3+Math.sin(T*13)*1.5,cjx=0;if(Math.random()<.02*dt){cjx=a.d*(10+Math.random()*24);a.x+=cjx*.6;a.el.style.opacity=.6}else a.el.style.opacity=1;
+    if(a.cool>0){a.cool-=dt;a.x+=a.d*2*dt}else{const tx=px<-900?W()/2:px;a.d=tx>a.x?1:-1;const sp=(1.1+Math.min(1.4,el/120))*dt*(a.xp==='crawl'?(.6+burst*1.8):near?.5:.15);a.x+=a.d*sp;if(py>-900){const ty=Math.min(H(),Math.max(a.h,py+a.h*.45));a.y+=Math.sign(ty-a.y)*Math.min(Math.abs(ty-a.y),Math.max(sp,.6*dt)*.8)}
+     if(px>-900&&Math.abs(px-a.x)<a.h*.25&&py>a.y-a.h&&py<a.y+40){a.cool=180;scare('잡았다');toast('그림자에 닿았다. 15분이 사라졌다.');if(spendT(15))return;HR.caseRedraw?.()}}
+    placeX(a,cjx,cb,cr,1);continue}
    if(a.t!=='gone'){const fx=(a.t!=='talk'&&a.d<0&&a.pose!=='front'&&a.pose!=='back')?-1:1;a.el.style.transform=`translate(${a.x-a.el.offsetWidth/2+jx}px,${a.y-a.h+bob+jy}px) rotate(${rot.toFixed(2)}deg) scale(${(fx*sx).toFixed(3)},${sy.toFixed(3)})`}}
   requestAnimationFrame(loop)};
  ENC=1;requestAnimationFrame(loop)}
