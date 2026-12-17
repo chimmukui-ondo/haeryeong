@@ -21,7 +21,7 @@ const ENDK='hr-case-end';const found=()=>{try{return JSON.parse(ls.get(ENDK)||'{
 const mark=e=>{const f=found();f[e]=f[e]||Date.now();ls.set(ENDK,JSON.stringify(f));achEnd(e);logArchive(e)};
 /* 막힘 기록: 단서마다 화면을 보고 있던 시간 · 오답 · 힌트 (관리자 화면에서 열람) */
 const RUNK='hr-case-runs';const logRows=st=>STEPS.map((s,i)=>({n:i+1,ch:s.ch+1,t:s.t,sec:((st.lg||{})[i]||0),wrong:(st.miss||{})[i]||0,hint:Math.min(2,(st.hints||{})[i]||0),peek:((st.hints||{})[i]||0)>=3,done:(st.solved||[]).includes(i)}));
-function logArchive(e){if(!S)return;let r=[];try{r=JSON.parse(ls.get(RUNK)||'[]')}catch(x){}r.unshift({at:Date.now(),t0:S.t0,mode:S.mode,end:e,rows:logRows(S)});ls.set(RUNK,JSON.stringify(r.slice(0,10)))}
+function logArchive(e){if(!S)return;let r=[];try{r=JSON.parse(ls.get(RUNK)||'[]')}catch(x){}r.unshift({at:Date.now(),t0:S.t0,mode:S.mode,end:e,rows:logRows(S)});ls.set(RUNK,JSON.stringify(r.slice(0,12)))}
 const GOALS=[[5,'두 번째 봉투가 어디서 왔는지 밝힌다'],[12,'봉투를 보낸 사람이 무엇을, 왜 하려는지 알아낸다'],[17,'그것을 막을 방법을 아는 사람을 찾는다'],[22,'언제, 어디서, 어떻게 할지 정한다']];
 const lsOK=()=>{try{const k='hr-t';localStorage.setItem(k,'1');const ok=localStorage.getItem(k)==='1';localStorage.removeItem(k);return ok}catch(e){return false}};
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
@@ -60,7 +60,7 @@ const INTER=[
  {t:'등대 빛',p:['등대 빛이 방 창문을 천천히 한 번 쓸고 지나간다. 빛이 지나간 자리의 유리에 잠깐 다른 방이 비친다. 같은 가구, 같은 봉투, 반대쪽에 앉은 같은 얼굴. 그 사람도 시계를 보고 있다. 18분 늦은 시계를.','문자가 온다. 발신 1588-0333.','“길 잃지 마. 그리고 손 내밀지 마.”','반환할 시각과 장소는 알았다. 그런데 어떻게 건네야 하는지는 아직 모른다. 공단은 시민에게 알리지 않은 수칙이 하나 있다고 했다.']}];
 const STEPS=[
  {ch:0,t:'두 번째 통지서',c:'공단은 통지서가 두 통 올 수 있다는 걸 이미 알고 있었다. 그리고 늦게 온 쪽에 대해 분명히 경고했다.',
-  q:'공단이 늦게 도착한 통지서에 대해 하지 말라고 한 행동은?',a:['개봉','개봉금지'],
+  q:'공단이 늦게 도착한 통지서에 대해 하지 말라고 한 행동은?',a:['개봉','개봉금지','개봉하기','개봉하지마','열기','열어보기','열지마','열지않기','뜯기','뜯지마','봉투개봉'],
   h:['공단이 합격자를 발표한 글을 찾아보세요.','알림마당 › 공지사항 · 제34기 합격자 발표 글 맨 아래 ※ 문장.'],
   e:'공지 · 늦게 온 통지서는 개봉하지 말고 공단 사무소로 가져올 것.',m:'이미 늦었다. 같은 봉투가 공단에도 온 적이 있을까?'},
  {ch:0,t:'먼저 온 봉투',c:'공단 정문에도 같은 수신인 앞으로 봉투가 온 적이 있다. 공단은 그날을 기록해 두었다. 그날의 하늘도.',
@@ -68,15 +68,15 @@ const STEPS=[
   h:['도래물이 회수된 기록을 모아 둔 게시판이 있습니다. 봉투는 "서류"로 분류됩니다.','알림마당 › 도래물 회수 일지 · R-2026-083의 발생 일시(월일 네 자리)와 안개 등급 숫자를 붙여 쓰세요. 예: 0101-3'],u:[611],
   e:'R-2026-083 · 10월 21일, 0등급 맑음. 채용 공고보다 열하루 먼저 왔고 무게가 매일 늘어난다.',m:'가려져 있던 발신 주소가 드러났다.'},
  {ch:0,t:'뒤집힌 주소',c:'발신 주소의 건물은 이쪽에도 똑같이 있다. 그 건물에는 밤새 꺼지지 않는 자리가 있고, 그 자리에는 번호가 있다.',
-  q:'그 자리의 번호는?',a:['0333'],
+  q:'그 자리의 번호는?',a:['0333','15880333','내선0333'],
   h:['발신 주소를 누리집 맨 아래 공단 주소와 비교해 보세요. 그리고 공단 사람들이 어디에 앉아 있는지 찾아보세요.','기관소개 › 직원 찾기 · 밤에 신고를 받는 곳의 내선 번호.'],
   e:'직원 찾기 · 야간 상황실 내선 0333. 대표전화도 1588-0333.',m:'0333. 이 번호로 걸려 온 전화가 있다.'},
  {ch:0,t:'4초',c:'공단 대표번호로 4초 동안 연결된 전화가 있었다. 받은 사람은 없었다. 그 전화를 건 물건은 한동안 공단 안에 갇혀 있었다.',
-  q:'그 물건이 갇혀 있던 곳은?',a:['b12','보관함b12'],
+  q:'그 물건이 갇혀 있던 곳은?',a:['b12','보관함b12','b열12','보관동b12','보관동b열12','보관함b열12','b열보관함12'],
   h:['그 물건은 주인 없는 물건을 모아 두는 곳에 있었습니다. 먼저 물건 목록에서 찾고, 회수 기록으로 넘어가세요.','유실물 조회의 "휴대전화" → 회수 일지 R-2026-101. 보관한 자리의 이름.'],u:[614],
   e:'R-2026-101 · 휴대전화는 보관함 B-12에 있다가 11월 24일 03:10에 사라졌다. 통화는 11.22 04:12, 4초.',m:'B열. 그 열에는 따로 정해진 규칙이 있다.'},
  {ch:0,t:'B열의 규칙',c:'B열에 든 물건은 아무 때나 돌려줄 수 없다. 공단은 그 규칙을 누구나 볼 수 있게 공개해 두었다. 다만 메뉴 깊숙한 곳에.',
-  q:'주인이 저쪽에 있는 물건을 돌려줄 수 있는 때는?',a:['백야','백야중','4','백야때'],
+  q:'주인이 저쪽에 있는 물건을 돌려줄 수 있는 때는?',a:['백야','백야중','4','백야때','백야일때','백야가올때','백야가되면','백야동안','백야가찾아올때','백야뜰때'],
   h:['공단이 미리 공개하는 문서 목록이 있습니다. 유실물을 다루는 규정을 찾아보세요.','정보공개 › 사전정보공표 · 유실물 관리 규정 "열람" · 제9조.'],u:['d6'],
   e:'유실물 관리 규정 제9조 · 저쪽 물품은 백야 중에만, 처음 발견된 장소에서, 마지막으로 가진 사람이 반환한다.',m:'규정의 가려진 줄이 드러났다. 반환은 누가 해야 하는가.'},
  {ch:0,t:'지워진 수험번호',c:'통지서의 수험번호 칸은 물에 번져 있다. 앞 두 자리는 기수. 뒤 네 자리는 이미 한 번 본 숫자다.',
@@ -84,7 +84,7 @@ const STEPS=[
   h:['열린채용 › 합격자 발표에서 번호 형식을 확인하세요.','34-○○○○. 뒤 네 자리는 밤새 꺼지지 않는 자리의 번호.'],
   e:'34-0333 · 합격자 명단에 있는 번호. 첫 번째 통지서를 받은 사람도 이 번호다.',m:'이 번호는 문을 여는 열쇠이기도 하다.',f:'길'},
  {ch:1,t:'문',c:'수험번호는 이쪽 명단에도, 저쪽 명단에도 있다. 누리집에서 그 번호를 찾아보라. 문이 열리면 모든 것이 반대로 보일 것이다. 저쪽 공단은 누군가를 세고 있다.',
-  q:'저쪽 공단 기록에서 출근이 확인되지 않은 34기는 몇 명?',a:['1','1명','한명','하나'],
+  q:'저쪽 공단 기록에서 출근이 확인되지 않은 34기는 몇 명?',a:['1','1명','한명','하나','한사람','일명','한명뿐','1명뿐'],
   h:['통합검색에 수험번호를 넣어 보세요.','화면이 뒤집히면 맨 위 알림 띠를 멈추고(❚❚) 끝까지 읽으세요. 저쪽 글씨가 읽기 어려우면 화면을 캡처해 좌우 반전해 보세요.'],u:[618],
   e:'저쪽 알림 띠 · 34기 신규 직원 1명 출근 확인 · 1명 미확인. 이쪽 CCTV 속 인물은 34기와 얼굴이 같다.',m:'돌아오지 말고 저쪽 누리집을 더 둘러보자. 저쪽에도 회수 일지가 있다.'},
  {ch:1,t:'열세 번째 표',c:'저쪽 공단도 회수 일지를 쓴다. 저쪽 기록에는 이쪽에서 사라진 것들의 행방이 적혀 있다. 이쪽 일지가 "12매"라고 적은 승차권은 원래 몇 장이었을까.',
@@ -96,7 +96,7 @@ const STEPS=[
   h:['저쪽 회수 일지에서 일기장 반쪽 기록을 찾으세요.','역-2026-097 · 12.01 문장의 마지막 단어.'],
   e:'역-2026-097 · 12.01 "나는 가지 않는다. 바꾼다." 12.14 "7번 자리. 그림자는 반대로."',m:'바꾼다. 무엇을, 누구와.'},
  {ch:1,t:'명부의 빈칸',c:'저쪽 공단의 직원 명부는 이쪽과 거의 같다. 거의. 한 자리는 비어 있고, 한 사람은 이쪽에 없다.',
-  q:'이쪽 명부에 없는 그 사람의 번호는?',a:['0343'],
+  q:'이쪽 명부에 없는 그 사람의 번호는?',a:['0343','340343','내선0343'],
   h:['미러 모드에서 기관소개 › 직원 찾기를 여세요.','이쪽 명부와 한 줄씩 비교해 보세요. "신규 직원" 줄.'],
   e:'저쪽 직원 찾기 · 신규 직원(34기) 내선 0343. 저쪽 등대지기 자리는 1991년부터 공석.',m:'0343. 이쪽 백야가 끝나는 시각과 같은 숫자다. 저쪽 34기는 언제 어디로 출근할까.'},
  {ch:1,t:'저쪽의 첫 출근',c:'저쪽 공단도 34기에게 첫 출근을 안내했다. 다만 저쪽의 출근지는 관측동이 아니다.',
@@ -116,15 +116,15 @@ const STEPS=[
   h:['미러 모드를 끄고, 회수 일지의 처리 상태 꼬리표를 보세요.','"회수 실패" 꼬리표가 붙은 글의 사건번호.'],u:[615],
   e:'R-2026-105 · 수변공원 가족사진의 네 번째 인물. 액자는 등대 등실에 보관 중.',m:'인물 신원은 비공개다. 그러나 비공개라고 청구할 수 없는 것은 아니다.'},
  {ch:2,t:'정보공개 청구',c:'공단은 시민이 기록 공개를 청구할 수 있는 창구를 열어 두었다. 사건번호와 청구 항목을 정확히 적으면, 공단은 답해야 한다.',
-  q:'청구 결과로 드러난 네 번째 인물은 누구인가?',a:['백로','등대지기백로'],
+  q:'청구 결과로 드러난 네 번째 인물은 누구인가?',a:['백로','등대지기백로','백로씨','백로등대지기','등대지기백로씨'],
   h:['정보공개 › 정보공개 청구 아래쪽 청구서. 사건번호는 방금 찾은 것.','청구 항목은 "인물 신원". 결과에 나온 직책을 직원 찾기에서 이름으로 바꾸세요.'],
   e:'정보공개 청구 · R-2026-105 네 번째 인물은 1991년 부임한 등대지기 백로. 저쪽 명부의 등대지기 자리는 1991년부터 비어 있다.',m:'백로는 저쪽에서 왔다. 그리고 등대를 떠날 수 없다.'},
  {ch:2,t:'떠날 수 없는 사람',c:'등대지기가 등실을 비우면 빛은 줄어든다. 공단은 얼마나 빨리 줄어드는지 규정으로 정해 두었고, 빛이 지금 어디까지 닿는지도 발표했다.',
-  q:'백로가 등대를 떠나면, 소금골이 다시 빛 밖으로 밀려나기까지 몇 시간?',a:['1','1시간','한시간'],
+  q:'백로가 등대를 떠나면, 소금골이 다시 빛 밖으로 밀려나기까지 몇 시간?',a:['1','1시간','한시간','60','60분','한시간뿐'],
   h:['사전정보공표 · 등대 운영 규정의 "부재" 조항, 그리고 등대 반경을 넓혔다는 보도자료.','반경은 3.6km → 4.2km로 늘며 소금골이 처음 들어왔습니다. 1시간에 0.6km씩 줄어든다면?'],u:['d5'],
   e:'등대 운영 규정 제13조 · 보도자료 209 · 백로가 1시간만 자리를 비워도 소금골은 다시 빛 밖이 된다.',m:'그래서 백로는 직접 오지 못한다. 대신 말을 전해 줄 것이다.'},
  {ch:2,t:'등대의 신호',c:'등대지기는 말을 할 수 없다. 대신 빛으로 말한다. 오늘 밤 등대는 같은 무늬를 몇 번이고 되풀이한다. 길게, 짧게, 다시 길게.',
-  q:'등대가 되풀이하는 숫자는?',a:['1991'],
+  q:'등대가 되풀이하는 숫자는?',a:['1991','1991년'],
   h:['등대가 지금 어떤 상태인지 알려 주는 곳은 안개 정보 안에 있습니다.','실시간 안개 현황 아래 등대 점멸. 긴 빛과 짧은 빛으로 된 숫자 네 개. 모스 부호.'],
   e:'등대 점검 신호 · .---- ----. ----. .---- = 1991. 백로가 부임한 해이자 저쪽 등대지기 자리가 빈 해.',m:'등대지기에게 말을 걸 때 이 숫자를 적으면 알아볼 것이다.'},
  {ch:2,t:'등대지기의 답장',c:'등대지기에게 닿는 길은 공단 민원 창구 하나뿐이다. "아는 사람이 조금 달라졌다"고 적어 보내라. 장소는 그가 있는 곳으로, 내용에는 그가 보낸 신호를.',
@@ -132,15 +132,15 @@ const STEPS=[
   h:['민원서비스 › 민원 신청. 유형·장소·내용이 모두 맞아야 등대과로 넘어갑니다.','유형 "아는 사람이 조금 달라졌어요", 장소에 "등대", 내용에 등대의 신호 네 자리.'],
   e:'민원 답장 · 해안-2026-0401 · 백로는 1991년 저쪽 등대를 버리고 7번 자리에 앉아 건너왔다. 저쪽에 밤이 오지 않는 것은 그 때문이다. "열세 번째 표는 찢지 말고. 그건 돌아올 사람 몫이야. 돌아올 길만 기억해."',m:'저쪽 34기를 그림자로 만들고 있는 건, 이쪽을 지키는 그 등대지기였다.'},
  {ch:2,t:'어긋난 시계',c:'저쪽과 이쪽의 시계는 맞지 않는다. 냉동창고의 시계가, 4초짜리 전화가, 저쪽의 기록이 모두 같은 차이를 말한다.',
-  q:'두 시계는 몇 분 어긋나 있나?',a:['18','18분'],
+  q:'두 시계는 몇 분 어긋나 있나?',a:['18','18분','십팔'],
   h:['R-2026-118의 경과, 또는 이쪽 R-2026-101(04:12)과 저쪽 역-2026-101(03:54)을 비교하세요.','어느 쪽이 늦은지도 함께 기억해 두세요. 다음 단서에 필요합니다.'],u:['d2'],
   e:'시계 차 18분 · 저쪽이 18분 늦다. (저쪽 03:54 = 이쪽 04:12)',m:'저쪽 공지의 시각은 저쪽 시계 기준이었다.'},
  {ch:2,t:'이쪽 시계로',c:'저쪽 공지는 "03:10 (이쪽 시각)"이라고 했다. 저쪽에게 "이쪽"은 저쪽이다.',
-  q:'저쪽 34기가 7번 승강장에 서는 시각을 이쪽 시계로 바꾸면?',a:['0328','328'],
+  q:'저쪽 34기가 7번 승강장에 서는 시각을 이쪽 시계로 바꾸면?',a:['0328','328','새벽328','오전328'],
   h:['저쪽 시계가 18분 늦습니다. 저쪽이 03:10을 가리킬 때 이쪽은?','03:10 + 18분.'],
   e:'저쪽 34기의 출근 · 이쪽 시각 03:28, 구 해령역 지하도 B구간 7번 승강장.',m:'03:28. 이쪽 백야는 03:10에 시작해 03:43에 끝난다.',f:'돌'},
  {ch:3,t:'겹치는 시간',c:'이쪽 백야는 이쪽 시계로 33분. 그런데 저쪽 34기가 승강장에 서는 건 이쪽 백야가 시작되고 한참 뒤다.',
-  q:'저쪽 34기가 승강장에 선 뒤, 이쪽 백야가 끝날 때까지 남은 시간은 몇 분?',a:['15','15분'],
+  q:'저쪽 34기가 승강장에 선 뒤, 이쪽 백야가 끝날 때까지 남은 시간은 몇 분?',a:['15','15분','십오'],
   h:['공지사항 긴급 글 · 이쪽 백야 03:10~03:43.','03:28부터 03:43까지.'],
   e:'겹치는 15분 · 03:28~03:43. 표를 돌려줄 수 있는 시간은 이것뿐이다.',m:'시간은 알았다. 이제 무엇을 기억해야 하는지.'},
  {ch:3,t:'아홉 번째 수칙',c:'공단은 시민에게 알리지 않은 수칙이 하나 있다고 했다. 지운 것은 아니다. 보이지 않을 뿐이다.',
@@ -148,7 +148,7 @@ const STEPS=[
   h:['수칙을 개정한 기록이 사전정보공표 문서 안에 있습니다. 그리고 수칙 목록은 여덟 줄이 아닙니다.','안개정보 › 시민 행동수칙 맨 아래. 밝은 곳에서는 보이지 않습니다. 화면을 어둡게 하거나, 빈 곳을 드래그해 보세요.'],u:['d3'],
   e:'숨은 9번 수칙 · 손에 직접 쥐여 주지 말고 물 위에 내려놓을 것. 손이 닿으면 자리가 바뀐다.',m:'무엇을, 언제, 어디서, 어떻게. 거의 다 모였다.'},
  {ch:3,t:'세 개의 도장',c:'수첩에 찍힌 세 개의 도장, 그리고 등대지기가 마지막에 덧붙인 말. 돌아오는 사람이 기억해야 할 것은 하나다.',
-  q:'돌아오는 사람이 기억해야 할 것은?',a:n=>n==='돌아올길'||n==='돌아올길만',
+  q:'돌아오는 사람이 기억해야 할 것은?',a:n=>['돌아올길','돌아올길만','돌아오는길','돌아오는길만','돌아올길만기억해','돌아올길을기억해','돌아갈길'].includes(n),
   h:['도장 세 글자로는 모자랍니다. 등대지기의 답장(민원 접수 결과)을 다시 읽으세요.','"○○○ ○만 기억해."'],
   e:'돌아올 길 · 등대지기의 말과 세 도장.',m:'마지막이다. 봉투를 어떻게 할지 정해야 한다.',f:'올'}
 ];
@@ -172,7 +172,7 @@ HR.CASE={STEPS,N,state:()=>S,
  reset(){S=null;save()},
  reached:i=>!!S&&(!!S.end||S.step>=i),
  unlocked:id=>!!S&&(!!S.end||STEPS.some((s,i)=>S.solved.includes(i)&&(s.u||[]).includes(id)))};
-HR.caseLog=()=>{let r=[];try{r=JSON.parse(ls.get(RUNK)||'[]')}catch(x){}return {cur:S&&!S.end?{t0:S.t0,mode:S.mode,rows:logRows(S)}:null,runs:r,MODES}};
+HR.caseLog=()=>{let r=[];try{r=JSON.parse(ls.get(RUNK)||'[]')}catch(x){}const s2=rdj(S2K),s3=rdj(S3K);return {cur:S&&!S.end?{t0:S.t0,mode:S.mode,rows:logRows(S)}:null,cur2:s2&&!s2.end&&s2.lr?{t0:s2.t0,kind:'side',rows:s2.lr}:null,cur3:s3&&!s3.end&&s3.lr?{t0:s3.t0,kind:'y91',rows:s3.lr}:null,runs:r,MODES}};
 HR.caseFlag=()=>!SIDEON&&S&&S.end;
 
 /* ---------- 도윤재 팀장의 무전 ---------- */
@@ -370,6 +370,16 @@ function cover(){
   document.querySelectorAll('.cv-side-new').forEach(b=>b.addEventListener('click',()=>{if(mid&&!confirm('2회차 진행을 지우고 처음부터 할까요?'))return;lazy('more').then(M=>M.sideStart(true))}));
   document.querySelectorAll('.cv-side-go').forEach(b=>b.addEventListener('click',()=>{const t=rdj(S2K);if(t){t.open=true;ls.set(S2K,JSON.stringify(t))}lazy('more').then(M=>M.sideStart(false))}))}
  if(!lsOK()){const n=document.createElement('p');n.className='cv-old cv-nols';n.setAttribute('role','alert');n.textContent='이 창에서는 브라우저 저장 공간을 쓸 수 없어 게임을 시작해도 진행이 저장되지 않습니다. 시크릿(사생활 보호) 모드나 쿠키·사이트 데이터 차단을 끄거나, 다른 브라우저에서 열어 주세요.';$('cv-intro').querySelector('.acts')?.after(n)}
+ /* 새로 열린 이야기 알림: 처음 열린 것만 표지 맨 위와 해당 칸에 표시, 누르거나 확인하면 사라짐 */
+ if(!TRIAL){const UK='hr-unl',seen=rdj(UK)||{},f=found(),f2=found2();if(ls.get('hr-arch-seen'))seen.arch=1;
+  const U=[['side',Object.keys(f).length>0,'2회차 · 저쪽 34기의 수첩','.cv-side:not(.arch):not(.y91)'],['y91',!!f2.z,'3회차 · 1991년의 등대지기','.cv-side.y91'],['arch',!!(f.c&&f2.z),'사건 기록 보관소','.cv-side.arch']].filter(u=>u[1]&&!seen[u[0]]);
+  const see=k=>{const o=rdj(UK)||{};o[k]=1;ls.set(UK,JSON.stringify(o));document.querySelector(`.cv-new li[data-k="${k}"]`)?.remove();document.querySelectorAll(`[data-unl="${k}"]`).forEach(b=>{b.classList.remove('is-new');b.querySelector('.cv-newb')?.remove()});if(!document.querySelector('.cv-new li'))document.querySelector('.cv-new')?.remove()};
+  if(U.length){const bx=document.createElement('div');bx.className='cv-new';bx.setAttribute('role','status');bx.innerHTML=`<b>새로 열린 이야기</b><ul>${U.map(u=>`<li data-k="${u[0]}"><button type="button" class="cv-new-go">${u[2]} →</button></li>`).join('')}</ul><button type="button" class="cv-new-x">확인</button>`;
+   document.querySelector('#cv-intro h1')?.after(bx);
+   U.forEach(u=>{const el=document.querySelector('#cv-intro '+u[3]);if(!el)return;el.dataset.unl=u[0];el.classList.add('is-new');el.querySelector('b')?.insertAdjacentHTML('afterend',' <span class="cv-newb">새로 열림</span>');el.querySelectorAll('button,a').forEach(b=>b.addEventListener('click',()=>see(u[0])))});
+   bx.querySelectorAll('.cv-new-go').forEach(b=>b.addEventListener('click',()=>{const k=b.closest('li').dataset.k,el=document.querySelector(`[data-unl="${k}"]`);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1600);el.querySelector('button,a')?.focus({preventScroll:true})}}));
+   bx.querySelector('.cv-new-x').addEventListener('click',()=>U.forEach(u=>see(u[0])));
+   if(U.some(u=>u[0]==='side'))['a','b','c','d'].forEach(k=>{const a=$('cv-end-'+k)?.querySelector('.acts');if(a&&!a.previousElementSibling?.classList.contains('cv-new-end'))a.insertAdjacentHTML('beforebegin','<p class="cv-new-end"><span class="cv-newb">새로 열림</span> 엔딩을 본 사람에게만 열리는 <b>2회차 · 저쪽 34기의 수첩</b>이 표지에 생겼습니다.</p>')})}}
  $('cv-start').addEventListener('click',()=>{if(S&&(S.solved.length||S.step)&&!S.end&&!confirm('진행 상황을 지우고 처음부터 시작할까요?'))return;prologue(()=>{HR.CASE.start(mode());location.href='index.html'})});
  $('cv-intro-btn')?.addEventListener('click',()=>intro(true));
  $('cv-pro-replay')?.addEventListener('click',()=>prologue(()=>{location.hash='';$('cv-pro').hidden=true;$('cv-intro').hidden=false;scrollTo(0,0)}));
@@ -564,7 +574,7 @@ const INTRO=[
  {bg:'sub-notice',k:'당신',h:'제34기 신입 직원',p:['당신은 공단 공개채용에 막 합격했습니다. 배치는 회수과 1팀, 첫 출근은 12월 15일 밤 11시입니다.','출근 하루 전날 밤, 문틈에 봉투 하나가 끼워져 있었습니다. 두 번째 임용 통지서입니다. 젖어 있는데, 마르지 않습니다.']},
  {bg:'hero-2',k:'왜',h:'내일 출근하는 사람이<br>당신이 아닐 수도 있습니다',p:['공단 공지에는 이렇게 적혀 있습니다. 「통지서가 두 통 도착한 경우, 늦게 도착한 쪽은 개봉하지 마십시오.」 당신은 이미 열었습니다.','이 봉투가 어디서 왔는지, 누가 왜 보냈는지 첫 출근 전에 알아내십시오. 알아내지 못하면, 당신의 자리는 더 이상 당신의 것이 아닐지도 모릅니다.']},
  {bg:'hero-3',k:'어떻게',h:'이 누리집이 수사 현장입니다',ul:['관공서 누리집처럼 보이는 이 사이트 전체가 게임 판입니다. 게시판, 직원 명부, 공개 문서, 민원 창구를 <b>직접 뒤져</b> 단서를 찾습니다.','<b>사건 수첩</b>이 무엇을 찾아야 하는지 알려 줍니다. 답을 맞힐 때마다 가려져 있던 기록이 드러납니다.','<b>시간은 흐릅니다.</b> 단서를 찾을 때마다, 헛짚을 때마다 출근 시각이 다가옵니다.','그리고 마지막에, 무엇을 할지는 <b>당신이 정합니다.</b>']}];
-function intro(force){const PG=document.body.dataset.page;if(!force&&(S||ls.get('hr-intro')==='1'||ENC))return;if(!force&&PG==='play'&&location.hash)return;
+function intro(force){const PG=document.body.dataset.page;if(!force&&(S||ls.get('hr-intro')==='1'||ENC||PG==='nf'))return;if(!force&&PG==='play'&&location.hash)return;
  const o=document.createElement('div');o.className='hr-intro';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','게임 소개');
  o.innerHTML=`<div class="hi-bg"></div><div class="hi-card"><div class="hi-dots" aria-hidden="true">${INTRO.map(()=>'<i></i>').join('')}</div><div class="hi-body" aria-live="polite"></div><div class="hi-acts"></div><button type="button" class="hi-skip">${PG==='play'?'소개 닫기':'건너뛰기'}</button></div>`;
  document.body.appendChild(o);document.documentElement.classList.add('hi-on');let k=0;const prev=document.activeElement;
