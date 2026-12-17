@@ -127,3 +127,56 @@ python3 -m http.server 8000
 ## 체험판과 정식판
 
 처음 두 단서는 누구나 플레이할 수 있는 체험판입니다. 그다음부터는 제작자에게 받은 정식판 코드를 넣어야 이어집니다. 코드를 넣으면 체험판 진행 그대로 계속됩니다.
+
+## 자동 시험
+
+누리집과 게임이 망가지지 않았는지 브라우저로 직접 눌러 보며 확인하는 시험 21가지가 `tests/` 폴더에 있습니다.
+
+처음 한 번:
+
+```bash
+npm install
+npx playwright install chromium
+```
+
+전부 돌리기 (10~15분):
+
+```bash
+npm test
+```
+
+빠르게 (페이지 전체 점검 · 접근성 검사 빼고, 5분 안팎):
+
+```bash
+npm run test:quick
+```
+
+몇 개만 골라서 (파일 이름 일부):
+
+```bash
+node tests/run.js 04 card
+```
+
+| 시험 | 확인하는 것 |
+|---|---|
+| 00 site-audit | 모든 페이지 구조 · 링크 · 전체메뉴 |
+| 01 main-playthrough | 본편 처음부터 진엔딩까지 (백야 난이도) |
+| 02 climax-endings | 7번 승강장 세 결말 |
+| 03 trial-and-unlock-code | 체험판 · 정식판 코드 |
+| 04 · 05 second-run | 2회차 진행과 세 결말 |
+| 06 third-run | 3회차 등실과 두 결말 |
+| 07 archive | 사건 기록 보관소 |
+| 08 anomalies | 이상 현상 12개 |
+| 09 · 10 result-card | 결과 카드 (본편 · 2회차) |
+| 11 guide-and-stuck-log | 첫 단서 길잡이 · 막힘 기록 |
+| 12 locker-and-memo | B열 보관함 · 내 메모 |
+| 13 radio | 도윤재 팀장 무전 |
+| 14 game-intro | 처음 온 사람 게임 소개 |
+| 15 sound-beds | 2·3회차 배경 소리 |
+| 16 lazy-loading | 필요할 때만 불러오는 코드 |
+| 17 phone | 상황실 전화 |
+| 18 keyboard | 마우스 없이 끝까지 |
+| 19 page-sweep | 모든 페이지 × 화면 크기 · 테마 · 거울/백야 (전체 12조합은 `npm run test:sweep-all`) |
+| 20 contrast | 주요 화면 접근성 검사 (axe-core) |
+
+결과 그림은 `tests/out/`에 저장되며 저장소에는 올라가지 않습니다. 시험 하나라도 실패하면 어떤 확인이 틀렸는지와 함께 실패 목록을 보여 줍니다.

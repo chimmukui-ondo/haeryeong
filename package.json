@@ -1,0 +1,14 @@
+{
+  "name": "haeryeong",
+  "private": true,
+  "description": "해령시 안개관리공단 누리집 · 단서 찾기 게임",
+  "scripts": {
+    "test": "node tests/run.js",
+    "test:quick": "node tests/run.js --quick",
+    "test:sweep-all": "SWEEP=all node tests/run.js sweep"
+  },
+  "devDependencies": {
+    "axe-core": "^4.10.0",
+    "playwright": "^1.63.0"
+  }
+}

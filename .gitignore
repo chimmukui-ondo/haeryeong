@@ -1,7 +1,8 @@
+*.log
 .DS_Store
+.idea/
+.vscode/
 Thumbs.db
 desktop.ini
-*.log
 node_modules/
-.vscode/
-.idea/
+tests/out/
