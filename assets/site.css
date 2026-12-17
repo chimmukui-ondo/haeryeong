@@ -914,3 +914,25 @@ html.case-shake body{animation:cShake .5s}
 .mx .mxr{margin-left:4px;padding:6px 10px;border-radius:99px;border:1px solid #c9a6a0;font-size:12px;font-weight:700;color:#2a0d0b}
 .mx .mxr[aria-pressed=true]{background:#2a0d0b;color:#fff}
 html.mirror.mread body>*:not(.mx):not(.whiteout):not(dialog):not(.wn-fx):not(.wn-whs):not(.case-hud):not(.fog-alert){transform:none!important}
+/* 전화 연결 */
+.tel{display:grid;grid-template-columns:280px minmax(0,1fr);gap:22px;align-items:start}
+.tel-pad{background:#0B2E2E;border-radius:22px;padding:18px;box-shadow:0 18px 40px rgba(11,46,46,.25)}
+.tel-scr{background:#071c1c;border-radius:12px;padding:12px 14px;margin-bottom:14px;color:#9fd9c8}
+.tel-scr small{display:block;font-size:12px;color:#7f9894}.tel-scr b{display:block;min-height:1.3em;font:700 28px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#e9efed}
+.tel-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tel-keys button{height:54px;border-radius:50%;width:54px;justify-self:center;background:#12494A;color:#fff;font-size:20px;font-weight:700}
+.tel-keys button:hover{background:#1D6B6B}.tel-keys button:active{transform:scale(.94)}
+.tel-act{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.tel-del{width:48px;height:48px;border-radius:50%;color:#b9ccc8;font-size:20px}
+.tel-call{flex:1;margin-left:12px;height:52px;border-radius:26px;background:#2b9a5a;color:#fff;font-weight:700;font-size:16px}
+.tel-call.on{background:#c63a0b}
+.tel-log{min-height:300px;max-height:480px;overflow:auto;padding:18px 20px;border:1px solid var(--g2);border-radius:14px;background:var(--card)}
+.tel-log p{margin:0 0 10px;line-height:1.7}
+.tel-idle{color:var(--g5)}.tel-who{font-weight:700;color:var(--p5);border-bottom:1px solid var(--g2);padding-bottom:8px}
+.tel-line{font-family:var(--serif);font-size:16px}.tel-sfx{color:var(--g5);font-style:italic;font-size:14px}
+.tel-morse{font:700 16px/1.6 ui-monospace,Menlo,monospace;letter-spacing:.06em}
+.tel-end{color:var(--g5);font-size:13px;text-align:center}
+.tel-log.fade p{filter:blur(3px);opacity:.5;transition:filter 3s,opacity 3s}
+.mo .tel-log p{animation:faIn .4s ease-out}
+a.dial{color:var(--p5);text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){.tel{grid-template-columns:1fr}.tel-pad{max-width:320px;margin:0 auto;width:100%}}

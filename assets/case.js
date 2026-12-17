@@ -286,6 +286,8 @@ const SND=(()=>{let C=null,M=null,NB=null,amb=null;const on=()=>ls.get('hr-case-
  return {on,ok,unlock(){if(on())ok()},
   set(v){ls.set('hr-case-sound',v?'1':null);if(v){ok();this.chime()}else this.amb(false)},
   beep:d=>tone(880,d/1000,'square',.05,.005),
+  dtmf(k){const r=[697,770,852,941],c=[1209,1336,1477],i='123456789*0#'.indexOf(k);if(i<0)return;tone(r[Math.floor(i/3)],.13,'sine',.06);tone(c[i%3],.13,'sine',.06)},
+  click(){noise(.05,.15,'highpass',3000,1)},
   stamp(){noise(.12,.5,'lowpass',400,1);tone(90,.18,'sine',.45,.005,0,55)},
   chime(){tone(660,.6,'sine',.12,.01,.08);tone(990,.8,'sine',.08,.01,.2)},
   wrong(){tone(130,.3,'sawtooth',.08,.01,0,90)},
@@ -318,12 +320,40 @@ const ACH=[
  ['nohint','물때 없이','힌트를 한 번도 쓰지 않고 엔딩 A·B·C 중 하나를 본다'],['nopeek','기록을 믿은 사람','정답 보기 없이 진엔딩을 본다'],['hard','백야 근무자','백야 난이도로 진엔딩을 본다'],
  ['name','이름을 지킨 사람','백야의 그림자에게 이름 대신 수험번호로 답한다'],['untouched','닿지 않은 사람','커튼을 치지 않고, 한 번도 잡히지 않고 백야를 버틴다'],['curtain','커튼 뒤에서','커튼을 쳐서 백야를 피한다'],
  ['clear','맑은 정신','안개 잠금에 한 번도 걸리지 않고 엔딩을 본다'],['early','일찍 나선 사람','첫 출근까지 8시간 넘게 남기고 엔딩을 본다'],['morse','등대지기의 귀','등대의 신호를 힌트 없이 푼다'],
- ['late','늦은 출근','???',1]];
+ ['operator','교환원','상황실에서 서로 다른 내선 8곳에 전화를 건다'],
+ ['late','늦은 출근','???',1],['night','밤이 온 도시','???',1]];
 function achieve(id,quiet){const g=achGot();if(g[id])return;g[id]=Date.now();ls.set(ACHK,JSON.stringify(g));if(S){S.newAch=[...(S.newAch||[]),id];save()}const a=ACH.find(x=>x[0]===id);if(!quiet&&a){toast(`도전 과제 달성 · ${a[1]}`);SND.chime()}}
 function achEnd(e){if(!S)return;const f=found();achieve('first',1);if(e==='c')achieve('true',1);if(['a','b','c','d'].every(k=>f[k]))achieve('all',1);
  if(e!=='d'&&!(S.used))achieve('nohint',1);if(e==='c'&&!S.peek)achieve('nopeek',1);if(e==='c'&&S.mode==='w')achieve('hard',1);if(e!=='d'&&!S.lv)achieve('clear',1);
  if(e!=='d'&&left()>=480)achieve('early',1);if(e==='d')achieve('late',1)}
 HR.caseAch=()=>{const g=achGot();return ACH.map(a=>({id:a[0],t:a[1],d:a[3]&&!g[a[0]]?'숨겨진 도전 과제':a[2],got:!!g[a[0]]}))};
+
+/* ---------- 상황실 전화 (민원서비스 › 전화 연결) ---------- */
+HR.caseCall=num=>{const st=S||{},sol=st.solved||[],end=st.end,R=i=>!!S&&(end||st.step>=i||sol.includes(i)),mir=document.documentElement.classList.contains('mirror');
+ const g=HR.H?.[new Date().getHours()]??0,LV=HR.LV?.[g]?.n||'';const V={n:{pitch:1,rate:1},low:{pitch:.7,rate:.88},old:{pitch:.6,rate:.8},kid:{pitch:1.4,rate:1.05},me:{pitch:.8,rate:.9}};
+ let r=null;const n=num.replace(/^0+(?=\d{3})/,'');
+ switch(num){
+  case '0333':r=mir?{who:'저쪽 야간 상황실',v:V.low,l:['…이쪽 상황실.','34기? 거기 있지. 목소리 들려.','이름 불러 줄게. 대답만 해.']}:{who:'야간 상황실',v:V.n,l:['해령시 안개관리공단 야간 상황실입니다.',`현재 안개 ${g}등급 ${LV}입니다.`,'이름을 부르는 소리, 처음 보는 물건, 조금 달라진 가족을 신고하시려면 지금 말씀해 주십시오.','(수화기 너머로 4초 동안 파도 소리만 이어진다)']};break;
+  case '300':r={who:'예보과 자동 안내',v:V.n,l:['예보과 자동 안내입니다.','오늘 새벽 백야 예보, 3시 10분부터 3시 43분까지.','백야 중에는 창밖을 보지 마십시오. 33분이 지나면 다시 밤이 됩니다.']};break;
+  case '311':r={who:'예보과 하이연 주임',v:{pitch:1.15,rate:1.1},l:end==='c'?['하이연이에요! 물비늘에 등대가 두 개 보였어요.','저쪽에도 불이 켜졌대요. 예보 틀린 거 처음으로 기분 좋네요.']:['하이연입니다. 지금 물비늘 보느라 전화 못 받아요.','메시지 남기시면… 아, 잠깐. 신입이에요?','왼쪽 골목으로 가지 마요. 이유는 묻지 말고.',...(R(20)||st.wnClue?['그리고 그 표, 손으로 주지 마요. 물 위에. 아시죠?']:[])]};break;
+  case '120':r={who:'회수과',v:V.n,l:['회수과입니다. 출동 요청은 야간 상황실, 내선 0333으로 해 주십시오.','지금 1팀은 현장에 나가 있습니다.']};break;
+  case '121':r={who:'회수과 1팀장 도윤재',v:V.low,l:end==='c'?['…수고했다.','이름은 내일 알려 줘. 오늘 밤 살아서 퇴근했으니까.']:end==='b'?['(아무도 받지 않는다. 수화기 너머에서 밧줄을 세 번 감는 소리가 난다)']:!S?['도윤재. 용건만.','신입이면 내일 23시에 보자. 이름은 아직 말하지 마.']:R(12)?['…일기장 봤구나. 그 말투, 내 거 아니야.','저쪽에도 나 같은 놈이 있겠지. 그쪽 34기를 맡고 있을 거고.','그놈도 지금쯤 신입 걱정하고 있을 거다.']:['34기? 봉투 열었으면 열었다고 해. 혼나지 않아.','대신 오늘 밤 누가 네 이름을 부르면, 대답하지 마.']};break;
+  case '401':r={who:'해령 등대',v:V.old,morse:1,l:end==='c'?['(신호가 처음 듣는 무늬로 바뀌어 있다. 두 개의 빛이 번갈아 깜빡이는 소리)','…저쪽에도 불이 켜졌구나. 고맙다, 아가.']:['(신호음이 길게, 짧게 이어진다)','• ━ ━ ━ ━   ━ ━ ━ ━ •   ━ ━ ━ ━ •   • ━ ━ ━ ━',...(R(17)?['…아가니? 등실은 늘 열려 있단다. 돌아올 길만 기억하렴.']:[])]};break;
+  case '140':r={who:'민원과',v:V.n,l:['민원과입니다. 상담은 내선 141, 마서진 상담관이 도와드립니다.']};break;
+  case '141':r={who:'민원과 상담관 마서진',v:{pitch:1.05,rate:.95},fade:1,l:['민원과 상담관 마서진입니다. 편하게 말씀하세요.','…네. 네. 그러셨군요.','통화가 끝나면 지금 나눈 이야기가 조금 흐릿해질 수 있어요. 정상적인 절차예요.']};break;
+  case '230':r={who:'유실물과',v:V.n,l:['유실물과입니다. 보관 물품 확인은 내선 231로 연결해 드립니다.']};break;
+  case '231':r={who:'유실물과 계약직 모래',v:V.kid,l:['…누구야? 이쪽 사람이네.','저쪽 물건이면 백야 때만 돌려줄 수 있어. 처음 찾은 곳에서, 마지막에 가진 사람이.','나도 원래 저쪽 거였어. 쉿.']};break;
+  case '160':r={who:'인사과 자동 안내',v:V.n,l:['인사과 자동 안내입니다.',`제34기 34-0333 첫 출근 등록 건수, ${sol.length>=12||end?'2건':'1건'}입니다.`,end==='c'?'저쪽 명단 등록 건수, 1건. 정상입니다.':'중복 등록은 출근 당일 먼저 출입한 쪽으로 정리됩니다.']};break;
+  case '101':r={who:'이사장실',v:V.n,l:['이사장실입니다. 지금은 받을 수 없습니다.','(전화가 끊기기 직전, 낮은 목소리) …봉투는 열지 말라고 했는데.']};break;
+  case '0343':case '343':if(!(mir||sol.includes(9)||end)){r={who:'안내',v:V.n,l:['없는 번호입니다. 번호를 확인하시고 다시 걸어 주십시오.','(끊기기 직전, 아주 작게) …34기?']};break}
+   r=end==='c'?{who:'저쪽 34기',v:V.me,l:['…여보세요? 너구나.','여기 밤이 왔어. 사람들이 처음으로 잠들었어. 엄마가 내 이름을 불렀어.','고마워. 이제 네 이름은 네 거야.'],ach:'night'}:end==='b'?{who:'저쪽 34기',v:V.me,l:['(당신의 목소리로 녹음된 안내) 지금은 7번 자리에 있어 전화를 받을 수 없습니다.']}:{who:'저쪽 34기 · 음성 사서함',v:V.me,l:['…나야. 아니, 너야.','여기는 계속 낮이야. 밤이 안 와서 다들 이름을 잊어 가.','내일 7번 자리에서 기다릴게. 이름 부르면, 대답해 줘.']};break;
+  case '7':case '07':r={who:'해령행 막차 좌석 안내',v:V.low,l:['해령행 막차 좌석 안내입니다.','7번 좌석은 예약되어 있습니다. 예약자, 34-0333.','표를 가진 분만 탑승하실 수 있습니다.']};break;
+  case '1991':r={who:'등실',v:V.old,l:['(점검 신호 확인음)','등실 출입이 허가되었습니다.','…아가, 신호를 기억했구나.']};break;
+  case '112':case '119':r={who:'안내',v:V.n,l:['해령시에서 안개 관련 신고는 야간 상황실이 받습니다.','내선 0333을 눌러 주십시오.']};break}
+ if(!r)r=Math.random()<.15?{who:'알 수 없음',v:V.low,l:['연결할 수 없는 번호입니다.','(파도 소리 사이로 누군가 속삭인다) …34기?']}:{who:'안내',v:V.n,l:['연결할 수 없는 번호입니다. 번호를 확인하시고 다시 걸어 주십시오.']};
+ const known=['0333','300','311','120','121','401','140','141','230','231','160','101','0343','7','1991'];
+ if(known.includes(num)||num==='343'||num==='07'){let c=[];try{c=JSON.parse(ls.get('hr-case-calls')||'[]')}catch(e){}const k=num==='343'?'0343':num==='07'?'7':num;if(!c.includes(k)){c.push(k);ls.set('hr-case-calls',JSON.stringify(c))}if(c.length>=8)achieve('operator')}
+ if(r.ach)achieve(r.ach);if(S&&!S.end&&document.body.dataset.page!=='play')spendT(3);return r};
 /* ---------- 시간 흐름 · 예보에 없던 백야 ---------- */
 function spendT(m){S.cost=(S.cost||0)+m;save();if(clock()>=DUE&&!S.end){S.end='d';S.t1=Date.now();mark('d');save();location.href='play.html#ending-d';return true}
  if(!ENC&&clock()>=WN1&&S.wn1!=='done'&&document.body.dataset.page!=='play')setTimeout(wnEvent,700);return false}

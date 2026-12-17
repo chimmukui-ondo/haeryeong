@@ -3,7 +3,7 @@ window.HR={};
 HR.MENU=[
  {k:'about',t:'기관소개',sub:[['greeting','인사말'],['history','연혁'],['org','조직·부서'],['staff','직원 찾기'],['map','오시는 길']]},
  {k:'fog',t:'안개정보',sub:[['now','실시간 안개 현황'],['forecast','시간대별 예보'],['grade','안개 등급'],['rules','시민 행동수칙'],['zones','통제구역 안내']]},
- {k:'civil',t:'민원서비스',sub:[['apply','민원 신청'],['lost','유실물 조회'],['faq','자주 묻는 질문']]},
+ {k:'civil',t:'민원서비스',sub:[['apply','민원 신청'],['call','전화 연결'],['lost','유실물 조회'],['faq','자주 묻는 질문']]},
  {k:'notice',t:'알림마당',sub:[['notice','공지사항'],['press','보도자료'],['recovery','도래물 회수 일지'],['bid','입찰공고'],['event','행사 안내']]},
  {k:'info',t:'정보공개',sub:[['mgmt','경영공시'],['pre','사전정보공표'],['request','정보공개 청구']]},
  {k:'recruit',t:'열린채용',sub:[['jobs','채용공고'],['result','합격자 발표'],['talent','인재상']]},

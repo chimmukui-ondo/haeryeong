@@ -391,8 +391,8 @@ ${HR.DEPTS.map((d,i)=>`<tr><td data-l="부서"><b>${d[1]}</b></td><td data-l="�
 <div class="tw"><table class="stack"><thead><tr><th style="width:120px">부서</th><th style="width:110px">직위</th><th style="width:100px">이름</th><th>담당 업무</th><th style="width:170px">전화</th></tr></thead><tbody id="db"></tbody></table></div>
 <p style="font-size:13px;color:var(--g5);margin-top:12px">야간(18:00~07:00)에는 야간 상황실(내선 0333)로 연결됩니다.</p>`;
   const draw=()=>{const dv=$('dd').value,q=$('dq').value.trim();const r=HR.DIR.filter(x=>(!dv||x[0]===dv)&&(!q||(x[2]+x[3]+x[1]).includes(q)));$('dc').innerHTML=`검색 결과 <b>${r.length}</b>명`;
-   $('db').innerHTML=r.length?r.map(x=>`<tr><td data-l="부서"><b style="font-weight:700">${x[0]}</b></td><td data-l="직위">${x[1]}</td><td data-l="이름">${x[2]}</td><td data-l="담당 업무" style="text-align:left">${x[3]}</td><td data-l="전화" class="num">1588-0333 (내선 ${x[4]})</td></tr>`).join(''):`<tr><td colspan="5" class="empty">검색 결과가 없습니다.</td></tr>`};
-  el.querySelector('#df').addEventListener('submit',e=>{e.preventDefault();draw()});el.querySelector('#dd').addEventListener('change',draw);draw()},
+   $('db').innerHTML=r.length?r.map(x=>`<tr><td data-l="부서"><b style="font-weight:700">${x[0]}</b></td><td data-l="직위">${x[1]}</td><td data-l="이름">${x[2]}</td><td data-l="담당 업무" style="text-align:left">${x[3]}</td><td data-l="전화" class="num">${x[4]&&x[4]!=='—'?`<a class="dial" href="civil.html#call" data-dial="${x[4]}">1588-0333 (내선 ${x[4]})</a>`:'—'}</td></tr>`).join(''):`<tr><td colspan="5" class="empty">검색 결과가 없습니다.</td></tr>`};
+  el.querySelector('#df').addEventListener('submit',e=>{e.preventDefault();draw()});el.querySelector('#dd').addEventListener('change',draw);el.addEventListener('click',e=>{const a=e.target.closest('[data-dial]');if(a)try{sessionStorage.setItem('hr-dial',a.dataset.dial)}catch(x){}});draw()},
  map:el=>{el.innerHTML=`<div class="grid2"><div class="box tint"><h4>주소</h4><p><b>(48933) 해령시 소금골로 33<br>제3부두 관측동</b></p><dl class="kv"><div><dt>대표전화</dt><dd>1588-0333</dd></div><div><dt>민원실</dt><dd>평일 09:00~18:00</dd></div><div><dt>유실물과</dt><dd>매일 22:00~05:00</dd></div><div><dt>야간 상황실</dt><dd>24시간</dd></div></dl></div>
 <div class="box"><h4>찾아오시는 길</h4><ul class="ul"><li><b>버스</b> 33번, 101번 '제3부두' 하차 후 도보 3분</li><li><b>지하철</b> 해령선 '해령항역' 2번 출구, 도보 12분</li><li><b>자가용</b> 관측동 주차장은 보강공사로 이용이 제한됩니다.</li></ul><p style="margin-top:12px;font-size:13.5px;color:var(--g5)">안개 3등급 이상 발령 시 해안도로가 통제되므로 해령항역 방면으로 우회해 주십시오.</p></div></div>`}};
 VIEWS.fog={
@@ -406,6 +406,27 @@ VIEWS.fog={
  rules:el=>{el.innerHTML=`<p class="lead">시민 행동수칙 제12판 (2026.10.28 개정)</p><ol class="rlist">${HR.RULES.map(r=>`<li><b>${r[0]}</b><span>${r[1]}</span></li>`).join('')}<li class="ghost"><span class="sr">숨겨진 수칙. </span><b>백야 중 저쪽 사람에게 돌려줄 물건이 있다면, 그 사람의 손에 직접 쥐여 주지 마십시오</b><span>물 위에 내려놓으십시오. 손이 닿으면 자리가 바뀝니다.</span></li></ol>`},
  zones:el=>{el.innerHTML=`<p class="lead">안개 등급에 따라 통제되는 구역입니다. 통제선 안으로 들어가지 마십시오.</p><div class="tw"><table class="stack"><thead><tr><th>구역</th><th>통제 기준</th><th>내용</th><th>현재</th></tr></thead><tbody>${HR.ZONES.map(z=>`<tr><td data-l="구역" style="text-align:left"><b>${z[0]}</b></td><td data-l="통제 기준">${z[1]}</td><td data-l="내용">${z[2]}</td><td data-l="현재"><span class="tag ${z[3]==='통제 중'?'u':'ok'}">${z[3]}</span></td></tr>`).join('')}</tbody></table></div>`}};
 VIEWS.civil={
+ call:el=>{el.innerHTML=`<p class="lead">공단 대표전화 1588-0333입니다. 내선 번호를 누르고 <b>통화</b>를 누르세요. 내선 번호는 기관소개 › 직원 찾기에서 확인할 수 있습니다.</p>
+<div class="tel"><div class="tel-pad"><div class="tel-scr"><small>1588-0333 · 내선</small><b id="telNo" aria-live="polite"></b></div>
+<div class="tel-keys" role="group" aria-label="번호 누르기">${['1','2','3','4','5','6','7','8','9','*','0','#'].map(k=>`<button type="button" data-k="${k}">${k}</button>`).join('')}</div>
+<div class="tel-act"><button type="button" class="tel-del" id="telDel" aria-label="한 자리 지우기">⌫</button><button type="button" class="tel-call" id="telCall">통화</button></div></div>
+<div class="tel-log" id="telLog" aria-live="polite"><p class="tel-idle">통화 내용이 여기에 표시됩니다. 소리를 켜 두면 음성으로도 들립니다.</p></div></div>
+<p style="font-size:13px;color:var(--g5);margin-top:12px">통화 내용은 녹음되지 않습니다. 야간에는 상황실 직원이 아닌 사람이 받을 수 있습니다.</p>`;
+  let no='',busy=false,timers=[];const show=()=>{$('telNo').textContent=no||' '};const S2=HR.SND;
+  const say=(t,v)=>{if(!S2?.on()||!('speechSynthesis' in window)||/^\(/.test(t)||/[•━]/.test(t))return;const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.pitch=v.pitch;u.rate=v.rate;try{speechSynthesis.speak(u)}catch(e){}};
+  const hang=()=>{timers.forEach(clearTimeout);timers=[];busy=false;try{speechSynthesis.cancel()}catch(e){}$('telCall').textContent='통화';$('telCall').classList.remove('on')};
+  const call=()=>{if(busy){hang();$('telLog').insertAdjacentHTML('beforeend','<p class="tel-end">— 통화를 끊었습니다 —</p>');return}if(!no){$('telLog').innerHTML='<p class="tel-idle">내선 번호를 먼저 눌러 주세요.</p>';return}
+   busy=true;$('telCall').textContent='끊기';$('telCall').classList.add('on');const num=no;const r=HR.caseCall?HR.caseCall(num):{who:'안내',v:{pitch:1,rate:1},l:['연결할 수 없는 번호입니다.']};
+   $('telLog').innerHTML=`<p class="tel-who">내선 ${esc(num)} · 연결 중…</p>`;S2?.ring();
+   timers.push(setTimeout(()=>{$('telLog').querySelector('.tel-who').textContent=`내선 ${num} · ${r.who}`;let d=0;
+    r.l.forEach((t,i)=>{timers.push(setTimeout(()=>{const p=document.createElement('p');p.className=/^\(/.test(t)?'tel-sfx':/[•━]/.test(t)?'tel-morse':'tel-line';p.textContent=t;$('telLog').appendChild(p);say(t,r.v);
+     if(r.morse&&/[•━]/.test(t)&&S2?.on()){let w=0;[...t.replace(/\s+/g,' ')].forEach(ch=>{if(ch==='•'){timers.push(setTimeout(()=>S2.beep(180),w));w+=360}else if(ch==='━'){timers.push(setTimeout(()=>S2.beep(540),w));w+=720}else w+=180})}
+     if(/파도/.test(t))S2?.waves();if(/속삭/.test(t))S2?.whisper()},d));d+=Math.max(1700,t.length*95)});
+    timers.push(setTimeout(()=>{hang();$('telLog').insertAdjacentHTML('beforeend','<p class="tel-end">— 통화가 끝났습니다 —</p>');if(r.fade)setTimeout(()=>$('telLog').classList.add('fade'),2500);HR.caseRedraw?.()},d+600))},1300))};
+  el.querySelector('.tel-keys').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||busy)return;if(no.length<6){no+=b.dataset.k;show();HR.SND?.dtmf(b.dataset.k)}});
+  $('telDel').addEventListener('click',()=>{if(busy)return;no=no.slice(0,-1);show()});$('telCall').addEventListener('click',()=>{$('telLog').classList.remove('fade');call()});
+  el.addEventListener('keydown',e=>{if(/^[0-9*#]$/.test(e.key)&&!busy&&no.length<6){no+=e.key;show();HR.SND?.dtmf(e.key)}else if(e.key==='Backspace'&&!busy){no=no.slice(0,-1);show()}else if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){call()}});
+  let pre=null;try{pre=sessionStorage.getItem('hr-dial');sessionStorage.removeItem('hr-dial')}catch(e){}if(pre){no=pre;show()}else show()},
  apply:el=>{el.innerHTML=`<p class="lead">접수된 민원은 민원과에서 확인 후 24시간 안에 방문 상담을 드립니다. 상담 이후 일부 기억이 흐릿해질 수 있으며, 이는 정상적인 절차입니다.</p>
 <div class="cvg"><form id="cf"><label for="cType">민원 유형<select id="cType"><option>누군가 내 이름을 불렀어요</option><option>처음 보는 물건이 집에 있어요</option><option>아는 사람이 조금 달라졌어요</option><option>거울·물웅덩이에 다른 풍경이 비쳐요</option><option>유실물 문의</option></select></label>
 <label for="cPlace">발생 장소<input id="cPlace" placeholder="예: 소금골 3길 공영주차장"></label><label for="cText">내용<textarea id="cText" placeholder="언제, 무엇을 보고 들었는지 적어 주세요."></textarea></label><button class="btn pr" type="submit">민원 접수</button></form>
