@@ -341,6 +341,47 @@ function cover(){
     k=g==='next'?(x.to??k+1):sc.findIndex(y=>y.id===g);draw()}))};
   P.querySelector('.pro-skip').onclick=()=>{P.hidden=true;done()};draw()}
  $('cv-cont').addEventListener('click',()=>{S.open=true;save();location.href='index.html'});
+ /* 결과 카드 (1080×1350 이미지) */
+ const CARDC={a:['#ffb238','나는 대답하지 않았다.'],b:['#e0503a','마지막 장을 끝까지 읽었다.'],c:['#6fe0cf','표는 제자리로 돌아갔다.'],d:['#9fb3af','시간이 먼저 도착했다.']};
+ async function cardDraw(k){const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');const [ac,line]=CARDC[k],E=ENDS[k],st=S||{};
+  try{await Promise.race([Promise.all(['900 90px "Noto Serif KR"','700 34px "Noto Serif KR"','700 30px "Noto Sans KR"','400 28px "Noto Sans KR"'].map(f=>document.fonts.load(f,'해령가'))),new Promise(r=>setTimeout(r,2500))])}catch(e){}
+  const SER='"Noto Serif KR",serif',SAN='"Noto Sans KR",system-ui,sans-serif';
+  let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0f2c2c');g.addColorStop(1,'#030b0b');x.fillStyle=g;x.fillRect(0,0,W,H);
+  /* 등대 빛줄기 */
+  x.save();x.globalCompositeOperation='lighter';g=x.createLinearGradient(W,120,0,560);g.addColorStop(0,ac+'55');g.addColorStop(1,ac+'00');x.fillStyle=g;x.beginPath();x.moveTo(W-90,150);x.lineTo(-40,330);x.lineTo(-40,700);x.closePath();x.fill();x.restore();
+  x.fillStyle=ac;x.beginPath();x.arc(W-90,150,10,0,7);x.fill();x.fillStyle='#ffffff22';x.fillRect(W-98,160,16,90);
+  /* 안개 */
+  for(let i=0;i<9;i++){const cx=(i*397)%W,cy=760+(i*173)%520,r=260+(i*61)%200;g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,'rgba(220,235,232,.07)');g.addColorStop(1,'rgba(220,235,232,0)');x.fillStyle=g;x.fillRect(0,0,W,H)}
+  x.textBaseline='alphabetic';
+  x.fillStyle='#ffffff';x.font=`900 38px ${SER}`;x.fillText('해령시 안개관리공단',80,120);
+  x.fillStyle='#9fb3af';x.font=`400 26px ${SAN}`;x.fillText('사건 파일 34-0333 · 두 번째 통지서',80,164);
+  x.fillStyle=ac;x.font=`700 34px ${SAN}`;x.fillText(`엔딩 ${k.toUpperCase()} · ${E[0]}`,80,440);
+  x.fillStyle='#ffffff';x.font=`900 96px ${SER}`;const wrap=(t,y,lh,max)=>{let row='';for(const ch of t){if(x.measureText(row+ch).width>max&&row){x.fillText(row,80,y);y+=lh;row=ch}else row+=ch}x.fillText(row,80,y);return y};
+  let y=wrap(E[1],550,112,W-160);
+  x.fillStyle='#d7e1de';x.font=`700 36px ${SER}`;x.fillText(`“${line}”`,80,y+76);
+  /* 기록 상자 */
+  const bx=80,by=y+130,bw=W-160,rows=[['난이도',(MODES[st.mode]||MODES.r).name],['이야기 시각',st.t0?hhmm(T0+(st.cost||0)):'—'],['실제 걸린 시간',st.t0?fmt((st.t1||Date.now())-st.t0):'—'],['물때 · 오답',`${st.used||0}회 · ${st.wrong||0}번${st.peek?` · 정답 보기 ${st.peek}번`:''}`]],bh=rows.length*62+36;
+  x.fillStyle='rgba(255,255,255,.06)';x.strokeStyle='rgba(255,255,255,.14)';x.lineWidth=2;x.beginPath();x.roundRect(bx,by,bw,bh,22);x.fill();x.stroke();
+  rows.forEach(([a,b],i)=>{const yy=by+66+i*62;x.fillStyle='#9fb3af';x.font=`400 28px ${SAN}`;x.textAlign='left';x.fillText(a,bx+34,yy);x.fillStyle='#ffffff';x.font=`700 30px ${SAN}`;x.textAlign='right';x.fillText(b,bx+bw-34,yy)});x.textAlign='left';
+  /* 수집 */
+  const f=found(),yb=H-230;['c','a','b','d'].forEach((e,i)=>{const cx=110+i*74;x.beginPath();x.arc(cx,yb,26,0,7);if(f[e]){x.fillStyle=e===k?ac:'#2f5f5a';x.fill()}else{x.strokeStyle='rgba(255,255,255,.3)';x.lineWidth=2;x.stroke()}x.fillStyle=f[e]?(e===k?'#0b1c1c':'#fff'):'rgba(255,255,255,.35)';x.font=`700 26px ${SAN}`;x.textAlign='center';x.fillText(f[e]?e.toUpperCase():'?',cx,yb+9)});x.textAlign='left';
+  const na=Object.keys(f).length,ag=achGot(),nach=ACH.filter(a=>ag[a[0]]).length,nan=ANOM.filter(a=>anGot()[a[0]]).length;
+  x.fillStyle='#d7e1de';x.font=`400 26px ${SAN}`;x.fillText(`찾은 엔딩 ${na} / 4`,410,yb+9);
+  x.fillStyle='#9fb3af';x.fillText(`도전 과제 ${nach} / ${ACH.length}   ·   도래물 ${nan} / ${ANOM.length}`,80,yb+82);
+  /* 도장 */
+  x.save();x.translate(W-150,H-200);x.rotate(-.12);x.strokeStyle='#E0480F';x.lineWidth=6;x.beginPath();x.roundRect(-62,-62,124,124,14);x.stroke();x.fillStyle='#E0480F';x.font=`900 82px ${SER}`;x.textAlign='center';x.fillText('霧',0,28);x.restore();x.textAlign='left';
+  x.fillStyle='rgba(255,255,255,.4)';x.font=`400 22px ${SAN}`;x.fillText('안개 속에서 누가 이름을 부르면, 대답하지 마십시오.',80,H-60);
+  return cv}
+ async function cardOpen(k){const btn=document.activeElement;const cv=await cardDraw(k);const url=cv.toDataURL('image/png');const fn=`haeryeong-ending-${k}.png`;
+  const o=document.createElement('div');o.className='rc';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','결과 카드');
+  o.innerHTML=`<div class="rc-in"><img src="${url}" alt="결과 카드: 엔딩 ${k.toUpperCase()} ${ENDS[k][1]}"><div class="rc-acts"><a class="rc-save" href="${url}" download="${fn}">이미지 저장</a><button type="button" class="rc-share" hidden>공유하기</button><button type="button" class="rc-x">닫기</button></div><p class="rc-tip">저장이 되지 않으면 이미지를 길게 누르거나(휴대폰) 오른쪽 클릭해(컴퓨터) 저장하세요.</p></div>`;
+  document.body.appendChild(o);document.documentElement.classList.add('hi-on');
+  const close=()=>{o.remove();document.documentElement.classList.remove('hi-on');btn?.focus?.()};o.querySelector('.rc-x').onclick=close;o.addEventListener('click',e=>{if(e.target===o)close()});o.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+  cv.toBlob(b=>{if(!b)return;const file=new File([b],fn,{type:'image/png'});const sh=o.querySelector('.rc-share');if(navigator.canShare&&navigator.canShare({files:[file]})){sh.hidden=false;sh.onclick=()=>navigator.share({files:[file],title:'해령시 안개관리공단 · 사건 파일 34-0333'}).catch(()=>{})}
+   o.querySelector('.rc-save').href=URL.createObjectURL(b)},'image/png');
+  o.querySelector('.rc-save').focus()}
+ ['a','b','c','d'].forEach(k=>{const sec=$('cv-end-'+k),acts=sec?.querySelector('.acts');if(!acts||acts.querySelector('.cv-card'))return;acts.insertAdjacentHTML('afterbegin','<button type="button" class="b2 cv-card">결과 카드 저장</button>');acts.querySelector('.cv-card').addEventListener('click',()=>cardOpen(k))});
+ HR._card=k=>cardDraw(k).then(c=>c.toDataURL('image/png'));
  document.querySelectorAll('.cv-replay').forEach(b=>b.addEventListener('click',()=>{location.hash='';scrollTo(0,0)}));
  document.querySelectorAll('.cv-other').forEach(b=>b.addEventListener('click',()=>{if(!S)return;S.end=b.dataset.to;save();location.hash='ending-'+S.end}));
 }
