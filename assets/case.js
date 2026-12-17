@@ -23,6 +23,7 @@ const mark=e=>{const f=found();f[e]=f[e]||Date.now();ls.set(ENDK,JSON.stringify(
 const RUNK='hr-case-runs';const logRows=st=>STEPS.map((s,i)=>({n:i+1,ch:s.ch+1,t:s.t,sec:((st.lg||{})[i]||0),wrong:(st.miss||{})[i]||0,hint:Math.min(2,(st.hints||{})[i]||0),peek:((st.hints||{})[i]||0)>=3,done:(st.solved||[]).includes(i)}));
 function logArchive(e){if(!S)return;let r=[];try{r=JSON.parse(ls.get(RUNK)||'[]')}catch(x){}r.unshift({at:Date.now(),t0:S.t0,mode:S.mode,end:e,rows:logRows(S)});ls.set(RUNK,JSON.stringify(r.slice(0,10)))}
 const GOALS=[[5,'두 번째 봉투가 어디서 왔는지 밝힌다'],[12,'봉투를 보낸 사람이 무엇을, 왜 하려는지 알아낸다'],[17,'그것을 막을 방법을 아는 사람을 찾는다'],[22,'언제, 어디서, 어떻게 할지 정한다']];
+const lsOK=()=>{try{const k='hr-t';localStorage.setItem(k,'1');const ok=localStorage.getItem(k)==='1';localStorage.removeItem(k);return ok}catch(e){return false}};
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
 let S=(()=>{try{return JSON.parse(ls.get(KEY)||'null')}catch(e){return null}})();
 let OLD=false;if(S&&S.v!==VER){S=null;OLD=true;ls.set(KEY,null)}
@@ -326,7 +327,25 @@ function cover(){
  const $=id=>document.getElementById(id);
  if(OLD&&$('cv-old'))$('cv-old').hidden=false;
  const rec=()=>{const f=found(),n=Object.keys(f).length;document.querySelectorAll('.cv-rec').forEach(el=>el.innerHTML=`<b>찾은 엔딩 ${n} / 4</b><ul>${['c','a','b','d'].map(k=>`<li class="${f[k]?'on':''}"><small>${f[k]?ENDS[k][0]:'???'}</small>${f[k]?ENDS[k][1]:'아직 찾지 못함'}</li>`).join('')}</ul>${n<4?`<p>${!f.c?'모든 것을 되돌려 놓는 엔딩이 하나 있습니다. 선택지에는 보이지 않습니다.':'아직 보지 못한 엔딩이 있습니다.'}</p>`:'<p>모든 엔딩을 찾았습니다.</p>'}`)};
- const show=()=>{if(/^#(side-|y1991|archive)/.test(location.hash)){$('cv-intro').hidden=true;['a','b','c','d','t'].forEach(k=>{if($('cv-end-'+k))$('cv-end-'+k).hidden=true});lazy('more').then(M=>M.route()).catch(()=>{$('cv-intro').hidden=false});return}if(HR._mods.more)HR._mods.more.route();const e=location.hash.match(TRIAL?/^#ending-(t)$/:/^#ending-([abcd])$/);rec();if(location.hash==='#climax')$('cv-intro').hidden=true;
+ const mine=()=>{const el=$('cv-mine');if(!el)return;if(TRIAL){el.hidden=true;return}
+  const f=found(),f2=found2(),f3=found3(),n1=Object.keys(f).length,n2=Object.keys(f2).length,n3=Object.keys(f3).length,ag=achGot(),na=ACH.filter(a=>ag[a[0]]).length,nn=Object.keys(anGot()).length,S2=rdj(S2K),S3=rdj(S3K),u2=n1>0,u3=!!f2.z,ua=!!(f.c&&f2.z),mid=S&&!S.end&&(S.solved.length||S.step);
+  if(!S&&!n1&&!nn&&!na){el.hidden=true;return}el.hidden=false;
+  const T=(k,v,o,sub)=>`<li class="${o?'':'off'}"><small>${k}</small><b>${v}</b>${sub?`<em>${sub}</em>`:''}</li>`;
+  const tiles=[T('본편 엔딩',`${n1} / 4`,1,mid?`진행 중 · 단서 ${S.solved.length} / ${STEPS.length}`:f.c?'진엔딩 봄':''),
+   T('2회차',u2?`${n2} / 3`:'잠김',u2,u2?(S2&&!S2.end&&(S2.solved||[]).length?`진행 중 · 단서 ${S2.solved.length} / 8`:f2.z?'진엔딩 봄':''):'엔딩을 하나 보면 열림'),
+   T('3회차',u3?`${n3} / 2`:'잠김',u3,u3?(S3&&!S3.end&&(S3.solved||[]).length?`진행 중 · 단서 ${S3.solved.length} / 4`:''):'2회차 진엔딩을 보면 열림'),
+   T('도전 과제',`${na} / ${ACH.length}`,1,''),T('이상 현상',`${nn} / ${ANOM.length}`,1,'수첩에 쌓임'),
+   T('사건 기록 보관소',ua?'열림':'잠김',ua,ua?'':'본편·2회차 진엔딩을 모두 보면 열림')];
+  const nx=[];if(mid)nx.push('본편이 진행 중입니다. 아래 ‘이어서 하기’로 이어서 할 수 있습니다.');
+  if(!n1&&!mid)nx.push('먼저 본편 엔딩을 하나 보세요. 엔딩을 보면 다음 이야기가 열립니다.');
+  if(n1&&!f.c)nx.push('본편에는 선택지에 보이지 않는 엔딩이 하나 있습니다.');else if(n1&&n1<4)nx.push(`본편에 아직 보지 못한 엔딩이 ${4-n1}개 있습니다.`);
+  if(u2&&!n2)nx.push('2회차 · 저쪽 34기의 수첩을 아직 시작하지 않았습니다.');else if(u2&&!f2.z)nx.push('2회차에는 이름을 되찾는 결말이 따로 있습니다. 그 결말을 보면 3회차가 열립니다.');
+  if(u3&&!n3)nx.push('3회차 · 1991년의 등대지기가 열려 있습니다. 10~20분이면 끝납니다.');else if(u3&&n3<2)nx.push('3회차 등대지기에게는 다른 선택이 하나 더 있습니다.');
+  if(ua&&!ls.get('hr-arch-seen'))nx.push('사건 기록 보관소가 열렸습니다. 흩어진 단서가 한 줄 연표로 이어집니다.');
+  if(nn<ANOM.length)nx.push(nn?`누리집 곳곳에 이상 현상이 ${ANOM.length-nn}개 더 숨어 있습니다.`:'누리집 곳곳에 잠깐 나타났다 사라지는 이상 현상이 12개 숨어 있습니다. 눌러서 회수할 수 있습니다.');
+  const hid=ACH.filter(a=>a[3]&&!ag[a[0]]).length;if(hid&&n1)nx.push(`숨겨진 도전 과제가 ${hid}개 남아 있습니다.`);
+  el.innerHTML=`<h2 id="cv-mine-h">내 기록 한눈에 보기</h2><ul class="cv-mine-t">${tiles.join('')}</ul>${nx.length?`<b>다음에 해 볼 것</b><ol>${nx.slice(0,3).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:'<p>모든 이야기와 기록을 모았습니다. 수고하셨습니다, 34기.</p>'}`};
+ const show=()=>{if(/^#(side-|y1991|archive)/.test(location.hash)){$('cv-intro').hidden=true;['a','b','c','d','t'].forEach(k=>{if($('cv-end-'+k))$('cv-end-'+k).hidden=true});lazy('more').then(M=>{if(!M.route()){history.replaceState(null,'',location.pathname+location.search);show()}}).catch(()=>{$('cv-intro').hidden=false});return}if(HR._mods.more)HR._mods.more.route();let e=location.hash.match(TRIAL?/^#ending-(t)$/:/^#ending-([abcd])$/);if(e&&e[1]==='t'&&!(S&&S.step>=TN))e=null;rec();mine();if(location.hash==='#climax')$('cv-intro').hidden=true;
   $('cv-intro').hidden=!!e;['a','b','c','d','t'].forEach(k=>{if($('cv-end-'+k))$('cv-end-'+k).hidden=!(e&&e[1]===k)});
   if(e){const st=S||{};
    document.querySelectorAll('.cv-score').forEach(el=>el.textContent=st.t0?`${(MODES[st.mode]||MODES.r).name} 난이도 · 이야기 시각 ${hhmm(T0+(st.cost||0))} · 실제 걸린 시간 ${fmt((st.t1||Date.now())-st.t0)} · 물때 ${st.used||0}회 · 오답 ${st.wrong||0}번${st.peek?` · 정답 보기 ${st.peek}번`:''}`:'');scrollTo(0,0)}
@@ -350,6 +369,7 @@ function cover(){
   ['a','b','c','d'].forEach(k=>{const a=$('cv-end-'+k)?.querySelector('.acts');if(a&&!a.querySelector('.cv-side-new'))a.insertAdjacentHTML('beforeend','<button type="button" class="b3 cv-side-new">2회차 · 저쪽 34기의 수첩 →</button>')});
   document.querySelectorAll('.cv-side-new').forEach(b=>b.addEventListener('click',()=>{if(mid&&!confirm('2회차 진행을 지우고 처음부터 할까요?'))return;lazy('more').then(M=>M.sideStart(true))}));
   document.querySelectorAll('.cv-side-go').forEach(b=>b.addEventListener('click',()=>{const t=rdj(S2K);if(t){t.open=true;ls.set(S2K,JSON.stringify(t))}lazy('more').then(M=>M.sideStart(false))}))}
+ if(!lsOK()){const n=document.createElement('p');n.className='cv-old cv-nols';n.setAttribute('role','alert');n.textContent='이 창에서는 브라우저 저장 공간을 쓸 수 없어 게임을 시작해도 진행이 저장되지 않습니다. 시크릿(사생활 보호) 모드나 쿠키·사이트 데이터 차단을 끄거나, 다른 브라우저에서 열어 주세요.';$('cv-intro').querySelector('.acts')?.after(n)}
  $('cv-start').addEventListener('click',()=>{if(S&&(S.solved.length||S.step)&&!S.end&&!confirm('진행 상황을 지우고 처음부터 시작할까요?'))return;prologue(()=>{HR.CASE.start(mode());location.href='index.html'})});
  $('cv-intro-btn')?.addEventListener('click',()=>intro(true));
  $('cv-pro-replay')?.addEventListener('click',()=>prologue(()=>{location.hash='';$('cv-pro').hidden=true;$('cv-intro').hidden=false;scrollTo(0,0)}));
