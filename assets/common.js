@@ -208,7 +208,7 @@ function english(){const lv=['Clear','Haze','Mist','Dense fog','White Night'],ds
 /* ---------- 백야 (white night) mode: real clock 03:10–03:43 ---------- */
 const WN_S=3*60+10,WN_E=3*60+44;
 const WTICK=['백야 발령 중 · 두 도시가 겹쳐 있습니다','창밖이 낮처럼 밝아도 지금은 새벽입니다','커튼을 치고 실내에 머무르십시오','거리에 있는 사람에게 말을 걸지 마십시오','33분이 지나면 다시 밤이 됩니다'];
-HR.refreshTick=()=>{if(!HR.setTick)return;const de=document.documentElement;HR.setTick(de.classList.contains('wn')?WTICK:de.classList.contains('mirror')?MTICK.map(t=>t.startsWith('34기 신규 직원')?({a:'34기 신규 직원 1명 출근 확인 · 1명 등대 빛 안에서 대기 중',b:'34기 신규 직원 2명 출근 확인 · 7번 자리 착석',c:'34기 신규 직원 1명 출근 확인 · 승차권 13매 회수 완료',d:'34기 신규 직원 1명 출근 확인 · 1명 이쪽에 도착'}[HR.caseFlag?.()]||t):t):HR.tickItems)};
+HR.refreshTick=()=>{if(!HR.setTick)return;const de=document.documentElement;HR.setTick(de.classList.contains('wn')?WTICK:de.classList.contains('mirror')?MTICK.map(t=>t.startsWith('34기 신규 직원')?({a:'34기 신규 직원 1명 출근 확인 · 1명 등대 빛 안에서 대기 중',b:'34기 신규 직원 2명 출근 확인 · 7번 자리 착석',c:'저쪽 등대 재점등 · 12,816일 만의 밤 · 34기 신규 직원 등실 근무 시작',d:'34기 신규 직원 1명 출근 확인 · 1명 이쪽에 도착'}[HR.caseFlag?.()]||t):t):HR.tickItems)};
 const wb=document.createElement('div');wb.className='wn-bar';wb.hidden=true;wb.setAttribute('role','status');
 wb.innerHTML='<div class="in"><b class="wn-pill">백야 발령 중</b><span class="wn-msg">03:10 ~ 03:43 · 실내에 머무르고 창밖의 낮 풍경을 보지 마십시오.</span><span class="wn-left">남은 시간 <b id="wnLeft">--:--</b></span><button type="button" class="wn-off" id="wnOff" hidden>미리보기 끄기</button></div>';
 const gov=document.getElementById('gov');gov.after(wb);
@@ -410,7 +410,7 @@ VIEWS.civil={
 <div class="rec" id="rec" aria-live="polite"><h3>접수 안내</h3><p>민원을 남기면 이곳에 접수번호와 담당 부서가 표시됩니다. 개인정보는 받지 않으며, 접수 내용은 어디에도 저장되지 않습니다.</p></div></div>`;
   const DPT={'누군가 내 이름을 불렀어요':'회수과','처음 보는 물건이 집에 있어요':'유실물과','아는 사람이 조금 달라졌어요':'민원과','거울·물웅덩이에 다른 풍경이 비쳐요':'예보과','유실물 문의':'유실물과'};
   el.querySelector('#cf').addEventListener('submit',e=>{e.preventDefault();const t=$('cType').value,pl=$('cPlace').value.trim()||'장소 미기재';
-  if(t==='아는 사람이 조금 달라졌어요'&&/등대|등실/.test(pl)&&/1991/.test($('cText').value)&&HR.CASE?.reached(16)){$('rec').innerHTML=`<h3>접수되었습니다</h3><div class="no">해안-${now.getFullYear()}-0401</div><p>유형: ${esc(t)}<br>장소: ${esc(pl)}<br>담당: 등대과 (등대지기)</p><p class="bk">“아가, 봉투는 등실에 두렴. 열세 번째 표는 찢지 말고. 그건 돌아올 사람 몫이야.<br>나는 불을 지켜야 해서 못 가. 대신 이것만 기억해. 돌아올 길만 기억해.”</p><p>등대지기는 방문하지 않습니다. 등대 빛이 닿는 곳에 계십시오.</p>`;e.target.reset();return}
+  if(t==='아는 사람이 조금 달라졌어요'&&/등대|등실/.test(pl)&&/1991/.test($('cText').value)&&HR.CASE?.reached(17)){$('rec').innerHTML=`<h3>접수되었습니다</h3><div class="no">해안-${now.getFullYear()}-0401</div><p>유형: ${esc(t)}<br>장소: ${esc(pl)}<br>담당: 등대과 (등대지기)</p><p class="bk">“아가, 미안하다. 1991년 11월, 나도 7번 자리에 앉았단다. 저쪽 등대를 두고. 그 뒤로 저쪽에는 밤이 오지 않아. 저쪽 34기가 이름을 잃어 가는 건 내 탓이야.<br>나는 이쪽 불을 지켜야 해서 돌아갈 수 없다. 봉투는 등실에 두렴. 열세 번째 표는 찢지 말고. 그건 돌아올 사람 몫이야. 그 아이가 표를 받으면, 저쪽 등대로 가는 길은 그 아이가 알 거다.<br>대신 이것만 기억해. 돌아올 길만 기억해.”</p><p>등대지기는 방문하지 않습니다. 등대 빛이 닿는 곳에 계십시오.</p>`;e.target.reset();return}
   $('rec').innerHTML=`<h3>접수되었습니다</h3><div class="no">해안-${now.getFullYear()}-${Math.floor(1000+Math.random()*9000)}</div><p>유형: ${esc(t)}<br>장소: ${esc(pl)}<br>담당: ${DPT[t]}</p><p>오늘 밤 23시 이후 담당자가 방문합니다. 방문자가 공단 점퍼를 입고 있지 않다면 문을 열지 마십시오.</p>`;e.target.reset()})},
  lost:el=>{const cats=[...new Set(HR.LOST.map(l=>l[1]))];
   el.innerHTML=`<p class="lead">유실물과에 보관 중인 물품입니다. 보관 기간은 180일이며, 열람 시 이름표를 소리 내어 읽지 마십시오.</p>
@@ -439,7 +439,7 @@ ${HR.PRE.map((p,i)=>`<tr><td data-l="번호" class="num hm">${HR.PRE.length-i}</
   el.querySelector('#rqf').addEventListener('submit',e=>{e.preventDefault();const no=$('rqNo').value.toUpperCase().replace(/[^0-9R]/g,''),it=$('rqIt').value,R=HR.CASE?.reached;
    const key=no.replace(/^R?2026/,'');const box=(t,b)=>$('rqr').innerHTML=`<h3>${t}</h3><div class="no">정보-2026-${String(Math.floor(100+Math.random()*900))}</div>${b}`;
    if(!no){box('청구 반려','<p>사건번호를 적어 주십시오.</p>');return}
-   const map={'105':{'인물 신원':()=>R&&R(13)?'<p><b>부분 공개</b></p><p>R-2026-105 액자 속 네 번째 인물: 공단 등대과 소속 <b>등대지기</b>. 1991년 부임. 인사 기록상 부임 이후 외모 변화 기록 없음.</p><p>성명은 비공개합니다. 직책으로 직원 명부를 조회하실 수 있습니다.</p>':null,'보관 기록':()=>'<p><b>공개</b></p><p>액자는 등대 등실에 보관 중이며, 빛이 닿는 동안 사진 속 인물의 이동이 멈춘 것으로 기록되었습니다.</p>'},
+   const map={'105':{'인물 신원':()=>R&&R(14)?'<p><b>부분 공개</b></p><p>R-2026-105 액자 속 네 번째 인물: 공단 등대과 소속 <b>등대지기</b>. 1991년 부임. 인사 기록상 부임 이후 외모 변화 기록 없음.</p><p>성명은 비공개합니다. 직책으로 직원 명부를 조회하실 수 있습니다.</p>':null,'보관 기록':()=>'<p><b>공개</b></p><p>액자는 등대 등실에 보관 중이며, 빛이 닿는 동안 사진 속 인물의 이동이 멈춘 것으로 기록되었습니다.</p>'},
     '088':{'보관 기록':()=>'<p><b>공개</b></p><p>승차권 정리 대장: 현장 기록 13매(03:20) · 정리 후 12매(07:00). 회수 절차 요약본 제11조에 따라 결손 1매는 저쪽이 가져간 것으로 처리.</p>'},
     '083':{'발송 기록':()=>'<p><b>부존재</b></p><p>이쪽 공단에는 해당 봉투의 발송 기록이 없습니다. 발신지의 기록을 확인하십시오.</p>','보관 기록':()=>'<p><b>공개</b></p><p>봉투 무게 기록: 10.21 12g · 11.21 31g · 12.14 58g. 등실 안에서는 늘지 않음.</p>'},
     '118':{'영상 원본':()=>'<p><b>비공개</b></p><p>백야 중 촬영된 영상 원본은 비공개 대상입니다. 단, 해당 인물이 찍힌 02:14~02:16은 백야 발령(02:31) 이전입니다.</p>','인물 신원':()=>'<p><b>비공개</b></p><p>도래물의 이름이 기재된 기록은 비공개 대상입니다.</p>'}};
