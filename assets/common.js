@@ -42,7 +42,7 @@ $('hr-foot').outerHTML=`<div class="rel"><div class="in"><b>관련 사이트</b>
 <div class="mk"><span>웹 접근성 품질인증</span><span>공공누리</span></div></div>
 </div></footer>
 <button type="button" class="totop" id="totop" aria-label="맨 위로">${svg('up')}</button>
-<dialog id="dlg"></dialog>
+
 <dialog id="dInfo" class="md"><div class="mf" style="display:grid"><h3 id="infoT"></h3><div id="infoB" style="font-size:14px"></div><div class="ma"><button type="button" class="btn pr" data-close>확인</button></div></div></dialog>
 <dialog id="dSearch" class="sdlg" aria-label="통합검색"><form class="sh2" id="sF" style="border:0;border-radius:0;padding:16px;display:flex"><input id="sQ" type="search" placeholder="검색어를 입력하세요" aria-label="검색어" autocomplete="off"><button type="submit" class="btn pr">검색</button><button type="button" class="btn ln" data-close>닫기</button></form><div class="res" id="sRes"></div></dialog>
 <dialog id="dJoin" class="md"><form method="dialog" id="joinF" class="mf">
@@ -70,12 +70,13 @@ $('hr-foot').outerHTML=`<div class="rel"><div class="in"><b>관련 사이트</b>
 <div class="ma"><button type="button" class="btn ln" data-close>취소</button><button type="submit" class="btn pr">입장</button></div>
 <p class="msg" id="admMsg" aria-live="polite"></p></form></dialog>
 <dialog id="dPanel" class="panel">
-<div class="ph3"><div><small>관리자 전용</small><h3>세계관 · 롤플레이 설정</h3></div><div class="pa"><button type="button" class="btn ln" id="wnPrev">백야 미리보기 (5분)</button><button type="button" class="btn ln" id="admOut">관리자 로그아웃</button><button type="button" class="x2" data-close aria-label="닫기">×</button></div></div>
-<div class="ptabs" role="tablist" id="ptabs"><button type="button" role="tab" aria-selected="true" data-p="w">세계관</button><button type="button" role="tab" aria-selected="false" data-p="c">인물 설정</button><button type="button" role="tab" aria-selected="false" data-p="s">첫 장면</button></div>
-<div class="pbody"><section data-pp="w" class="pw" id="pw"></section><section data-pp="c" hidden><div class="pc" id="pc"></div></section>
-<section data-pp="s" hidden><p class="nt">롤플레이는 유저가 34기 신입으로 회수과 1팀에 첫 출근하는 밤에서 시작합니다. 아래 통지서와 첫 장면을 그대로 복사해 쓰세요.</p>
-<div class="paper"><div class="seal">해령안개<br>관리공단<br>인사과</div><h3>신규 직원 임용 통지서</h3><div class="m">문서번호 해안관-인사 제2026-1215호 · 수신: 34기 공채 합격자 귀하</div><div class="body" id="scene"></div>
-<div class="acts"><button class="btn pr" type="button" id="copy">첫 장면 복사</button><span class="toast" id="toast" aria-live="polite"></span></div></div></section></div></dialog>`;
+<div class="ph3"><div><small>관리자 전용</small><h3>관리자 도구</h3></div><div class="pa"><button type="button" class="btn ln" id="admOut">관리자 로그아웃</button><button type="button" class="x2" data-close aria-label="닫기">×</button></div></div>
+<div class="pbody"><div class="adm-tools">
+<p class="nt">관리자로 들어와 있는 동안에는 누리집의 비공개 처리된 문장이 모두 원문으로 보입니다. 게임을 직접 플레이할 때는 관리자 로그아웃을 해 주세요.</p>
+<div class="adm-row"><div><b>백야 미리보기</b><span>실제 시간과 상관없이 5분 동안 백야 모드를 켭니다.</span></div><button type="button" class="btn ln" id="wnPrev">백야 미리보기 (5분)</button></div>
+<div class="adm-row"><div><b>사건 파일 진행 상황</b><span id="admCase">—</span></div><button type="button" class="btn ln" id="admCaseReset">진행 초기화</button></div>
+<div class="adm-row"><div><b>찾은 엔딩 기록</b><span id="admEnd">—</span></div><button type="button" class="btn ln" id="admEndReset">기록 초기화</button></div>
+</div></div></dialog>`;
 
 /* ---------- header behaviour ---------- */
 $('govBtn').addEventListener('click',()=>{const g=$('gov');g.classList.toggle('open');$('govBtn').setAttribute('aria-expanded',g.classList.contains('open'))});
@@ -136,16 +137,15 @@ HR.fogAlert();setInterval(HR.fogAlert,60000);
 
 /* ---------- admin ---------- */
 const ADM_CODE='0333';
-$('pw').innerHTML=HR.WORLD.map(w=>`<div><h4>${w[0]}</h4><p>${w[1]}</p></div>`).join('');
-$('pc').innerHTML=HR.STAFF.map(p=>`<article><div><small>${p.dp}</small><h4>${p.k}</h4><div class="mt">${p.s}</div></div><dl><div><dt>물때</dt><dd>${p.ab} — ${p.ax}</dd></div>${p.li.map(l=>`<div><dt>${l[0]}</dt><dd${l[0]==='비밀'?' class="sc"':''}>${l[1]}</dd></div>`).join('')}<div><dt>대사</dt><dd>“${p.q}”</dd></div></dl></article>`).join('');
-$('scene').textContent=HR.SCENE;
-$('ptabs').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const k=b.dataset.p;
- $('ptabs').querySelectorAll('[role=tab]').forEach(x=>x.setAttribute('aria-selected',x.dataset.p===k));$('dPanel').querySelectorAll('[data-pp]').forEach(s=>s.hidden=s.dataset.pp!==k)});
-$('admBtn').addEventListener('click',()=>{store.get('hr-adm')==='1'?$('dPanel').showModal():open('dAdm')});
+const admInfo=()=>{let st=null,en={};try{st=JSON.parse(store.get('hr-case')||'null');en=JSON.parse(store.get('hr-case-end')||'{}')}catch(e){}
+ $('admCase').textContent=st?`${{n:'신입',r:'정규',w:'백야'}[st.mode]||'정규'} 난이도 · 단서 ${(st.solved||[]).length}개 풀이 · 물때 ${st.used||0}회 · 오답 ${st.wrong||0}번${st.end?` · 엔딩 ${st.end.toUpperCase()}`:''}`:'진행 중인 게임 없음';
+ const k=Object.keys(en);$('admEnd').textContent=k.length?`${k.length} / 4 (${k.map(x=>x.toUpperCase()).join(', ')})`:'없음'};
+$('admBtn').addEventListener('click',()=>{if(store.get('hr-adm')==='1'){admInfo();$('dPanel').showModal()}else open('dAdm')});
+$('admCaseReset').addEventListener('click',()=>{if(confirm('사건 파일 진행 상황을 지울까요?')){store.set('hr-case',null);admInfo();document.querySelector('.case-hud')?.remove()}});
+$('admEndReset').addEventListener('click',()=>{if(confirm('찾은 엔딩 기록을 지울까요?')){store.set('hr-case-end',null);admInfo()}});
 const reRoute=()=>{if(/^#post-/.test(location.hash))dispatchEvent(new HashChangeEvent('hashchange'))};
-$('admF').addEventListener('submit',e=>{e.preventDefault();if($('aCode').value===ADM_CODE){store.set('hr-adm','1');$('dAdm').close();$('admF').reset();$('dPanel').showModal();reRoute()}else $('admMsg').textContent='접근 코드가 올바르지 않습니다.'});
+$('admF').addEventListener('submit',e=>{e.preventDefault();if($('aCode').value===ADM_CODE){store.set('hr-adm','1');$('dAdm').close();$('admF').reset();admInfo();$('dPanel').showModal();reRoute()}else $('admMsg').textContent='접근 코드가 올바르지 않습니다.'});
 $('admOut').addEventListener('click',()=>{store.set('hr-adm',null);$('dPanel').close();reRoute()});
-$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(HR.SCENE);$('toast').textContent='복사했어요'}catch(e){$('toast').textContent='복사가 막혀 있어요. 본문을 직접 선택해 주세요'}});
 
 
 /* ---------- motion ---------- */
@@ -312,11 +312,6 @@ $('sQ').addEventListener('input',()=>doSearch($('sQ').value));
 $('sRes').addEventListener('click',e=>{if(e.target.closest('a'))$('dSearch').close()});
 
 /* ---------- shared renderers ---------- */
-const sil=(c,h=180)=>`<svg viewBox="0 0 224 ${h}" aria-hidden="true"><rect width="224" height="${h}" fill="#0B2E2E"/><rect x="12" y="12" width="64" height="20" rx="4" fill="#fff" opacity=".12"/><circle cx="112" cy="${h-110}" r="30" fill="${c}" opacity=".9"/><path d="M52 ${h}c4-44 30-66 60-66s56 22 60 66z" fill="${c}" opacity=".9"/></svg>`;
-HR.staffCards=el=>{el.innerHTML=HR.STAFF.map((p,i)=>`<button type="button" data-i="${i}" aria-haspopup="dialog">${sil(p.c)}<span class="b"><small>${p.dp}</small><strong>${p.k}</strong><em>물때 · ${p.ab}</em><p>${p.sh}</p><q>${p.q}</q></span></button>`).join('');
- el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=HR.STAFF[+b.dataset.i];const d=$('dlg');
- d.innerHTML=`<div class="dg">${sil(p.c,320)}<div class="b"><small style="color:var(--p5);font-weight:700">${p.dp}</small><h3>${p.k}</h3><div style="color:var(--g5);font-size:13px">${p.s}</div><div class="ab"><b>물때 · ${p.ab}</b><br>${p.ax}</div><ul><li><em>성격</em><span>${p.li[0][1]}</span></li></ul><p style="font-family:var(--serif);font-weight:700;border-left:3px solid var(--ac);padding-left:12px;margin:16px 0 0">“${p.q}”</p></div><button class="x" type="button" data-close aria-label="닫기" style="color:#fff">×</button></div>`;d.showModal()})};
-HR.deptRow=el=>{el.innerHTML=HR.DEPTS.map(x=>`<div><i>${x[0]}</i><span><b>${x[1]}</b><span>${x[2]}</span></span></div>`).join('')};
 const H=HR.H,now=new Date(),hr=now.getHours(),cur=H[hr];HR.cur=cur;HR.hr=hr;
 HR.hours=el=>{el.innerHTML=`<div class="bars" role="img" aria-label="0시부터 23시까지 시간대별 안개 등급. 새벽 3시에서 4시 사이 백야 예상.">${H.map((v,i)=>`<i class="l${v}${i===hr?' cur':''}" style="height:${10+v*22}%;--i:${i}" title="${pad(i)}시 · ${v}등급 ${HR.LV[v].n}"></i>`).join('')}</div><div class="hx">${H.map((_,i)=>`<span>${i}</span>`).join('')}</div>`};
 HR.levels=el=>{el.innerHTML=HR.LV.map((l,i)=>`<div style="--c:${l.c};--t:${l.t}"${i===cur?' class="cur"':''}><small>${i}등급</small><b>${l.n}</b><span>${l.d}</span></div>`).join('')};
@@ -465,7 +460,7 @@ VIEWS.policy={
 
 /* ---------- home ---------- */
 function home(){
- HR.widget($('wd'));HR.levels($('lvls'));HR.hours($('hbars'));HR.deptRow($('depts'));HR.staffCards($('cards'));
+ HR.widget($('wd'));HR.levels($('lvls'));HR.hours($('hbars'));
  $('rules').innerHTML=HR.RULES.slice(0,4).map((r,i)=>`<div><small>수칙 ${i+1}</small><b>${r[0]}</b><p>${r[1]}</p></div>`).join('');
  const VS0=[['해령시 안개관리공단','안개가 걷힐 때까지,<br>해령은 우리가 지킵니다','짙은 안개가 끼는 밤에도 시민의 내일이 평소와 같도록, 공단이 곁에 있겠습니다.','about.html#greeting','인사말 보기'],['오늘의 안개 예보','오늘 새벽 03:10,<br>백야가 예보되었습니다','해안도로와 구도심 일대가 통제됩니다. 창밖이 낮처럼 밝아도 지금은 새벽입니다.','fog.html#forecast','예보 자세히 보기'],['2026 제34기 공개채용','안개를 두려워하지 않는<br>당신을 기다립니다','최종 합격자 발표가 났습니다. 합격자는 수험번호를 확인해 주십시오.','recruit.html#result','합격자 확인']];
  const VSM=[['역해령 안개관리공단','안개가 걷히지 않도록,<br>해령은 우리가 지킵니다','이쪽의 밤은 낮보다 밝습니다. 저쪽 시민의 내일은 이쪽에서 정합니다.','about.html#greeting','인사말 보기'],['오늘의 안개 예보','오늘 하루 종일,<br>백야가 계속됩니다','통제는 없습니다. 창밖을 보셔도 괜찮습니다. 이쪽에서는.','fog.html#forecast','예보 자세히 보기'],['제34기 공개채용','저쪽에서 오지 않은<br>34기를 기다립니다','34-0333 님, 이쪽 관측동은 이미 불이 켜져 있습니다.','recruit.html#result','합격자 확인']];
