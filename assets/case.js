@@ -31,9 +31,12 @@ const save=()=>ls.set(KEY,S?JSON.stringify(S):null);
 
 /* ---------- 저쪽 누리집 데이터 바꿔 끼우기 (미러 모드일 때) ---------- */
 let MIR=false;try{MIR=sessionStorage.getItem('hr-mirror')==='1'}catch(e){}
+/* 2회차(저쪽 34기의 수첩) 진행 중: 저쪽 누리집에서만. 거울을 나가면 2회차는 잠시 멈춤 */
+let SIDEON=false;try{SIDEON=sessionStorage.getItem('hr-side')==='1';if(SIDEON&&!MIR){SIDEON=false;sessionStorage.removeItem('hr-side')}}catch(e){}
 if(MIR&&HR.MREC){HR.BOARD.recovery=HR.MREC;HR.BOARD.notice=[HR.MNOTICE,...HR.BOARD.notice];
- const cEnd=S&&S.end==='c';HR.DIR=HR.DIR.map(d=>d[1]==='등대지기'?(cEnd?['등대과','등대지기','34기 (신규 임용)','2026.12.16 등대 재점등 · 33년 만의 밤','0343']:['등대과','등대지기','(공석)','1991년 이후 공석 · 등대 소등','—']):d);if(!cEnd)HR.DIR.splice(6,0,HR.MDIR_ADD);
+ const cEnd=!SIDEON&&S&&S.end==='c';HR.DIR=HR.DIR.map(d=>d[1]==='등대지기'?(cEnd?['등대과','등대지기','34기 (신규 임용)','2026.12.16 등대 재점등 · 33년 만의 밤','0343']:['등대과','등대지기','(공석)','1991년 이후 공석 · 등대 소등','—']):d);if(!cEnd)HR.DIR.splice(6,0,HR.MDIR_ADD);
  if(cEnd){HR.MREC[0]=[2000,'ok','관측 종료','낮 연속 기록 종료 · 12,816일 만의 밤','2026.12.16','예보과',0,HR.MREC[0][7].replace('■ 비고','■ 종료\n2026년 12월 16일 03:43, 저쪽 34기가 등실에 올라 등대에 불을 켰다. 12,816일 만에 밤이 왔다. 사람들은 처음으로 잠들었다. 몇몇은 꿈속에서 자기 이름을 다시 들었다고 진술했다.\n\n■ 비고')]}}
+if(MIR&&SIDEON&&HR.MREC&&HR.MREC_SIDE&&!HR.MREC.some(r=>r[0]===2090)){const at=HR.MREC.findIndex(r=>r[0]===2088);HR.MREC.splice(at<0?HR.MREC.length:at,0,...HR.MREC_SIDE)}
 HR.onMirror=()=>setTimeout(()=>location.reload(),300);
 
 /* ---------- 단서 ----------
@@ -165,7 +168,7 @@ HR.CASE={STEPS,N,state:()=>S,
  reset(){S=null;save()},
  reached:i=>!!S&&(!!S.end||S.step>=i),
  unlocked:id=>!!S&&(!!S.end||STEPS.some((s,i)=>S.solved.includes(i)&&(s.u||[]).includes(id)))};
-HR.caseFlag=()=>S&&S.end;
+HR.caseFlag=()=>!SIDEON&&S&&S.end;
 
 /* ---------- 도윤재 팀장의 무전 ---------- */
 const SV=k=>!!S&&S.solved.includes(k);
@@ -292,7 +295,7 @@ function cover(){
  const $=id=>document.getElementById(id);
  if(OLD&&$('cv-old'))$('cv-old').hidden=false;
  const rec=()=>{const f=found(),n=Object.keys(f).length;document.querySelectorAll('.cv-rec').forEach(el=>el.innerHTML=`<b>찾은 엔딩 ${n} / 4</b><ul>${['c','a','b','d'].map(k=>`<li class="${f[k]?'on':''}"><small>${f[k]?ENDS[k][0]:'???'}</small>${f[k]?ENDS[k][1]:'아직 찾지 못함'}</li>`).join('')}</ul>${n<4?`<p>${!f.c?'모든 것을 되돌려 놓는 엔딩이 하나 있습니다. 선택지에는 보이지 않습니다.':'아직 보지 못한 엔딩이 있습니다.'}</p>`:'<p>모든 엔딩을 찾았습니다.</p>'}`)};
- const show=()=>{const e=location.hash.match(TRIAL?/^#ending-(t)$/:/^#ending-([abcd])$/);rec();if(location.hash==='#climax')$('cv-intro').hidden=true;
+ const show=()=>{if(sideScene())return;const e=location.hash.match(TRIAL?/^#ending-(t)$/:/^#ending-([abcd])$/);rec();if(location.hash==='#climax')$('cv-intro').hidden=true;
   $('cv-intro').hidden=!!e;['a','b','c','d','t'].forEach(k=>{if($('cv-end-'+k))$('cv-end-'+k).hidden=!(e&&e[1]===k)});
   if(e){const st=S||{};
    document.querySelectorAll('.cv-score').forEach(el=>el.textContent=st.t0?`${(MODES[st.mode]||MODES.r).name} 난이도 · 이야기 시각 ${hhmm(T0+(st.cost||0))} · 실제 걸린 시간 ${fmt((st.t1||Date.now())-st.t0)} · 물때 ${st.used||0}회 · 오답 ${st.wrong||0}번${st.peek?` · 정답 보기 ${st.peek}번`:''}`:'');scrollTo(0,0)}
@@ -306,6 +309,13 @@ function cover(){
  const cr=$('cvRead');if(cr){cr.checked=MREAD();cr.addEventListener('change',()=>{ls.set('hr-case-mread',cr.checked?'1':null);applyRead()})}
  const ca=$('cvAssist');if(ca){ca.checked=ASSIST();ca.addEventListener('change',()=>ls.set('hr-case-assist',ca.checked?'1':null))}
  const achDraw=()=>{const L=HR.caseAch(),n=L.filter(a=>a.got).length,nw=(S&&S.newAch)||[];document.querySelectorAll('.cv-ach').forEach(el=>el.innerHTML=`<b>도전 과제 ${n} / ${L.length}</b><ul>${L.map(a=>`<li class="${a.got?'on':''}${nw.includes(a.id)?' new':''}"><strong>${a.got||!a.d.startsWith('숨겨진')?a.t:'???'}</strong><small>${esc(a.d)}</small>${nw.includes(a.id)?'<em>새로 달성</em>':''}</li>`).join('')}</ul>`)};achDraw();addEventListener('hashchange',achDraw);
+ /* 2회차 입구 */
+ if(!TRIAL&&Object.keys(found()).length){const f2=found2(),mid=S2&&!S2.end&&(S2.step||S2.solved.length);
+  const box=document.createElement('div');box.className='cv-side';box.innerHTML=`<b>2회차 · 저쪽 34기의 수첩</b><p>엔딩을 본 사람에게만 열리는 이야기. 이번엔 뒤집힌 저쪽 누리집에서, 이름을 잃어 가는 쪽이 됩니다. 단서 8개 · 30~60분${Object.keys(f2).length?` · 2회차 엔딩 ${Object.keys(f2).length} / 3`:''}</p><div class="acts">${mid?'<button type="button" class="b1 cv-side-go">2회차 이어서 하기</button><button type="button" class="b3 cv-side-new">처음부터</button>':'<button type="button" class="b1 cv-side-new">2회차 시작</button>'}</div>`;
+  $('cv-intro').querySelector('.acts')?.after(box);
+  ['a','b','c','d'].forEach(k=>{const a=$('cv-end-'+k)?.querySelector('.acts');if(a&&!a.querySelector('.cv-side-new'))a.insertAdjacentHTML('beforeend','<button type="button" class="b3 cv-side-new">2회차 · 저쪽 34기의 수첩 →</button>')});
+  document.querySelectorAll('.cv-side-new').forEach(b=>b.addEventListener('click',()=>{if(S2&&!S2.end&&(S2.step||S2.solved.length)&&!confirm('2회차 진행을 지우고 처음부터 할까요?'))return;sideStart(true)}));
+  document.querySelectorAll('.cv-side-go').forEach(b=>b.addEventListener('click',()=>{S2.open=true;save2();sideStart(false)}))}
  $('cv-start').addEventListener('click',()=>{if(S&&(S.solved.length||S.step)&&!S.end&&!confirm('진행 상황을 지우고 처음부터 시작할까요?'))return;prologue(()=>{HR.CASE.start(mode());location.href='index.html'})});
  $('cv-intro-btn')?.addEventListener('click',()=>intro(true));
  $('cv-pro-replay')?.addEventListener('click',()=>prologue(()=>{location.hash='';$('cv-pro').hidden=true;$('cv-intro').hidden=false;scrollTo(0,0)}));
@@ -436,7 +446,7 @@ const ACH=[
  ['name','이름을 지킨 사람','백야의 그림자에게 이름 대신 수험번호로 답한다'],['untouched','닿지 않은 사람','커튼을 치지 않고, 한 번도 잡히지 않고 백야를 버틴다'],['curtain','커튼 뒤에서','커튼을 쳐서 백야를 피한다'],
  ['clear','맑은 정신','안개 잠금에 한 번도 걸리지 않고 엔딩을 본다'],['early','일찍 나선 사람','첫 출근까지 8시간 넘게 남기고 엔딩을 본다'],['morse','등대지기의 귀','등대의 신호를 힌트 없이 푼다'],
  ['operator','교환원','상황실에서 서로 다른 내선 8곳에 전화를 건다'],['locker','B열 열람자','이름표를 소리 내어 읽지 않고, 두드리는 칸은 열지 않고, B열을 모두 열람한다'],['anom','회수반','누리집의 이상 현상 12개를 모두 회수한다'],
- ['late','늦은 출근','???',1],['night','밤이 온 도시','???',1]];
+ ['other','저쪽의 수첩','2회차를 끝까지 마친다'],['late','늦은 출근','???',1],['night','밤이 온 도시','???',1],['dawn','열세 번째 낮의 끝','???',1]];
 function achieve(id,quiet){if(TRIAL)return;const g=achGot();if(g[id])return;g[id]=Date.now();ls.set(ACHK,JSON.stringify(g));if(S){S.newAch=[...(S.newAch||[]),id];save()}const a=ACH.find(x=>x[0]===id);if(!quiet&&a){toast(`도전 과제 달성 · ${a[1]}`);SND.chime()}}
 function achEnd(e){if(!S)return;const f=found();achieve('first',1);if(e==='c')achieve('true',1);if(['a','b','c','d'].every(k=>f[k]))achieve('all',1);
  if(e!=='d'&&!(S.used))achieve('nohint',1);if(e==='c'&&!S.peek)achieve('nopeek',1);if(e==='c'&&S.mode==='w')achieve('hard',1);if(e!=='d'&&!S.lv)achieve('clear',1);
@@ -444,7 +454,7 @@ function achEnd(e){if(!S)return;const f=found();achieve('first',1);if(e==='c')ac
 HR.caseAch=()=>{const g=achGot();return ACH.map(a=>({id:a[0],t:a[1],d:a[3]&&!g[a[0]]?'숨겨진 도전 과제':a[2],got:!!g[a[0]]}))};
 
 /* ---------- 상황실 전화 (민원서비스 › 전화 연결) ---------- */
-HR.caseCall=num=>{const st=S||{},sol=st.solved||[],end=st.end,R=i=>!!S&&(end||st.step>=i||sol.includes(i)),mir=document.documentElement.classList.contains('mirror');
+HR.caseCall=num=>SIDEON?sideCall(num):_caseCall(num);const _caseCall=num=>{const st=S||{},sol=st.solved||[],end=st.end,R=i=>!!S&&(end||st.step>=i||sol.includes(i)),mir=document.documentElement.classList.contains('mirror');
  const g=HR.H?.[new Date().getHours()]??0,LV=HR.LV?.[g]?.n||'';const V={n:{pitch:1,rate:1},low:{pitch:.7,rate:.88},old:{pitch:.6,rate:.8},kid:{pitch:1.4,rate:1.05},me:{pitch:.8,rate:.9}};
  let r=null;const n=num.replace(/^0+(?=\d{3})/,'');
  switch(num){
@@ -469,6 +479,81 @@ HR.caseCall=num=>{const st=S||{},sol=st.solved||[],end=st.end,R=i=>!!S&&(end||st
  const known=['0333','300','311','120','121','401','140','141','230','231','160','101','0343','7','1991'];
  if(known.includes(num)||num==='343'||num==='07'){let c=[];try{c=JSON.parse(ls.get('hr-case-calls')||'[]')}catch(e){}const k=num==='343'?'0343':num==='07'?'7':num;if(!c.includes(k)){c.push(k);ls.set('hr-case-calls',JSON.stringify(c))}if(c.length>=8)achieve('operator')}
  if(r.ach)achieve(r.ach);if(S&&!S.end&&document.body.dataset.page!=='play')spendT(3);return r};
+/* ---------- 2회차 · 저쪽 34기의 수첩 ---------- */
+const S2K='hr-case2',S2EK='hr-case2-end';let S2=(()=>{try{return JSON.parse(ls.get(S2K)||'null')}catch(e){return null}})();
+const save2=()=>ls.set(S2K,S2?JSON.stringify(S2):null);const found2=()=>{try{return JSON.parse(ls.get(S2EK)||'{}')}catch(e){return {}}};
+const SCH=['첫 글자','열세 번째 표','위로 난 계단'];
+const SST=[
+ {ch:0,t:'열두 해의 낮',c:'이쪽 공단은 날씨를 적지 않는다. 대신 매일 다른 것을 센다. 오늘 그 숫자가 또 하나 늘었다.',q:'공단 기록에 적힌 낮 연속 일수는? (숫자만)',a:['12815'],h:['이쪽 회수 일지 맨 위의 상시 기록.','알림마당 › 도래물 회수 일지 · 역-2026-000 "■ 관측".'],e:'역-2026-000 · 오늘로 12,815일째 낮. 1991년 11월부터.',m:'12,815일. 그동안 이 도시의 누구도 잠들지 못했다.'},
+ {ch:0,t:'첫 글자',c:'일기장은 반으로 찢겨 있다. 이쪽 반쪽에 당신이 쓴 줄이 있다. 첫 글자가 기억나지 않는다고 처음 적은 날.',q:'그 날짜는? (월일 네 자리)',a:['1127'],h:['일기장 반쪽을 보관 중인 기록이 회수 일지에 있다.','역-2026-097 · 열람 기록에서 "첫 글자"가 나오는 줄.'],e:'역-2026-097 · 11.27 "엄마가 내 이름을 부르다 멈췄다."',m:'그날부터 엄마는 당신을 "얘"라고 부른다.'},
+ {ch:0,f:1,t:'밤이 끝난 날',c:'이 도시의 낮은 한 사람이 자리를 비운 날 시작되었다. 그 사람은 돌아오지 않았고, 그 자리는 지금도 비어 있다.',q:'등대지기가 등실을 비운 날짜는? (월일 네 자리)',a:['1114'],h:['낮 연속 기록의 첫 줄을 다시 읽으세요.','역-2026-000 · "1991년 11월 ○○일 새벽".'],e:'역-2026-000 · 1991년 11월 14일 새벽, 등대지기가 떠났다. 등대지기 자리는 그 뒤로 공석.',m:'등대지기는 교대하지 않는다. 그래서 아무도 그 자리에 앉지 않았다.'},
+ {ch:1,t:'일곱 번째 자리',c:'막차 승차권 열세 장에는 모두 같은 자리 번호가 찍혀 있었다. 그중 한 장은 물웅덩이 속 손이 가져갔다.',q:'승차권에 찍힌 좌석 번호는?',a:['7'],h:['막차 승차권을 회수한 기록.','역-2026-088 · "모두 ○번 좌석".'],e:'역-2026-088 · 해령행 막차 승차권 13매, 모두 7번 좌석. 1매 결손.',m:'결손된 1매는 당신이 되찾았다. 그런데 그 표로는 탈 수 없었다.'},
+ {ch:1,t:'건네받은 표',c:'회수과 2팀은 막차 승차권에 규칙이 있다고 적어 두었다. 당신이 되찾은 표를 직접 쓸 수 없었던 이유도 거기 있다.',q:'규칙 1에 따르면, 막차에 쓸 수 있는 표는 어떤 표인가? (○○○ 표)',a:['건네받은','건네받은표','건네받은것'],h:['회수 일지에 규정 안내가 하나 있다. 사건번호 090.','역-2026-090 · ■ 해령행 막차 승차권 1번.'],e:'역-2026-090 · 표는 스스로 가질 수 없다. 저쪽 사람에게 건네받은 표만 쓸 수 있다.',m:'그래서 당신은 표를 저쪽으로 보냈다. 돌려받기 위해. 12월 13일, 당신 주소에서 그 사람 주소로.'},
+ {ch:1,f:1,t:'물 위',c:'손에서 손으로 건네받으면 자리가 바뀐다. 이름을 불러 대답을 받아도 자리가 바뀐다. 그런데 규칙은 한 줄 더 있다.',q:'표를 어디에 내려놓으면 누구의 자리도 바뀌지 않는가?',a:['물위','물','수면','수면위'],h:['같은 규정 안내의 마지막 규칙.','역-2026-090 · 4번.'],e:'역-2026-090 · 물 위에 내려놓은 표는 누구의 자리도 바꾸지 않는다. 받은 사람은 가고 싶은 곳으로 간다.',m:'그 방법은 건네는 쪽이 알아야 한다. 당신이 아니라, 저쪽 34기가.'},
+ {ch:2,t:'맞지 않는 열쇠',c:'1991년, 등대지기는 등실 열쇠를 가지고 떠났다. 열쇠가 간 곳은 저쪽이다. 저쪽 공단도 주인 없는 물건을 공개한다.',q:'저쪽 유실물 목록에서 "등대 문과는 무관"하다고 판정된 물건은?',a:['놋쇠열쇠','열쇠','놋쇠'],h:['저쪽 공단의 유실물 목록. 민원서비스 › 유실물 조회. 등대과 기록 역-2026-091도 함께.','분류 "열쇠" · 습득 장소 등대곶 계단.'],e:'저쪽 유실물 · 어느 문에도 맞지 않는 놋쇠 열쇠, 등대곶 계단. 저쪽 등대 문과 맞지 않는 건 당연하다. 이쪽 등대 열쇠니까.',m:'열쇠는 저쪽에 있다. 당신은 건너갈 수 없다. 그런데 열쇠는 어떻게 이쪽으로 돌아올까.'},
+ {ch:2,f:1,t:'등대지기의 말',c:'등대지기는 저쪽에 있다. 33년째 저쪽 등대를 지킨다. 이쪽 명부의 등대 칸은 비어 있지만, 번호는 바뀌지 않았다. 전화를 걸어 끝까지 들어라.',q:'등대지기는 표를 받거든 어느 쪽으로 가라고 했나?',a:['위','위로','위쪽','계단위','계단'],h:['전화는 민원서비스 › 전화 연결. 번호는 본편에서 등대에 걸던 그 번호.','401에 걸어 끝까지 들으세요.'],e:'저쪽 등대 · "표를 받거든 내려가지 말고 위로 가. 승강장 반대편 계단은 위로 나 있다."',m:'7번 승강장 반대편에, 위로 이어진 계단이 있다. 아무도 오르지 않던 계단이.'}];
+const SN=SST.length;
+const sideCall=num=>{const n=num.replace(/^0+(?=\d{3})/,'');const V={pitch:.8,rate:.95};
+ if(num==='401'||n==='401'){if(S2){S2.lh=1;save2()}return {who:'해령 등대 (저쪽)',v:{pitch:.6,rate:.85},l:['(긴 신호음. 그리고 파도 소리)','…아가. 저쪽 아이구나. 목소리가 반대로 들린다.','33년 전에 네 쪽 등대를 두고 왔다. 미안하다는 말은 나중에 하마.','열세 번째 표를 받거든, 내려가지 말고 위로 가. 승강장 반대편 계단은 위로 나 있다.','등실 문은 맞지 않는 열쇠로 열린다. 그 열쇠는 너보다 먼저 그 자리에 가 있을 거다.']}}
+ if(num==='0333'||n==='333')return {who:'야간 상황실 (저쪽)',v:V,l:['야간 상황실입니다. …여보세요? 화면에 번호가 거꾸로 떠요.','(누군가 수화기를 가린다) "팀장님, 또 그 번호예요."']};
+ if(num==='0343'||n==='343')return {who:'음성 사서함 · 34기',v:{pitch:1.1,rate:1},l:['"안녕하세요, ■■입니다. 지금은 전화를 받을 수 없…"','(녹음된 당신 목소리도 첫 글자를 말하지 못한다)']};
+ if(num==='121')return {who:'회수과 1팀장 도윤재 (저쪽)',v:{pitch:.7,rate:1},l:['도윤재. …거기 저쪽 번호네.','네 쪽에도 나 같은 놈 있지. 그놈한테 전해. 신입 잘 챙기라고.']};
+ return {who:'연결 중',v:V,l:['(낮에는 아무도 전화를 받지 않는다. 연결음만 길게 이어진다)']}};
+const SPRO=[
+ {bg:'hero-2',k:'2회차 · 역해령',h:'12,815일째 낮',p:['바다 건너편의 해령. 이 도시에는 1991년 11월 이후 밤이 오지 않았습니다.','사람들은 잠들지 못하고, 자기 이름을 하나씩 잊어 갑니다. 먼저 첫 글자를, 그다음 소리를.']},
+ {bg:'sub-notice',k:'당신',h:'저쪽 34기',p:['당신은 역해령 안개관리공단 제34기 합격자입니다. 수험번호 34-0333. 바다 건너편에도 같은 번호를 가진 사람이 하나 있습니다.','지난달부터 당신은 당신 이름의 첫 글자가 기억나지 않습니다. 엄마가 당신을 부르다가 멈췄습니다.']},
+ {bg:'hero-3',k:'왜',h:'이름을 되찾을 방법',p:['인사과는 두 가지를 검토 중이라고 했습니다. 저쪽 34기에게 이름을 불러 달라고 하거나, 막차 7번 자리에서 그 사람과 자리를 바꾸거나.','둘 다 저쪽 사람의 무언가를 가져오는 방법입니다. 다른 길은 없을까요.','“12월 16일 03:10 (이쪽 시각), 구 해령역 지하도 B구간 7번 승강장. 지참물: 승차권 1매.”']},
+ {bg:'hero-1',k:'어떻게',h:'이번엔 뒤집힌 쪽에서',ul:['누리집은 처음부터 끝까지 <b>저쪽(역해령) 누리집</b>입니다. 글씨가 거꾸로라 어려우면 화면 아래 "글씨 바로 보기"를 누르세요.','본편의 "저쪽"이 이번엔 <b>이쪽</b>입니다. 본편의 이쪽이 이번엔 저쪽입니다.','단서 8개 · 3장 · 30~60분. 힌트는 무료이고 시계는 흐르지 않습니다.','화면 아래 "이쪽 해령으로 돌아가기"를 누르면 2회차가 잠시 멈춥니다. 표지에서 이어서 할 수 있습니다.']}];
+function sideCards(list,lastLabel,done){const o=document.createElement('div');o.className='hr-intro side';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','2회차 도입');
+ o.innerHTML=`<div class="hi-bg"></div><div class="hi-card"><div class="hi-dots" aria-hidden="true">${list.map(()=>'<i></i>').join('')}</div><div class="hi-body" aria-live="polite"></div><div class="hi-acts"></div></div>`;document.body.appendChild(o);document.documentElement.classList.add('hi-on');let k=0;
+ const draw=()=>{const c=list[k],last=k===list.length-1;o.querySelector('.hi-bg').style.backgroundImage=`url(assets/img/${c.bg}.webp)`;o.querySelectorAll('.hi-dots i').forEach((d,j)=>d.classList.toggle('on',j<=k));
+  const b=o.querySelector('.hi-body');b.innerHTML=`<p class="hi-k">${k+1} / ${list.length} · ${c.k}</p><h2>${c.h}</h2>${(c.p||[]).map(x=>x.startsWith('“')?`<q>${esc(x)}</q>`:`<p>${esc(x)}</p>`).join('')}${c.ul?`<ul>${c.ul.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}`;b.classList.remove('hi-in');void b.offsetWidth;b.classList.add('hi-in');
+  const a=o.querySelector('.hi-acts');a.innerHTML=(k?'<button type="button" class="hi-prev">← 이전</button>':'<span></span>')+`<button type="button" class="hi-next">${last?lastLabel:'다음 →'}</button>`;
+  a.querySelector('.hi-prev')?.addEventListener('click',()=>{k--;draw()});a.querySelector('.hi-next').addEventListener('click',()=>{if(last){o.remove();document.documentElement.classList.remove('hi-on');done()}else{k++;draw()}});a.querySelector('.hi-next').focus()};draw()}
+function sideStart(fresh){if(fresh||!S2||S2.end){S2={v:1,step:0,solved:[],hints:{},t0:Date.now(),open:true};save2()}try{sessionStorage.setItem('hr-side','1');sessionStorage.setItem('hr-mirror','1')}catch(e){}
+ if(fresh||!S2.step&&!S2.solved.length)sideCards(SPRO,'역해령 누리집에 접속한다',()=>{location.href='index.html'});else location.href='index.html'}
+function sideLeave(){try{sessionStorage.removeItem('hr-side');sessionStorage.removeItem('hr-mirror')}catch(e){}}
+function hud2(){if(!S2||S2.end)return;
+ const w=document.createElement('div');w.className='case-hud side';w.innerHTML=`<button type="button" class="case-tab" id="caseTab" aria-expanded="false" aria-controls="casePanel"><span class="case-seal" aria-hidden="true">夜</span><span><small>2회차 · 저쪽 수첩</small><b id="caseProg"></b></span></button>
+<section class="case-panel" id="casePanel" role="dialog" aria-label="저쪽 34기의 수첩" hidden><header><div><small id="caseCh"></small><h2>저쪽 34기의 수첩</h2></div><button type="button" class="case-x" id="caseX" aria-label="수첩 닫기">×</button></header><div class="case-bar"><i id="caseBarI"></i></div>
+<div class="case-clock"><b>12월 15일 · 계속 낮</b><span>첫 출근 12월 16일 03:10 (이쪽 시각)</span></div><div class="case-body" id="caseBody"></div>
+<footer><a href="play.html">사건 파일 표지</a><button type="button" id="caseLeave">2회차 잠시 멈추기</button></footer></section>`;document.body.appendChild(w);
+ const $p=id=>w.querySelector('#'+id),tab=$p('caseTab'),pan=$p('casePanel'),body=$p('caseBody');
+ const setOpen=o=>{pan.hidden=!o;tab.setAttribute('aria-expanded',o);S2.open=o;save2();if(o){draw();setTimeout(()=>pan.querySelector('input,.case-next,.case-go')?.focus(),30)}};
+ tab.addEventListener('click',()=>setOpen(pan.hidden));$p('caseX').addEventListener('click',()=>{setOpen(false);tab.focus()});pan.addEventListener('keydown',e=>{if(e.key==='Escape'){setOpen(false);tab.focus()}});
+ $p('caseLeave').addEventListener('click',()=>{sideLeave();location.reload()});
+ function draw(){const n=S2.solved.length,i=S2.step;$p('caseProg').textContent=i>=SN?'마지막 선택':`단서 ${Math.min(n,SN)} / ${SN}`;$p('caseBarI').style.width=(n/SN*100)+'%';$p('caseCh').textContent=i>=SN?'2회차 · 7번 승강장':`2회차 · 제${SST[i].ch+1}장 · ${SCH[SST[i].ch]}`;
+  let h=`<details class="case-goal"${n<1?' open':''}><summary>목표</summary><ol><li>첫 출근(12월 16일 03:10) 전에 이름을 되찾을 방법을 찾는다.</li><li>저쪽 사람의 이름이나 자리를 빼앗지 않는 길이 있는지 알아낸다.</li></ol></details>`;
+  if(i>=SN)h+=`<div class="case-card"><p class="case-k">마지막</p><h3>7번 승강장</h3><p>12월 16일 03:10 (이쪽 시각). 구 해령역 지하도 B구간. 물웅덩이 너머에 저쪽 34기가 올 것이다. 당신이 보낸 표를 들고.</p><a class="case-go" href="play.html#side-final">승강장으로 간다</a></div>`;
+  else{const s=SST[i],hn=S2.hints[i]||0,just=S2.just===i,first=!just&&(!i||SST[i-1].ch!==s.ch);
+   h+=`<div class="case-card${just?' solved':''}">${first?`<p class="case-chap">제${s.ch+1}장 · ${SCH[s.ch]}</p>`:''}<p class="case-k">단서 ${i+1}</p><h3>${s.t}</h3><p>${esc(s.c)}</p>
+${just?`<p class="case-stamp" role="status">확인</p><p class="case-after">${esc(s.m)}</p><button type="button" class="case-next">${i+1>=SN?'7번 승강장으로 →':'다음 단서 →'}</button>`:`<form class="case-q" novalidate><label for="caseIn">${esc(s.q)}</label><div><input id="caseIn" autocomplete="off" spellcheck="false" placeholder="답 입력"><button type="submit">확인</button></div><p class="case-msg" id="caseMsg" role="status" aria-live="polite"></p></form><div class="case-hints">${s.h.slice(0,hn).map((t,k)=>`<p><b>힌트 ${k+1}</b> ${esc(t)}</p>`).join('')}${hn<2?`<button type="button" class="case-hint">힌트 ${hn+1} 보기 <small>(무료)</small></button>`:''}</div>`}</div>`}
+  if(n)h+=`<details class="case-ev"><summary>모은 기록 ${n}개</summary><ol>${S2.solved.slice().sort((a,b)=>a-b).map(k=>`<li><b>${k+1}. ${SST[k].t}</b>${esc(SST[k].e)}</li>`).join('')}</ol></details>`;
+  body.innerHTML=h;
+  const f=body.querySelector('.case-q');if(f)f.addEventListener('submit',e=>{e.preventDefault();const v=body.querySelector('#caseIn').value,msg=body.querySelector('#caseMsg');if(!v.trim()){msg.textContent='답을 입력해 주세요.';return}
+   const nv=norm(v),ok2=SST[i].a.some(x=>z(norm(x))===z(nv));if(ok2){SND.stamp();setTimeout(()=>SND.chime(),180);if(!S2.solved.includes(i))S2.solved.push(i);S2.just=i;save2();draw();body.querySelector('.case-next')?.focus()}
+   else{SND.wrong();S2.wrong=(S2.wrong||0)+1;save2();msg.textContent=['기록과 맞지 않는다.','다른 기록을 다시 보자.','그 답은 이쪽 기록에 없다.'][S2.wrong%3];f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')}});
+  body.querySelector('.case-hint')?.addEventListener('click',()=>{SND.hint();S2.hints[i]=(S2.hints[i]||0)+1;S2.used=(S2.used||0)+1;save2();draw()});
+  body.querySelector('.case-next')?.addEventListener('click',()=>{const s0=SST[i];S2.just=null;let nx=i+1;while(nx<SN&&S2.solved.includes(nx))nx++;S2.step=nx;save2();draw();if(s0.f&&s0.ch<2){SND.thud();toast(`제${s0.ch+1}장 끝 · 제${s0.ch+2}장 · ${SCH[s0.ch+1]}`)}setTimeout(()=>body.querySelector('input,.case-go')?.focus(),20)})}
+ draw();if(S2.open)setOpen(true)}
+const SEND={x:['바꾼 이름','이름을 부른다',['당신은 물웅덩이 너머의 그 사람을 부른다. 당신 목소리로, 그 사람의 이름을.','“…네.”','대답이 돌아오는 순간, 첫 글자가 돌아온다. 당신 것이 아닌 첫 글자가.','물이 위로 쏟아진다. 눈을 뜨자 제3부두 관측동 앞이다. 밤이다. 12,815일 만에 보는 밤이 이렇게 어두운 줄 몰랐다.','손전등 불빛이 발끝에서 멈춘다. “34기? …그림자가 반대로 서 있네.”','당신은 출근부에 이름을 적는다. 남의 이름을. 왼손으로.','바다 건너편 7번 자리에는 지금 누군가 앉아 있다. 당신이 앉아 있던 자리에. 그 도시에는 오늘도 밤이 오지 않는다.'],'이쪽 알림 띠 · 34기 신규 직원 출근 확인 · 이름 1건 이전'],
+ y:['이름 없는 승객','표를 받아 막차에 탄다',['그 사람은 손을 내밀지 않는다. 몸을 숙여 표를 물 위에 내려놓는다. 표가 수면 아래에서 당신의 손바닥 위로 떠오른다.','당신은 표를 쥐고 막차에 오른다. 7번 자리는 비어 있다. 이번엔 아무와도 바꾸지 않았다.','열차가 움직인다. 창밖이 처음으로 어두워진다. 당신은 그 어둠을 오래 본다.','종점은 바다 건너편의 해령이다. 그런데 승강장에 내려도 아무도 당신을 부르지 않는다. 그 도시에는 당신 이름을 아는 사람이 없다. 당신 자신도.','출근부에는 이름 대신 수험번호가 적힌다. 34-0333. 같은 번호가 두 번째로.'],'이쪽 알림 띠 · 34기 신규 직원 1명 저쪽 도착 · 이름 미확인'],
+ z:['열세 번째 낮의 끝','표를 받아 위로 난 계단을 오른다',['그 사람은 손을 내밀지 않는다. 몸을 숙여 표를 물 위에 내려놓는다. 표가 수면 아래에서 당신의 손바닥 위로 떠오른다.','“…돌려주는 거야? 바꾸는 게 아니라?”','그 사람이 고개를 끄덕인다. 그리고 당신이 이미 들은 말을 한 번 더 전한다. 저쪽 등대지기 자리는 1991년부터 비어 있다고.','당신은 승강장 반대편, 위로 이어진 계단을 오른다. 계단은 길다. 12,815일만큼.','등대곶. 등실 문에 놋쇠 열쇠가 꽂혀 있다. 누군가 먼저 와서 꽂아 두었다. 렌즈를 돌리는 손잡이가 차갑다.','불이 켜진다.','03:43. 해령 하늘이 처음으로 어두워진다. 창가에 선 사람들이 하늘을 올려다보다가, 하나둘 잠든다.','아래쪽 골목에서 누군가 이름을 부른다. 당신의 이름이다. 첫 글자부터 끝까지. 엄마 목소리다.','당신은 대답한다. 이번엔 진짜다.'],'이쪽 알림 띠 · 낮 연속 기록 종료 · 12,816일 만의 밤 · 등대지기 1명 신규 임용']};
+function sideEnd(k){if(!S2)return;S2.end=k;S2.t1=Date.now();save2();const f=found2();f[k]=f[k]||Date.now();ls.set(S2EK,JSON.stringify(f));achieve('other');if(k==='z')achieve('dawn');sideLeave();location.hash='side-'+k}
+function sideScene(){const $=id=>document.getElementById(id);const m=location.hash.match(/^#side-(final|x|y|z)$/);document.querySelector('.cv-sidesec')?.remove();if(!m)return false;
+ $('cv-intro').hidden=true;['a','b','c','d','t'].forEach(k=>{if($('cv-end-'+k))$('cv-end-'+k).hidden=true});const sec=document.createElement('section');sec.className='cv cv-end cv-sidesec';$('main').appendChild(sec);scrollTo(0,0);
+ if(m[1]==='final'){if(!S2||S2.end||S2.step<SN){sec.innerHTML='<div class="in"><p>2회차 수첩의 단서를 모두 모은 뒤에 올 수 있는 곳입니다.</p><div class="acts"><a class="b1" href="play.html">표지로</a></div></div>';return true}
+  sec.innerHTML=`<div class="in"><span class="eyebrow">2회차 · 마지막</span><h1>7번 승강장</h1><div class="story"><p class="ci-t">12월 16일 03:10 (이쪽 시각) · 구 해령역 지하도 B구간</p><p>계단 아래 물웅덩이에 바다 건너편의 승강장이 비친다. 그쪽은 밤이다. 당신은 밤을 처음 본다.</p><p>물웅덩이 너머에 사람이 하나 나타난다. 공단 점퍼, 당신과 같은 얼굴, 반대로 선 그림자. 그 사람 손에 당신이 보낸 표가 있다.</p><p>그 사람이 당신을 본다. 당신의 이름을 아는 사람은 이제 그 사람뿐이다.</p></div><div class="cv-sch" role="group" aria-label="선택"><button type="button" data-c="x">그 사람의 이름을 부른다<small>대답을 받으면 자리가 바뀐다</small></button><button type="button" data-c="wait">아무것도 하지 않고 기다린다<small>표가 어디에 놓이는지 본다</small></button></div></div>`;
+  sec.querySelector('.cv-sch').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;if(b.dataset.c==='x'){scare('네.');setTimeout(()=>sideEnd('x'),700);return}
+   sec.querySelector('.story').insertAdjacentHTML('beforeend','<p>그 사람은 손을 내밀지 않는다. 몸을 숙여, 표를 물 위에 내려놓는다. 표는 가라앉지 않고 수면 아래에서 당신의 손바닥 위로 떠오른다. 누구의 자리도 바뀌지 않았다.</p><p>표가 손에 있다. 막차가 들어온다. 그리고 승강장 반대편에, 위로 이어진 계단이 있다.</p>');
+   sec.querySelector('.cv-sch').innerHTML='<button type="button" data-c="y">막차에 탄다<small>7번 자리로</small></button><button type="button" data-c="z">위로 난 계단을 오른다<small>등대곶으로</small></button>';sec.querySelector('.cv-sch button').focus();
+   sec.querySelector('.cv-sch').onclick=e2=>{const b2=e2.target.closest('[data-c]');if(b2){e2.stopPropagation();sideEnd(b2.dataset.c)}}});return true}
+ const E=SEND[m[1]],f=found2(),st=S2||{};sec.classList.add('side-'+m[1]);
+ sec.innerHTML=`<div class="in"><span class="eyebrow">2회차 엔딩 · ${m[1]==='z'?'진엔딩':m[1]==='x'?'나쁜 엔딩':'보통 엔딩'}</span><h1>${E[0]}</h1><div class="story">${E[2].map(x=>x.startsWith('“')?`<q>${esc(x)}</q>`:`<p>${esc(x)}</p>`).join('')}</div><p class="tick-note">${E[3]}</p>
+<p class="cv-score">${st.t0?`2회차 · 실제 걸린 시간 ${fmt((st.t1||Date.now())-st.t0)} · 힌트 ${st.used||0}번 · 오답 ${st.wrong||0}번`:''}</p>
+<div class="cv-rec end"><b>2회차 엔딩 ${Object.keys(f).length} / 3</b><ul>${['z','y','x'].map(k=>`<li class="${f[k]?'on':''}"><small>${f[k]?SEND[k][1]:'???'}</small>${f[k]?SEND[k][0]:'아직 찾지 못함'}</li>`).join('')}</ul></div>
+<div class="acts"><button type="button" class="b1 cv-side-again">2회차 다시 하기</button><a class="b3" href="play.html">본편 표지로</a></div></div>`;
+ sec.querySelector('.cv-side-again').onclick=()=>sideStart(true);return true}
 /* ---------- 유실물과 보관동 B열 열람 (민원서비스 › 유실물 조회) ---------- */
 const LKK='hr-locker';const lkGet=()=>{try{return JSON.parse(ls.get(LKK)||'{}')}catch(e){return {}}};
 const LOCK=[
@@ -673,5 +758,5 @@ function flow(){if(!S||S.end||document.body.dataset.page==='play'||document.visi
  if(!(ENC))spendT(COST.flow[S.mode||'r']);if(S.end)return;
  if(!ENC){const i=S.step;S.sk=S.sk&&S.sk.i===i?{i,m:S.sk.m+1}:{i,m:1};save()}
  if(!TRIAL&&clock()>=WN1&&S.wn1!=='done')wnEvent();HR.caseRedraw?.();HR.caseRadio?.()}
-addEventListener('DOMContentLoaded',()=>{hud();cover();setTimeout(()=>intro(),400);setTimeout(()=>anPlan(1),300);if(S&&!S.end&&document.body.dataset.page!=='play'){setInterval(flow,60000);if(!TRIAL&&(S.wn1==='on'||(clock()>=WN1&&S.wn1!=='done')))setTimeout(wnEvent,800)}});
+addEventListener('DOMContentLoaded',()=>{if(SIDEON&&document.body.dataset.page!=='play'){hud2();return}hud();cover();setTimeout(()=>intro(),400);setTimeout(()=>anPlan(1),300);if(S&&!S.end&&document.body.dataset.page!=='play'){setInterval(flow,60000);if(!TRIAL&&(S.wn1==='on'||(clock()>=WN1&&S.wn1!=='done')))setTimeout(wnEvent,800)}});
 })();
