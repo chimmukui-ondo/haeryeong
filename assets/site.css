@@ -1032,3 +1032,16 @@ html.hi-on{overflow:hidden}
 .cv-go2[hidden]{display:none!important}
 .cv-codemsg .cv-warn{display:block;padding:8px 12px;border-radius:8px;background:rgba(224,72,15,.16);border:1px solid rgba(224,72,15,.6);color:#ffd2bf;font-size:13.5px;font-weight:700}
 .cv-codemsg .cv-tend{display:block;margin-top:6px;font-size:12px;color:#9fb3af;font-weight:400}
+/* 도윤재 무전 */
+.rd-pop{position:fixed;right:20px;bottom:88px;z-index:95;width:min(340px,calc(100vw - 40px));padding:12px 14px 12px;border-radius:12px;background:#0e2a22;color:#d7ece3;border:1px solid #2f6b55;box-shadow:0 14px 36px rgba(0,0,0,.4);font-size:14px}
+.mo .rd-pop{animation:rdIn .35s ease-out}@keyframes rdIn{from{opacity:0;transform:translateY(10px)}}
+.rd-h{display:flex;align-items:center;gap:8px;margin-bottom:6px}.rd-h b{flex:1;font-size:12.5px;letter-spacing:.04em;color:#8fe0b8}
+.rd-led{width:8px;height:8px;border-radius:50%;background:#4fd18b;box-shadow:0 0 8px #4fd18b}.mo .rd-pop:not(.done) .rd-led{animation:tLed .45s steps(2) infinite}
+.rd-x{width:28px;height:28px;border-radius:6px;color:#8fb8a8;font-size:18px}.rd-x:hover{background:rgba(255,255,255,.08)}
+.rd-b p{margin:0 0 6px;line-height:1.6;font-family:var(--serif)}.mo .rd-b p{animation:tIn .35s ease-out}
+.rd-open{margin-top:4px;font-size:12.5px;color:#8fe0b8;text-decoration:underline;text-underline-offset:3px}
+.case-tab{position:relative}.rd-dot{position:absolute;top:6px;left:6px;width:10px;height:10px;border-radius:50%;background:#4fd18b;box-shadow:0 0 0 2px #0B2E2E}
+.case-rd summary em{font-style:normal;font-size:11.5px;margin-left:6px;padding:1px 7px;border-radius:99px;background:#2b9a5a;color:#fff}
+.case-rd .rd-log{list-style:none;padding-left:0}.case-rd .rd-log li{padding:8px 10px;border-left:3px solid #2b9a5a;background:rgba(43,154,90,.06);border-radius:0 6px 6px 0;font-family:var(--serif)}
+.case-rd .rd-log li b{font-family:system-ui,sans-serif;font-size:11.5px;color:#2b7a50;margin-bottom:2px}
+@media(max-width:560px){.rd-pop{right:12px;left:12px;width:auto;bottom:84px}}
