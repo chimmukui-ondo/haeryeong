@@ -326,7 +326,7 @@ function cover(){
  const $=id=>document.getElementById(id);
  if(OLD&&$('cv-old'))$('cv-old').hidden=false;
  const rec=()=>{const f=found(),n=Object.keys(f).length;document.querySelectorAll('.cv-rec').forEach(el=>el.innerHTML=`<b>찾은 엔딩 ${n} / 4</b><ul>${['c','a','b','d'].map(k=>`<li class="${f[k]?'on':''}"><small>${f[k]?ENDS[k][0]:'???'}</small>${f[k]?ENDS[k][1]:'아직 찾지 못함'}</li>`).join('')}</ul>${n<4?`<p>${!f.c?'모든 것을 되돌려 놓는 엔딩이 하나 있습니다. 선택지에는 보이지 않습니다.':'아직 보지 못한 엔딩이 있습니다.'}</p>`:'<p>모든 엔딩을 찾았습니다.</p>'}`)};
- const show=()=>{if(sideScene())return;const e=location.hash.match(TRIAL?/^#ending-(t)$/:/^#ending-([abcd])$/);rec();if(location.hash==='#climax')$('cv-intro').hidden=true;
+ const show=()=>{if(archScene())return;if(y91Scene())return;if(sideScene())return;const e=location.hash.match(TRIAL?/^#ending-(t)$/:/^#ending-([abcd])$/);rec();if(location.hash==='#climax')$('cv-intro').hidden=true;
   $('cv-intro').hidden=!!e;['a','b','c','d','t'].forEach(k=>{if($('cv-end-'+k))$('cv-end-'+k).hidden=!(e&&e[1]===k)});
   if(e){const st=S||{};
    document.querySelectorAll('.cv-score').forEach(el=>el.textContent=st.t0?`${(MODES[st.mode]||MODES.r).name} 난이도 · 이야기 시각 ${hhmm(T0+(st.cost||0))} · 실제 걸린 시간 ${fmt((st.t1||Date.now())-st.t0)} · 물때 ${st.used||0}회 · 오답 ${st.wrong||0}번${st.peek?` · 정답 보기 ${st.peek}번`:''}`:'');scrollTo(0,0)}
@@ -345,6 +345,8 @@ function cover(){
  if(!TRIAL&&Object.keys(found()).length){const f2=found2(),mid=S2&&!S2.end&&(S2.step||S2.solved.length);
   const box=document.createElement('div');box.className='cv-side';box.innerHTML=`<b>2회차 · 저쪽 34기의 수첩</b><p>엔딩을 본 사람에게만 열리는 이야기. 이번엔 뒤집힌 저쪽 누리집에서, 이름을 잃어 가는 쪽이 됩니다. 단서 8개 · 30~60분${Object.keys(f2).length?` · 2회차 엔딩 ${Object.keys(f2).length} / 3`:''}</p><div class="acts">${mid?'<button type="button" class="b1 cv-side-go">2회차 이어서 하기</button><button type="button" class="b3 cv-side-new">처음부터</button>':'<button type="button" class="b1 cv-side-new">2회차 시작</button>'}</div>`;
   $('cv-intro').querySelector('.acts')?.after(box);
+  if(found().c&&found2().z){const ab=document.createElement('div');ab.className='cv-side arch';ab.innerHTML='<b>사건 기록 보관소</b><p>1906년부터 2026년까지, 두 해령에서 일어난 일을 한 줄 연표로. 흩어진 단서가 어떻게 이어지는지 정리했습니다.</p><div class="acts"><a class="b1" href="play.html#archive">보관소 열기</a></div>';box.after(ab)}
+  if(found2().z){const f3=found3(),mid3=S3&&!S3.end&&(S3.solved||[]).length;const b3=document.createElement('div');b3.className='cv-side y91';b3.innerHTML=`<b>3회차 · 1991년의 등대지기</b><p>2회차 진엔딩을 본 사람에게 열리는 이야기의 시작점. 1991년 11월, 저쪽 등대지기의 등실 한 칸에서. 단서 4개 · 10~20분${Object.keys(f3).length?` · 3회차 엔딩 ${Object.keys(f3).length} / 2`:''}</p><div class="acts">${mid3?'<button type="button" class="b1 cv-y91-go">3회차 이어서 하기</button><button type="button" class="b3 cv-y91-new">처음부터</button>':'<button type="button" class="b1 cv-y91-new">3회차 시작</button>'}</div>`;box.after(b3);b3.querySelector('.cv-y91-new').onclick=()=>{if(mid3&&!confirm('3회차 진행을 지우고 처음부터 할까요?'))return;y91Start(true)};b3.querySelector('.cv-y91-go')?.addEventListener('click',()=>{location.hash='y1991';scrollTo(0,0)})}
   ['a','b','c','d'].forEach(k=>{const a=$('cv-end-'+k)?.querySelector('.acts');if(a&&!a.querySelector('.cv-side-new'))a.insertAdjacentHTML('beforeend','<button type="button" class="b3 cv-side-new">2회차 · 저쪽 34기의 수첩 →</button>')});
   document.querySelectorAll('.cv-side-new').forEach(b=>b.addEventListener('click',()=>{if(S2&&!S2.end&&(S2.step||S2.solved.length)&&!confirm('2회차 진행을 지우고 처음부터 할까요?'))return;sideStart(true)}));
   document.querySelectorAll('.cv-side-go').forEach(b=>b.addEventListener('click',()=>{S2.open=true;save2();sideStart(false)}))}
@@ -363,13 +365,13 @@ function cover(){
   const cf=sec.querySelector('.cv-code');if(cf&&!cf.dataset.b){cf.dataset.b=1;codeBind(cf,()=>{if(S&&!S.end&&S.step>=TN)location.href='index.html';else{location.hash='';location.reload()}})}if(!TRIAL&&cf){cf.hidden=true;sec.querySelector('.cv-tsave').textContent='정식판이 열려 있습니다.';const g=sec.querySelector('.cv-go2');if(g)g.hidden=false}sec.querySelector('.cv-treplay').onclick=()=>{if(confirm('체험판을 처음부터 다시 할까요?')){HR.CASE.reset();location.hash='';scrollTo(0,0)}}}
  function climax(){$('cv-intro').hidden=true;const C=document.createElement('section');C.className='cv-climax';C.setAttribute('aria-label','구 해령역 지하도 B구간 7번 승강장');
   C.innerHTML=`<div class="cl-top"><p class="cl-t">12월 16일 <b id="clT">03:28</b> · 구 해령역 지하도 B구간 7번 승강장</p><p class="cl-s" id="clS">물웅덩이 속 승강장에 사람들이 서 있다. 저쪽 34기는 이 중 하나다. 표를 돌려줄 수 있는 시간은 03:43까지.</p><div class="cl-bar"><i id="clBar"></i></div></div><div class="cl-stage" id="clStage"><div class="cl-water"></div></div><div class="cl-dlg" id="clDlg" hidden></div>`;
-  $('main').appendChild(C);scrollTo(0,0);
+  $('main').appendChild(C);scrollTo(0,0);C.querySelector('#clS').setAttribute('aria-live','polite');
   const st=C.querySelector('#clStage'),N=5,target=Math.random()*N|0,kinds=['man','woman','elder','man','woman'];let left=75,done=false,pen=0;
   const xs=['droop','tilt','look'];const ppl=[];for(let k=0;k<N;k++){const kind=k===target?'man':kinds[k];const xp=k!==target&&k%2===1?xs[(k>>1)%3]:null;const b=document.createElement('button');b.type='button';b.className='cl-p'+(k===target?' tg':'');b.style.left=(10+k*18)+'%';b.setAttribute('aria-label',`승강장의 ${k+1}번째 사람`);
    b.innerHTML=`<img src="${xp?`assets/img/fig/x/${xp}.webp`:`assets/img/fig/${kind}-front.webp`}" alt=""><i class="sh"></i>`;if(xp)b.classList.add('xp');b.setAttribute('aria-label',`승강장의 ${k+1}번째 사람 · 그림자가 ${k===target?'오른쪽':'왼쪽'}으로 비침`);if(ASSIST())b.insertAdjacentHTML('beforeend',`<span class="cl-lb">그림자 ${k===target?'→':'←'}</span>`);st.appendChild(b);ppl.push(b);
    b.addEventListener('pointerenter',()=>{if(done||k===target)return;if(xp){b.classList.add('twitch');setTimeout(()=>b.classList.remove('twitch'),700);return}b.classList.add('turn');b.querySelector('img').src=`assets/img/fig/${kind}-back.webp`;setTimeout(()=>{b.classList.remove('turn');b.querySelector('img').src=`assets/img/fig/${kind}-front.webp`},900)});
    b.addEventListener('click',()=>{if(done)return;if(k!==target){left-=10;pen++;scare(['아니야','나 말고','틀렸어'][pen%3]);b.classList.add('gone');b.disabled=true;$('clS').textContent='그 사람은 당신을 보고 웃더니 물속으로 가라앉았다. 시간이 흐른다.';return}pick()})}
-  SND.amb(true);const tick=setInterval(()=>{if(done)return;left--;if(left<=20)SND.heart();const m=28+Math.floor((75-left)/5);$('clT').textContent=`03:${String(Math.min(43,m)).padStart(2,'0')}`;$('clBar').style.width=Math.max(0,left/75*100)+'%';if(left<=0)end('a')},1000);
+  srSay('7번 승강장. 물웅덩이 속에 다섯 사람이 서 있습니다. 저쪽 34기를 찾아 고르세요. 각 사람의 그림자 방향은 버튼 이름에 적혀 있습니다.');setTimeout(()=>{if(KBD)C.querySelector('.cl-p')?.focus()},400);SND.amb(true);const tick=setInterval(()=>{if(done)return;left--;if(left<=20)SND.heart();const m=28+Math.floor((75-left)/5);$('clT').textContent=`03:${String(Math.min(43,m)).padStart(2,'0')}`;$('clBar').style.width=Math.max(0,left/75*100)+'%';if(left<=0)end('a')},1000);
   function pick(){done=true;clearInterval(tick);const d=$('clDlg');d.hidden=false;ppl[target].classList.add('on');
    d.innerHTML=`<p class="who">반대로 선 그림자</p><p>“…왔네. 표, 가져왔어?”</p><p>그 사람이 물웅덩이 밖으로 손을 내민다. 손끝에서 물이 위로 떨어진다.</p><div class="ch"><button type="button" data-e="b">손에 쥐여 준다</button><button type="button" data-e="c">물 위에 내려놓는다</button><button type="button" data-e="a">표를 쥔 채 돌아선다</button></div>`;
    d.querySelector('button').focus();d.addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(b){if(b.dataset.e==='b')scare('고마워');setTimeout(()=>end(b.dataset.e),b.dataset.e==='b'?700:0)}})}
@@ -385,7 +387,7 @@ function cover(){
  $('cv-cont').addEventListener('click',()=>{S.open=true;save();location.href='index.html'});
  /* 결과 카드 (1080×1350 이미지) */
  const CARDC={a:['#ffb238','나는 대답하지 않았다.'],b:['#e0503a','마지막 장을 끝까지 읽었다.'],c:['#6fe0cf','표는 제자리로 돌아갔다.'],d:['#9fb3af','시간이 먼저 도착했다.']};
- async function cardDraw(k){const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');const [ac,line]=CARDC[k],E=ENDS[k],st=S||{};
+ async function cardDraw(k,side){const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');const SC={z:['#9ff0e2','밤이 왔다. 이름이 돌아왔다.'],y:['#b7c4c1','아무도 내 이름을 모른다.'],x:['#e0503a','남의 이름으로 출근했다.']};const [ac,line]=side?SC[k]:CARDC[k],E=side?[{z:'진엔딩',y:'보통 엔딩',x:'나쁜 엔딩'}[k],SEND[k][0]]:ENDS[k],st=side?(S2||{}):(S||{});
   try{await Promise.race([Promise.all(['900 90px "Noto Serif KR"','700 34px "Noto Serif KR"','700 30px "Noto Sans KR"','400 28px "Noto Sans KR"'].map(f=>document.fonts.load(f,'해령가'))),new Promise(r=>setTimeout(r,2500))])}catch(e){}
   const SER='"Noto Serif KR",serif',SAN='"Noto Sans KR",system-ui,sans-serif';
   let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0f2c2c');g.addColorStop(1,'#030b0b');x.fillStyle=g;x.fillRect(0,0,W,H);
@@ -395,35 +397,36 @@ function cover(){
   /* 안개 */
   for(let i=0;i<9;i++){const cx=(i*397)%W,cy=760+(i*173)%520,r=260+(i*61)%200;g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,'rgba(220,235,232,.07)');g.addColorStop(1,'rgba(220,235,232,0)');x.fillStyle=g;x.fillRect(0,0,W,H)}
   x.textBaseline='alphabetic';
-  x.fillStyle='#ffffff';x.font=`900 38px ${SER}`;x.fillText('해령시 안개관리공단',80,120);
-  x.fillStyle='#9fb3af';x.font=`400 26px ${SAN}`;x.fillText('사건 파일 34-0333 · 두 번째 통지서',80,164);
-  x.fillStyle=ac;x.font=`700 34px ${SAN}`;x.fillText(`엔딩 ${k.toUpperCase()} · ${E[0]}`,80,440);
+  x.fillStyle='#ffffff';x.font=`900 38px ${SER}`;x.fillText(side?'역해령 안개관리공단':'해령시 안개관리공단',80,120);
+  x.fillStyle='#9fb3af';x.font=`400 26px ${SAN}`;x.fillText(side?'2회차 · 저쪽 34기의 수첩':'사건 파일 34-0333 · 두 번째 통지서',80,164);
+  x.fillStyle=ac;x.font=`700 34px ${SAN}`;x.fillText(side?`2회차 엔딩 · ${E[0]}`:`엔딩 ${k.toUpperCase()} · ${E[0]}`,80,440);
   x.fillStyle='#ffffff';x.font=`900 96px ${SER}`;const wrap=(t,y,lh,max)=>{let row='';for(const ch of t){if(x.measureText(row+ch).width>max&&row){x.fillText(row,80,y);y+=lh;row=ch}else row+=ch}x.fillText(row,80,y);return y};
   let y=wrap(E[1],550,112,W-160);
   x.fillStyle='#d7e1de';x.font=`700 36px ${SER}`;x.fillText(`“${line}”`,80,y+76);
   /* 기록 상자 */
-  const bx=80,by=y+130,bw=W-160,rows=[['난이도',(MODES[st.mode]||MODES.r).name],['이야기 시각',st.t0?hhmm(T0+(st.cost||0)):'—'],['실제 걸린 시간',st.t0?fmt((st.t1||Date.now())-st.t0):'—'],['물때 · 오답',`${st.used||0}회 · ${st.wrong||0}번${st.peek?` · 정답 보기 ${st.peek}번`:''}`]],bh=rows.length*62+36;
+  const bx=80,by=y+130,bw=W-160,rows=side?[['시점','저쪽 34기 · 역해령'],['실제 걸린 시간',st.t0?fmt((st.t1||Date.now())-st.t0):'—'],['힌트 · 오답',`${st.used||0}번 · ${st.wrong||0}번`]]:[['난이도',(MODES[st.mode]||MODES.r).name],['이야기 시각',st.t0?hhmm(T0+(st.cost||0)):'—'],['실제 걸린 시간',st.t0?fmt((st.t1||Date.now())-st.t0):'—'],['물때 · 오답',`${st.used||0}회 · ${st.wrong||0}번${st.peek?` · 정답 보기 ${st.peek}번`:''}`]],bh=rows.length*62+36;
   x.fillStyle='rgba(255,255,255,.06)';x.strokeStyle='rgba(255,255,255,.14)';x.lineWidth=2;x.beginPath();x.roundRect(bx,by,bw,bh,22);x.fill();x.stroke();
   rows.forEach(([a,b],i)=>{const yy=by+66+i*62;x.fillStyle='#9fb3af';x.font=`400 28px ${SAN}`;x.textAlign='left';x.fillText(a,bx+34,yy);x.fillStyle='#ffffff';x.font=`700 30px ${SAN}`;x.textAlign='right';x.fillText(b,bx+bw-34,yy)});x.textAlign='left';
   /* 수집 */
-  const f=found(),yb=H-230;['c','a','b','d'].forEach((e,i)=>{const cx=110+i*74;x.beginPath();x.arc(cx,yb,26,0,7);if(f[e]){x.fillStyle=e===k?ac:'#2f5f5a';x.fill()}else{x.strokeStyle='rgba(255,255,255,.3)';x.lineWidth=2;x.stroke()}x.fillStyle=f[e]?(e===k?'#0b1c1c':'#fff'):'rgba(255,255,255,.35)';x.font=`700 26px ${SAN}`;x.textAlign='center';x.fillText(f[e]?e.toUpperCase():'?',cx,yb+9)});x.textAlign='left';
+  const f=found(),f2=found2(),has2=Object.keys(f2).length>0,yb=has2?H-300:H-230;['c','a','b','d'].forEach((e,i)=>{const k0=side?null:k;const cx=110+i*74;x.beginPath();x.arc(cx,yb,26,0,7);if(f[e]){x.fillStyle=e===k0?ac:'#2f5f5a';x.fill()}else{x.strokeStyle='rgba(255,255,255,.3)';x.lineWidth=2;x.stroke()}x.fillStyle=f[e]?(e===k0?'#0b1c1c':'#fff'):'rgba(255,255,255,.35)';x.font=`700 26px ${SAN}`;x.textAlign='center';x.fillText(f[e]?e.toUpperCase():'?',cx,yb+9)});x.textAlign='left';
   const na=Object.keys(f).length,ag=achGot(),nach=ACH.filter(a=>ag[a[0]]).length,nan=ANOM.filter(a=>anGot()[a[0]]).length;
   x.fillStyle='#d7e1de';x.font=`400 26px ${SAN}`;x.fillText(`찾은 엔딩 ${na} / 4`,410,yb+9);
-  x.fillStyle='#9fb3af';x.fillText(`도전 과제 ${nach} / ${ACH.length}   ·   도래물 ${nan} / ${ANOM.length}`,80,yb+82);
+  if(has2){const y2=yb+74;[['z','진'],['y','보'],['x','나']].forEach(([e,l],i)=>{const cx=110+i*74;x.beginPath();x.arc(cx,y2,26,0,7);if(f2[e]){x.fillStyle=side&&e===k?ac:'#3d4f6a';x.fill()}else{x.strokeStyle='rgba(255,255,255,.3)';x.lineWidth=2;x.stroke()}x.fillStyle=f2[e]?(side&&e===k?'#0b1c1c':'#fff'):'rgba(255,255,255,.35)';x.font=`700 22px ${SAN}`;x.textAlign='center';x.fillText(f2[e]?l:'?',cx,y2+8)});x.textAlign='left';x.fillStyle='#d7e1de';x.font=`400 26px ${SAN}`;x.fillText(`2회차 · 저쪽 34기 엔딩 ${Object.keys(f2).length} / 3`,336,y2+9)}
+  x.fillStyle='#9fb3af';x.fillText(`도전 과제 ${nach} / ${ACH.length}   ·   도래물 ${nan} / ${ANOM.length}`,80,has2?yb+156:yb+82);
   /* 도장 */
   x.save();x.translate(W-150,H-200);x.rotate(-.12);x.strokeStyle='#E0480F';x.lineWidth=6;x.beginPath();x.roundRect(-62,-62,124,124,14);x.stroke();x.fillStyle='#E0480F';x.font=`900 82px ${SER}`;x.textAlign='center';x.fillText('霧',0,28);x.restore();x.textAlign='left';
   x.fillStyle='rgba(255,255,255,.4)';x.font=`400 22px ${SAN}`;x.fillText('안개 속에서 누가 이름을 부르면, 대답하지 마십시오.',80,H-60);
   return cv}
- async function cardOpen(k){const btn=document.activeElement;const cv=await cardDraw(k);const url=cv.toDataURL('image/png');const fn=`haeryeong-ending-${k}.png`;
+ async function cardOpen(k,side){const btn=document.activeElement;const cv=await cardDraw(k,side);const url=cv.toDataURL('image/png');const fn=side?`haeryeong-side-${k}.png`:`haeryeong-ending-${k}.png`;
   const o=document.createElement('div');o.className='rc';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','결과 카드');
-  o.innerHTML=`<div class="rc-in"><img src="${url}" alt="결과 카드: 엔딩 ${k.toUpperCase()} ${ENDS[k][1]}"><div class="rc-acts"><a class="rc-save" href="${url}" download="${fn}">이미지 저장</a><button type="button" class="rc-share" hidden>공유하기</button><button type="button" class="rc-x">닫기</button></div><p class="rc-tip">저장이 되지 않으면 이미지를 길게 누르거나(휴대폰) 오른쪽 클릭해(컴퓨터) 저장하세요.</p></div>`;
+  o.innerHTML=`<div class="rc-in"><img src="${url}" alt="결과 카드: ${side?'2회차 '+SEND[k][0]:'엔딩 '+k.toUpperCase()+' '+ENDS[k][1]}"><div class="rc-acts"><a class="rc-save" href="${url}" download="${fn}">이미지 저장</a><button type="button" class="rc-share" hidden>공유하기</button><button type="button" class="rc-x">닫기</button></div><p class="rc-tip">저장이 되지 않으면 이미지를 길게 누르거나(휴대폰) 오른쪽 클릭해(컴퓨터) 저장하세요.</p></div>`;
   document.body.appendChild(o);document.documentElement.classList.add('hi-on');
   const close=()=>{o.remove();document.documentElement.classList.remove('hi-on');btn?.focus?.()};o.querySelector('.rc-x').onclick=close;o.addEventListener('click',e=>{if(e.target===o)close()});o.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
   cv.toBlob(b=>{if(!b)return;const file=new File([b],fn,{type:'image/png'});const sh=o.querySelector('.rc-share');if(navigator.canShare&&navigator.canShare({files:[file]})){sh.hidden=false;sh.onclick=()=>navigator.share({files:[file],title:'해령시 안개관리공단 · 사건 파일 34-0333'}).catch(()=>{})}
    o.querySelector('.rc-save').href=URL.createObjectURL(b)},'image/png');
   o.querySelector('.rc-save').focus()}
  ['a','b','c','d'].forEach(k=>{const sec=$('cv-end-'+k),acts=sec?.querySelector('.acts');if(!acts||acts.querySelector('.cv-card'))return;acts.insertAdjacentHTML('afterbegin','<button type="button" class="b2 cv-card">결과 카드 저장</button>');acts.querySelector('.cv-card').addEventListener('click',()=>cardOpen(k))});
- HR._card=k=>cardDraw(k).then(c=>c.toDataURL('image/png'));
+ HR._card=(k,side)=>cardDraw(k,side).then(c=>c.toDataURL('image/png'));HR._cardOpen=cardOpen;
  document.querySelectorAll('.cv-replay').forEach(b=>b.addEventListener('click',()=>{location.hash='';scrollTo(0,0)}));
  document.querySelectorAll('.cv-other').forEach(b=>b.addEventListener('click',()=>{if(!S)return;S.end=b.dataset.to;save();location.hash='ending-'+S.end}));
 }
@@ -465,6 +468,8 @@ const SND=(()=>{let C=null,M=null,NB=null,amb=null;const on=()=>ls.get('hr-case-
    const lfo=C.createOscillator();lfo.frequency.value=.07;const lg=C.createGain();lg.gain.value=180;lfo.connect(lg).connect(f.frequency);lfo.start();
    n.start();o.start();o2.start();g.gain.setTargetAtTime(.22,C.currentTime,1.2);amb={g,n,o,o2}}}})();
 HR.SND=SND;
+let KBD=false;try{KBD=sessionStorage.getItem('hr-kbd')==='1'}catch(e){}const setK=v=>{KBD=v;try{v?sessionStorage.setItem('hr-kbd','1'):sessionStorage.removeItem('hr-kbd')}catch(e){}};addEventListener('keydown',e=>{if((e.key==='Tab'||e.key==='Enter'||e.key===' ')&&!KBD)setK(true)},true);addEventListener('pointerdown',e=>{if(KBD&&e.pointerType)setK(false)},true);
+const srSay=t=>{let r=document.getElementById('srLive');if(!r){r=document.createElement('div');r.id='srLive';r.className='sr';r.setAttribute('aria-live','assertive');document.body.appendChild(r)}r.textContent='';setTimeout(()=>r.textContent=t,80)};
 addEventListener('pointerdown',()=>SND.unlock(),{once:true,capture:true});addEventListener('keydown',()=>SND.unlock(),{once:true,capture:true});
 /* ---------- 보조 기능 ---------- */
 const ASSIST=()=>ls.get('hr-case-assist')==='1',MREAD=()=>ls.get('hr-case-mread')==='1';
@@ -478,7 +483,7 @@ const ACH=[
  ['name','이름을 지킨 사람','백야의 그림자에게 이름 대신 수험번호로 답한다'],['untouched','닿지 않은 사람','커튼을 치지 않고, 한 번도 잡히지 않고 백야를 버틴다'],['curtain','커튼 뒤에서','커튼을 쳐서 백야를 피한다'],
  ['clear','맑은 정신','안개 잠금에 한 번도 걸리지 않고 엔딩을 본다'],['early','일찍 나선 사람','첫 출근까지 8시간 넘게 남기고 엔딩을 본다'],['morse','등대지기의 귀','등대의 신호를 힌트 없이 푼다'],
  ['operator','교환원','상황실에서 서로 다른 내선 8곳에 전화를 건다'],['locker','B열 열람자','이름표를 소리 내어 읽지 않고, 두드리는 칸은 열지 않고, B열을 모두 열람한다'],['anom','회수반','누리집의 이상 현상 12개를 모두 회수한다'],
- ['other','저쪽의 수첩','2회차를 끝까지 마친다'],['late','늦은 출근','???',1],['night','밤이 온 도시','???',1],['dawn','열세 번째 낮의 끝','???',1]];
+ ['other','저쪽의 수첩','2회차를 끝까지 마친다'],['keeper','등대지기','3회차를 끝까지 마친다'],['late','늦은 출근','???',1],['night','밤이 온 도시','???',1],['dawn','열세 번째 낮의 끝','???',1]];
 function achieve(id,quiet){if(TRIAL)return;const g=achGot();if(g[id])return;g[id]=Date.now();ls.set(ACHK,JSON.stringify(g));if(S){S.newAch=[...(S.newAch||[]),id];save()}const a=ACH.find(x=>x[0]===id);if(!quiet&&a){toast(`도전 과제 달성 · ${a[1]}`);SND.chime()}}
 function achEnd(e){if(!S)return;const f=found();achieve('first',1);if(e==='c')achieve('true',1);if(['a','b','c','d'].every(k=>f[k]))achieve('all',1);
  if(e!=='d'&&!(S.used))achieve('nohint',1);if(e==='c'&&!S.peek)achieve('nopeek',1);if(e==='c'&&S.mode==='w')achieve('hard',1);if(e!=='d'&&!S.lv)achieve('clear',1);
@@ -572,7 +577,7 @@ const SEND={x:['바꾼 이름','이름을 부른다',['당신은 물웅덩이 �
  y:['이름 없는 승객','표를 받아 막차에 탄다',['그 사람은 손을 내밀지 않는다. 몸을 숙여 표를 물 위에 내려놓는다. 표가 수면 아래에서 당신의 손바닥 위로 떠오른다.','당신은 표를 쥐고 막차에 오른다. 7번 자리는 비어 있다. 이번엔 아무와도 바꾸지 않았다.','열차가 움직인다. 창밖이 처음으로 어두워진다. 당신은 그 어둠을 오래 본다.','종점은 바다 건너편의 해령이다. 그런데 승강장에 내려도 아무도 당신을 부르지 않는다. 그 도시에는 당신 이름을 아는 사람이 없다. 당신 자신도.','출근부에는 이름 대신 수험번호가 적힌다. 34-0333. 같은 번호가 두 번째로.'],'이쪽 알림 띠 · 34기 신규 직원 1명 저쪽 도착 · 이름 미확인'],
  z:['열세 번째 낮의 끝','표를 받아 위로 난 계단을 오른다',['그 사람은 손을 내밀지 않는다. 몸을 숙여 표를 물 위에 내려놓는다. 표가 수면 아래에서 당신의 손바닥 위로 떠오른다.','“…돌려주는 거야? 바꾸는 게 아니라?”','그 사람이 고개를 끄덕인다. 그리고 당신이 이미 들은 말을 한 번 더 전한다. 저쪽 등대지기 자리는 1991년부터 비어 있다고.','당신은 승강장 반대편, 위로 이어진 계단을 오른다. 계단은 길다. 12,815일만큼.','등대곶. 등실 문에 놋쇠 열쇠가 꽂혀 있다. 누군가 먼저 와서 꽂아 두었다. 렌즈를 돌리는 손잡이가 차갑다.','불이 켜진다.','03:43. 해령 하늘이 처음으로 어두워진다. 창가에 선 사람들이 하늘을 올려다보다가, 하나둘 잠든다.','아래쪽 골목에서 누군가 이름을 부른다. 당신의 이름이다. 첫 글자부터 끝까지. 엄마 목소리다.','당신은 대답한다. 이번엔 진짜다.'],'이쪽 알림 띠 · 낮 연속 기록 종료 · 12,816일 만의 밤 · 등대지기 1명 신규 임용']};
 function sideEnd(k){if(!S2)return;S2.end=k;S2.t1=Date.now();save2();const f=found2();f[k]=f[k]||Date.now();ls.set(S2EK,JSON.stringify(f));achieve('other');if(k==='z')achieve('dawn');sideLeave();location.hash='side-'+k}
-function sideScene(){const $=id=>document.getElementById(id);const m=location.hash.match(/^#side-(final|x|y|z)$/);document.querySelector('.cv-sidesec')?.remove();if(!m)return false;
+function sideScene(){const $=id=>document.getElementById(id);const m=location.hash.match(/^#side-(final|x|y|z)$/);document.querySelector('.cv-sidesec')?.remove();document.querySelector('.cv-y91sec')?.remove();document.querySelector('.cv-archsec')?.remove();if(!m)return false;
  $('cv-intro').hidden=true;['a','b','c','d','t'].forEach(k=>{if($('cv-end-'+k))$('cv-end-'+k).hidden=true});const sec=document.createElement('section');sec.className='cv cv-end cv-sidesec';$('main').appendChild(sec);scrollTo(0,0);
  if(m[1]==='final'){if(!S2||S2.end||S2.step<SN){sec.innerHTML='<div class="in"><p>2회차 수첩의 단서를 모두 모은 뒤에 올 수 있는 곳입니다.</p><div class="acts"><a class="b1" href="play.html">표지로</a></div></div>';return true}
   sec.innerHTML=`<div class="in"><span class="eyebrow">2회차 · 마지막</span><h1>7번 승강장</h1><div class="story"><p class="ci-t">12월 16일 03:10 (이쪽 시각) · 구 해령역 지하도 B구간</p><p>계단 아래 물웅덩이에 바다 건너편의 승강장이 비친다. 그쪽은 밤이다. 당신은 밤을 처음 본다.</p><p>물웅덩이 너머에 사람이 하나 나타난다. 공단 점퍼, 당신과 같은 얼굴, 반대로 선 그림자. 그 사람 손에 당신이 보낸 표가 있다.</p><p>그 사람이 당신을 본다. 당신의 이름을 아는 사람은 이제 그 사람뿐이다.</p></div><div class="cv-sch" role="group" aria-label="선택"><button type="button" data-c="x">그 사람의 이름을 부른다<small>대답을 받으면 자리가 바뀐다</small></button><button type="button" data-c="wait">아무것도 하지 않고 기다린다<small>표가 어디에 놓이는지 본다</small></button></div></div>`;
@@ -584,8 +589,92 @@ function sideScene(){const $=id=>document.getElementById(id);const m=location.ha
  sec.innerHTML=`<div class="in"><span class="eyebrow">2회차 엔딩 · ${m[1]==='z'?'진엔딩':m[1]==='x'?'나쁜 엔딩':'보통 엔딩'}</span><h1>${E[0]}</h1><div class="story">${E[2].map(x=>x.startsWith('“')?`<q>${esc(x)}</q>`:`<p>${esc(x)}</p>`).join('')}</div><p class="tick-note">${E[3]}</p>
 <p class="cv-score">${st.t0?`2회차 · 실제 걸린 시간 ${fmt((st.t1||Date.now())-st.t0)} · 힌트 ${st.used||0}번 · 오답 ${st.wrong||0}번`:''}</p>
 <div class="cv-rec end"><b>2회차 엔딩 ${Object.keys(f).length} / 3</b><ul>${['z','y','x'].map(k=>`<li class="${f[k]?'on':''}"><small>${f[k]?SEND[k][1]:'???'}</small>${f[k]?SEND[k][0]:'아직 찾지 못함'}</li>`).join('')}</ul></div>
-<div class="acts"><button type="button" class="b1 cv-side-again">2회차 다시 하기</button><a class="b3" href="play.html">본편 표지로</a></div></div>`;
+<div class="acts"><button type="button" class="b2 cv-side-card">결과 카드 저장</button><button type="button" class="b1 cv-side-again">2회차 다시 하기</button><a class="b3" href="play.html">본편 표지로</a></div></div>`;sec.querySelector('.cv-side-card').onclick=()=>HR._cardOpen(m[1],1);if(m[1]==='z'&&found().c)sec.querySelector('.acts').insertAdjacentHTML('beforeend','<a class="b3" href="play.html#archive">사건 기록 보관소 →</a>');if(m[1]==='z'){sec.querySelector('.acts').insertAdjacentHTML('beforeend','<button type="button" class="b3 cv-y91-new2">3회차 · 1991년의 등대지기 →</button>');sec.querySelector('.cv-y91-new2').onclick=()=>y91Start(!(S3&&!S3.end))}
  sec.querySelector('.cv-side-again').onclick=()=>sideStart(true);return true}
+/* ---------- 3회차 · 1991년의 등대지기 (등실 한 칸에서 진행) ---------- */
+const S3K='hr-case3',S3EK='hr-case3-end';let S3=(()=>{try{return JSON.parse(ls.get(S3K)||'null')}catch(e){return null}})();
+const save3=()=>ls.set(S3K,S3?JSON.stringify(S3):null);const found3=()=>{try{return JSON.parse(ls.get(S3EK)||'{}')}catch(e){return {}}};
+const Y91PRO=[
+ {bg:'hero-1',k:'3회차 · 1991년 · 역해령',h:'건너편 등대가 꺼진 지 4년',p:['당신은 역해령 등대의 등대지기입니다. 밤마다 렌즈를 돌려 바다를 비춥니다. 이 도시에는 아직 밤이 옵니다.','바다 건너편에도 해령이 있습니다. 거기에도 등대가 있었습니다. 4년 전까지는.','그 뒤로 건너편은 백야마다 사람들이 안개 속에서 이름을 불리고, 대답하고, 사라집니다.']},
+ {bg:'hero-2',k:'오늘 밤',h:'건너편에서 온 무전',p:['1991년 11월 13일 밤 11시. 등실 무전기가 혼자 켜집니다. 잡음 사이로 아이 목소리가 들립니다.','“…등대 아저씨, 거기 불 보여요. 여기는 깜깜해요.”','무전은 곧 끊깁니다. 내일 새벽 03:10, 두 도시가 33분 동안 겹치는 백야가 옵니다.']},
+ {bg:'sub-about',k:'어떻게',h:'등실을 둘러보세요',ul:['이번엔 누리집이 아니라 <b>등실 한 칸</b>이 무대입니다. 1991년에는 누리집이 없으니까요.','망원경, 등대 일지, 무전기, 서랍, 렌즈 조작반을 하나씩 살펴보세요. 단서는 모두 이 방 안에 있습니다.','단서 4개 · 10~20분. 힌트는 무료입니다.','마지막에, 당신이 무엇을 할지 정합니다.']}];
+const Y91=[
+ {id:'scope',t:'망원경',s:'바다 건너편',body:['건너편 해령은 칠흑이다. 등대 자리에 불빛이 없다.','부두 쪽에 사람 그림자 몇이 서 있다. 그들은 이쪽, 당신의 불빛을 보고 있다.','건너편 등대가 언제부터 꺼져 있었는지는 등대 일지에 적어 두었다.']},
+ {id:'log',t:'등대 일지',s:'1906년부터',body:['1906.04.01 · 초점등 점등. 이 등대에 처음 불이 들어온 날.','1987.06.20 · 건너편 해령항 매립 공사 중 석문 출토. 망원경으로 보임.','1987.11.02 · 건너편 등대 소등. 건너편 등대지기 실종. 렌즈는 그대로 남음.','1988.11 · 새벽, 첫 백야. 33분 동안 두 바다가 겹침. 건너편 사람 둘이 우리 부두에 서 있었다.','1990 · 건너편 실종 늘어남. 안개 속에서 이름을 불리고 대답한 사람들.','1991.11.12 · 무전 잡음. 아이 목소리.'],q:'건너편 등대가 꺼진 날은? (월일 네 자리)',a:['1102','112'],h:['일지에서 "소등"을 찾아보세요.','1987년 11월 ○○일.'],m:'4년. 건너편은 4년째 등대 없이 밤을 보내고 있다.'},
+ {id:'radio',t:'무전기',s:'잡음',body:['무전기 옆에 쪽지가 붙어 있다. 당신 글씨다.','"건너편 상황실 = 우리 상황실 번호를 거울에 비춰 읽을 것."','무전기 위 명판: 역해령 등대 · 상황실 직통 0333.'],q:'건너편 상황실 주파수는? (네 자리)',a:['3330'],h:['거울에 비추면 글자 순서가 뒤집힙니다.','0333을 뒤에서부터 읽어 보세요.'],m:'(잡음) “…아저씨? 아저씨 맞죠?” “여기 불 좀 켜 주세요. 엄마가 안개 속에서 내 이름을 불러요. 대답하면 안 된대요. …그런데 엄마 목소리예요.” “표를 하나 주웠어요. 이거 타면 거기로 갈 수 있대요. 물웅덩이에 넣어서 아저씨한테 보냈어요.”'},
+ {id:'drawer',t:'서랍',s:'번호 자물쇠',body:['책상 서랍에 네 자리 번호 자물쇠가 걸려 있다.','자물쇠에 새긴 글씨: "이 불이 처음 켜진 해."'],q:'자물쇠 번호는?',a:['1906'],h:['등대 일지의 첫 줄.','1906.'],m:'서랍 안에 놋쇠 열쇠가 있다. 등실 열쇠다. 그 아래, 오늘 아침에는 없던 젖은 봉투가 하나 있다. 수신: "등대 아저씨". 안에는 해령행 막차 승차권 1매, 7번 자리. 그리고 삐뚤빼뚤한 글씨. “이거 타면 이쪽으로 올 수 있대요. 이쪽 등대 켜 주세요.”'},
+ {id:'lens',t:'렌즈 조작반',s:'덮개',need:'drawer',lock:'덮개가 잠겨 있다. 등실 열쇠가 있어야 열린다.',body:['덮개 안쪽 명판: 유효 반경 4.2km.','"등대지기가 등실을 비우면 빛의 유효 반경은 1시간에 0.6km씩 줄어든다. 등대지기는 교대하지 않는다." (등대 운영 규정 제13조)'],q:'등실을 비우면 이 등대의 빛은 몇 시간 뒤 꺼지나?',a:['7'],h:['반경이 0이 될 때까지 걸리는 시간.','4.2 ÷ 0.6.'],m:'7시간. 03:10에 떠나면 아침 10시에 이 등대는 꺼진다. 그리고 다시는 켜지지 않는다. 표에 찍힌 숫자와 같다.'}];
+const Y91Q=Y91.filter(o=>o.q);
+const Y91E={go:['건너간 사람','열쇠를 들고 7번 자리에 앉는다',['당신은 놋쇠 열쇠를 주머니에 넣는다. 돌아올 때 쓸 생각이었다.','계단 아래 물웅덩이에 건너편 지하도 7번 승강장이 비친다. 막차가 들어온다. 7번 자리는 비어 있다. 당신은 앉는다. 아무와도 자리를 바꾸지 않았다. 표는 물 위로 건너왔으니까.','열차가 움직일 때 마지막으로 뒤를 본다. 하얀 낮 속에서 당신의 등대가 아직 빛난다. 7시간 뒤 꺼질 빛.','건너편 해령. 칠흑 같은 밤. 꺼진 등대의 계단을 오른다. 렌즈는 4년 전 그대로다. 손잡이를 돌린다.','불이 켜진다.','무전기에서 아이 목소리가 들린다. “…보여요! 아저씨, 보여요!”','아침 10시, 바다 건너 당신의 등대가 꺼진다. 그날 이후 역해령에는 밤이 오지 않는다. 당신은 돌아가지 않았다. 이쪽 불을 지켜야 하니까.','주머니 속 열쇠는 언젠가 등대곶 계단에서 떨어뜨렸다. 33년 뒤, 누군가 그것을 주워 유실물과에 맡긴다. "어느 문에도 맞지 않는 놋쇠 열쇠."','그해 11월, 건너편 해령에는 안개관리공단이 생겼다. 사람들은 하얗게 센 머리의 등대지기를 백로라고 불렀다.','무전기 너머의 아이는 일곱 살이었다. 이름은 윤재. 33년 뒤, 그 아이는 회수과 1팀장이 되어 신입에게 무전을 친다. “이름은 아직 말하지 마.”'],'1991.11.14 · 해령 등대 재점등 · 역해령 낮 연속 기록 1일째'],
+ stay:['꺼지지 않은 등대','등실에 남는다',['당신은 표를 서랍에 다시 넣는다. 등대지기는 교대하지 않는다. 그건 이쪽도 마찬가지다.','03:10. 창밖이 하얗게 밝아진다. 두 바다가 겹친다. 당신은 렌즈를 돌린다. 이쪽의 밤은 지켜졌다.','무전기가 한 번 울린다. 잡음 사이로 아이 목소리. “…아저씨?” 당신은 대답하지 않는다. 그쪽에서 이름을 부르면 대답하지 말라고 했으니까.','03:43. 다시 밤. 무전기는 그 뒤로 울리지 않는다.','건너편 등대 자리는 다음 해에도, 그다음 해에도 어둡다.','서랍 속 승차권은 해마다 조금씩 무거워진다.'],'1991.11.14 · 역해령 등대 정상 점등 · 건너편 등대 소등 5년째']};
+function y91Start(fresh){if(fresh||!S3||S3.end){S3={v:1,solved:[],hints:{},open:null,t0:Date.now()};save3()}sideCards(Y91PRO,'등실을 둘러본다',()=>{location.hash='y1991';scrollTo(0,0)})}
+function y91Scene(){const $=id=>document.getElementById(id);document.querySelector('.cv-y91sec')?.remove();document.querySelector('.cv-archsec')?.remove();const m=location.hash.match(/^#y1991(?:-(go|stay))?$/);if(!m)return false;
+ $('cv-intro').hidden=true;['a','b','c','d','t'].forEach(k=>{if($('cv-end-'+k))$('cv-end-'+k).hidden=true});const sec=document.createElement('section');sec.className='cv cv-end cv-y91sec';$('main').appendChild(sec);scrollTo(0,0);
+ if(m[1]){const E=Y91E[m[1]],f=found3(),st=S3||{};sec.classList.add('y-'+m[1]);
+  sec.innerHTML=`<div class="in"><span class="eyebrow">3회차 엔딩 · ${m[1]==='go'?'정사(正史)':'다른 밤'}</span><h1>${E[0]}</h1><div class="story">${E[2].map(x=>x.startsWith('“')?`<q>${esc(x)}</q>`:`<p>${esc(x)}</p>`).join('')}</div><p class="tick-note">${E[3]}</p>
+<p class="cv-score">${st.t0?`3회차 · 실제 걸린 시간 ${fmt((st.t1||Date.now())-st.t0)} · 힌트 ${st.used||0}번 · 오답 ${st.wrong||0}번`:''}</p>
+<div class="cv-rec end"><b>3회차 엔딩 ${Object.keys(f).length} / 2</b><ul>${['go','stay'].map(k=>`<li class="${f[k]?'on':''}"><small>${f[k]?Y91E[k][1]:'???'}</small>${f[k]?Y91E[k][0]:'아직 찾지 못함'}</li>`).join('')}</ul></div>
+<div class="acts"><button type="button" class="b1 cv-y91-again">3회차 다시 하기</button>${found().c&&found2().z?'<a class="b3" href="play.html#archive">사건 기록 보관소 →</a>':''}<a class="b3" href="play.html">본편 표지로</a></div></div>`;
+  sec.querySelector('.cv-y91-again').onclick=()=>y91Start(true);return true}
+ if(!S3||S3.end){sec.innerHTML='<div class="in"><p>3회차는 표지에서 시작할 수 있습니다.</p><div class="acts"><a class="b1" href="play.html">표지로</a></div></div>';return true}
+ const draw=()=>{const sv=S3.solved,all=Y91Q.every(o=>sv.includes(o.id));
+  sec.innerHTML=`<div class="in y91"><span class="eyebrow">3회차 · 1991년 11월 13일 밤 · 역해령 등대 등실</span><h1>1991년의 등대지기</h1>
+<p class="y91-k">살펴본 단서 ${sv.length} / ${Y91Q.length}${all?' · 03:10이 다가온다':''}</p>
+<div class="y91-room" role="group" aria-label="등실의 물건">${Y91.map(o=>{const lk=o.need&&!sv.includes(o.need),dn=o.q&&sv.includes(o.id);return `<button type="button" class="y91-o${S3.open===o.id?' on':''}${dn?' done':''}${lk?' locked':''}" data-o="${o.id}" aria-pressed="${S3.open===o.id}"><b>${o.t}</b><small>${lk?'잠겨 있음':dn?'확인함':o.s}</small></button>`}).join('')}</div>
+<div class="y91-pane" aria-live="polite"></div>${all?'<div class="acts"><button type="button" class="b1 y91-final">03:10 · 백야가 온다</button></div>':''}</div>`;
+  const pane=sec.querySelector('.y91-pane'),o=Y91.find(x=>x.id===S3.open);
+  if(!o)pane.innerHTML='<p class="y91-hint">등실을 둘러보세요. 물건을 누르면 자세히 볼 수 있습니다.</p>';
+  else if(o.need&&!sv.includes(o.need))pane.innerHTML=`<h3>${o.t}</h3><p>${esc(o.lock)}</p>`;
+  else{const dn=sv.includes(o.id),hn=S3.hints[o.id]||0;pane.innerHTML=`<h3>${o.t}</h3>${o.body.map(t=>`<p>${esc(t)}</p>`).join('')}${o.q?(dn?`<p class="y91-after">${esc(o.m)}</p>`:`<form class="y91-q" novalidate><label for="y91In">${esc(o.q)}</label><div><input id="y91In" autocomplete="off" spellcheck="false" placeholder="답 입력"><button type="submit">확인</button></div><p class="y91-msg" role="status" aria-live="polite"></p></form><div class="y91-h">${o.h.slice(0,hn).map((t,k)=>`<p><b>힌트 ${k+1}</b> ${esc(t)}</p>`).join('')}${hn<2?`<button type="button" class="y91-hb">힌트 ${hn+1} 보기 (무료)</button>`:''}</div>`):''}`;
+   const f=pane.querySelector('.y91-q');if(f)f.addEventListener('submit',e=>{e.preventDefault();const v=pane.querySelector('#y91In').value,msg=pane.querySelector('.y91-msg');if(!v.trim()){msg.textContent='답을 입력해 주세요.';return}
+    if(o.a.some(x=>z(norm(x))===z(norm(v)))){SND.stamp();setTimeout(()=>SND.chime(),180);S3.solved.push(o.id);save3();draw();sec.querySelector('.y91-after')?.scrollIntoView({block:'nearest'})}else{SND.wrong();S3.wrong=(S3.wrong||0)+1;save3();msg.textContent='맞지 않는다. 방 안을 다시 보자.';f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')}});
+   pane.querySelector('.y91-hb')?.addEventListener('click',()=>{SND.hint();S3.hints[o.id]=hn+1;S3.used=(S3.used||0)+1;save3();draw();pane.querySelector('.y91-hb,.y91-q input')?.focus()})}
+  sec.querySelector('.y91-room').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;S3.open=b.dataset.o;save3();SND.click();draw();setTimeout(()=>(sec.querySelector('.y91-pane input')||sec.querySelector(`[data-o="${b.dataset.o}"]`)).focus(),20)});
+  sec.querySelector('.y91-final')?.addEventListener('click',final)};
+ const final=()=>{SND.thud();sec.innerHTML=`<div class="in"><span class="eyebrow">3회차 · 마지막</span><h1>03:10</h1><div class="story"><p class="ci-t">1991년 11월 14일 03:10 · 역해령 등대</p><p>창밖이 하얗게 밝아진다. 두 바다가 겹친다. 부두 아래 물웅덩이에 건너편 지하도 7번 승강장이 비친다. 막차가 들어온다.</p><p>무전기에서 잡음 사이로 아이 목소리가 들린다. “…아저씨?”</p><p>손에는 7번 승차권. 주머니에는 등실 열쇠. 당신이 떠나면 7시간 뒤 이 등대는 꺼지고, 다시는 켜지지 않는다.</p></div><div class="cv-sch" role="group" aria-label="선택"><button type="button" data-c="go">열쇠를 들고 7번 자리에 앉는다<small>건너편 등대를 켜러 간다</small></button><button type="button" data-c="stay">등실에 남는다<small>이쪽의 밤을 지킨다</small></button></div></div>`;
+  sec.querySelector('.cv-sch button').focus();sec.querySelector('.cv-sch').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const k=b.dataset.c;S3.end=k;S3.t1=Date.now();save3();const f=found3();f[k]=f[k]||Date.now();ls.set(S3EK,JSON.stringify(f));achieve('keeper');location.hash='y1991-'+k})};
+ draw();return true}
+/* ---------- 사건 기록 보관소 (진엔딩 + 2회차 진엔딩 뒤) ---------- */
+const ARCH=[
+ ['1906.04.01','','역해령 등대 초점등 점등. 이 등대에 처음 불이 들어온 날.',1],
+ ['1987.06.20','해령항 매립 공사 중 바다 밑에서 석문 출토.','등대지기가 망원경으로 건너편 석문을 봄.',1],
+ ['1987.11.02','해령 등대 소등. 등대지기 실종. 렌즈는 그대로 남음.','',1],
+ ['1988.11','첫 번째 백야. 33분 동안 새벽 하늘이 낮처럼 밝아짐.','두 바다가 처음 겹친 33분. 건너편 사람 둘이 역해령 부두에 서 있었다.'],
+ ['1991.11.14','새벽, 꺼진 등대에 불이 들어옴. 사람들은 그를 백로라고 불렀다. 같은 달 해령시 안개관리공단 출범.','등대지기가 놋쇠 열쇠를 들고 7번 자리에 앉아 떠남. 아침 10시 등대가 꺼지고, 그날부터 밤이 오지 않음. 무전기 너머의 일곱 살 아이 이름은 윤재.',1],
+ ['2009','등대 상시 점등.',''],
+ ['2026.10.21','공단 정문 우편함에 수신인 "34기" 봉투 (R-2026-083). 0등급 맑음. 매일 무거워짐.','저쪽 인사과의 첫 발송.'],
+ ['2026.10.29','지하도 B구간에서 막차 승차권 13매 회수. 정리 뒤 12매 (R-2026-088).','물웅덩이 속 저쪽 유실물과 직원의 손이 1매를 가져감. 저쪽 34기가 되찾았으나 스스로는 쓸 수 없다.'],
+ ['2026.10.30','','"표는 건네받아야만 쓸 수 있다. 물 위에 내려놓은 표는 누구의 자리도 바꾸지 않는다." (역-2026-090)'],
+ ['2026.11.12','여객터미널에서 마지막 장이 매일 바뀌는 일기장 반쪽 습득.','나머지 반쪽 보관 (역-2026-097).'],
+ ['2026.11.21 ~ 22','해령역 대합실 휴대전화 습득. 04:12 공단 대표번호로 4초 통화, 파도 소리.','03:54 (저쪽 시각) 상황실 0333이 건 4초. 두 시계는 18분 어긋나 있다.'],
+ ['2026.11.24','03:10 보관함 B-12에서 휴대전화가 사라짐. 잠금은 그대로.','거울 경로로 회수.'],
+ ['2026.11.27','등대곶 계단에서 "어느 문에도 맞지 않는 놋쇠 열쇠" 습득.','저쪽 34기가 이름의 첫 글자를 잊음. "엄마가 내 이름을 부르다 멈췄다."'],
+ ['2026.11.30','수변공원에서 촬영된 적 없는 가족사진 액자 습득. 네 번째 인물은 백로.',''],
+ ['2026.12.01','일기 "34기가 온다."','일기 "나는 가지 않는다. 바꾼다."'],
+ ['2026.12.10','제34기 최종 합격자 발표. 34-0333.','같은 번호를 가진 저쪽 34기.'],
+ ['2026.12.13','01:34 제3부두 냉동창고 CCTV에 34기와 같은 얼굴 (R-2026-118).','저쪽 34기가 7번 승차권을 동봉해 두 번째 봉투 발송.'],
+ ['2026.12.14','22:49 문틈에 두 번째 통지서. 23:03 1588-0333에서 4초짜리 전화. (본편 시작)','일기 "7번 자리. 그림자는 반대로."'],
+ ['2026.12.15','03:10 예보에 없던 백야. 23:00 첫 출근.','계속 낮. 12,815일째.'],
+ ['2026.12.16','03:28 구 해령역 지하도 B구간 7번 승강장. 표를 물 위에 내려놓음. 03:43 다시 밤.','03:10 (저쪽 시각) 표를 받아 위로 난 계단을 오름. 등실 문에 놋쇠 열쇠가 꽂혀 있었다. 12,816일 만의 밤. 등대지기 1명 신규 임용 (34기).']];
+const ARCHQ=[
+ ['왜 통지서가 두 통이었나','두 해령에 같은 수험번호 34-0333을 가진 합격자가 한 명씩 있었다. 출근은 한 사람만 할 수 있다. 먼저 관측동 문을 여는 쪽이 34기가 된다.'],
+ ['저쪽 34기는 왜 자기 표를 이쪽에 보냈나','막차 표는 스스로 가질 수 없고, 저쪽 사람에게 건네받아야만 쓸 수 있다. 그래서 되찾은 표를 이쪽으로 보내고, 돌려받기를 기다렸다. 손으로 건네받으면 자리가 바뀌고, 물 위로 건네받으면 아무 자리도 바뀌지 않는다.'],
+ ['왜 이름이었나','밤이 오지 않는 도시의 사람들은 잠들지 못하고 이름을 잊는다. 이름을 말해 주면 그 이름은 묻는 쪽의 것이 된다. "이름 부르면, 대답해 줘."는 그래서였다.'],
+ ['18분','저쪽 시계는 이쪽보다 18분 늦다. 저쪽 공지의 03:10은 이쪽의 03:28. 이쪽 백야(03:10~03:43)와 겹치는 15분만이 표를 돌려줄 수 있는 시간이었다.'],
+ ['1991','백로가 건너온 해. 등대는 몇 번이고 그 숫자를 빛으로 되풀이했다. 그 숫자를 알아보는 사람은 같은 길을 걸어 본 사람뿐이니까.'],
+ ['놋쇠 열쇠','1991년 백로가 저쪽 등실에서 가지고 건너온 열쇠. 33년 동안 이쪽에 있다가 등대곶 계단에서 주워졌다. 12월 16일 새벽, 그 열쇠는 저쪽 등실 문에 꽂혀 있었다. 누가 꽂아 두었는지는 기록에 없다. 다만 그 시각 회수과 1팀은 해안도로에 있었고, 팀장만 자리에 없었다.'],
+ ['열세 번째 표','열세 장의 표 중 하나는 늘 "돌아올 사람 몫"이었다. 1991년에는 등대지기가, 2026년에는 저쪽 34기가 그 표로 자기 자리를 찾아갔다.']];
+function archScene(){const $=id=>document.getElementById(id);document.querySelector('.cv-archsec')?.remove();if(location.hash!=='#archive')return false;
+ $('cv-intro').hidden=true;['a','b','c','d','t'].forEach(k=>{if($('cv-end-'+k))$('cv-end-'+k).hidden=true});const sec=document.createElement('section');sec.className='cv cv-end cv-archsec';$('main').appendChild(sec);scrollTo(0,0);
+ const open=found().c&&found2().z,y3=!!found3().go;
+ if(!open){sec.innerHTML='<div class="in"><span class="eyebrow">사건 기록 보관소</span><h1>열람 제한</h1><p>본편 진엔딩과 2회차 진엔딩을 모두 본 사람만 열람할 수 있습니다.</p><div class="acts"><a class="b1" href="play.html">표지로</a></div></div>';return true}
+ sec.innerHTML=`<div class="in arch"><span class="eyebrow">회수과 1팀 정리 · 열람 등급 34</span><h1>사건 기록 보관소</h1><p class="arch-lead">두 해령에 흩어져 있던 기록을 한 줄로 이었습니다. 왼쪽은 이쪽(해령), 오른쪽은 저쪽(역해령)입니다.${y3?'':' 몇 줄은 3회차를 마치면 열립니다.'}</p>
+<div class="arch-tl" role="table" aria-label="연표"><div class="arch-h" role="row"><span role="columnheader">날짜</span><span role="columnheader">이쪽 · 해령</span><span role="columnheader">저쪽 · 역해령</span></div>
+${ARCH.map(([d,a,b,y])=>{const hide=y&&!y3;return `<div class="arch-r${hide?' hide':''}${d.startsWith('1991')?' key':''}" role="row"><b role="cell">${d}</b><p role="cell">${hide?(a?'3회차에서 열람':''):esc(a)}</p><p role="cell">${hide?(b?'3회차에서 열람':''):esc(b)}</p></div>`}).join('')}</div>
+<h2 class="arch-q-t">흩어진 단서는 이렇게 이어진다</h2><div class="arch-q">${ARCHQ.map(([q,a])=>`<details><summary>${q}</summary><p>${esc(a)}</p></details>`).join('')}</div>
+<p class="arch-sg">기록 정리 · 회수과 1팀장 도윤재<br><small>“이름은 내일 알려 줘. 오늘 밤 살아서 퇴근했으니까.”</small></p>
+<div class="acts">${y3?'':'<button type="button" class="b1 arch-y91">3회차 · 1991년의 등대지기 →</button>'}<a class="b3" href="play.html">표지로</a></div></div>`;
+ sec.querySelector('.arch-y91')?.addEventListener('click',()=>y91Start(!(S3&&!S3.end)));return true}
 /* ---------- 유실물과 보관동 B열 열람 (민원서비스 › 유실물 조회) ---------- */
 const LKK='hr-locker';const lkGet=()=>{try{return JSON.parse(ls.get(LKK)||'{}')}catch(e){return {}}};
 const LOCK=[
@@ -651,7 +740,7 @@ const ANOM=[
 let AN=null,anT=null;
 const anSub=()=>{const h=decodeURIComponent(location.hash.slice(1));if(/^post-\d+$/.test(h))return 'post';const m=(HR.MENU||[]).find(x=>x.k===document.body.dataset.page);return m?(m.sub.some(s=>s[0]===h)?h:m.sub[0][0]):''};
 const anSay=t=>{let r=document.getElementById('anomSr');if(!r){r=document.createElement('div');r.id='anomSr';r.className='sr';r.setAttribute('aria-live','polite');document.body.appendChild(r)}r.textContent='';setTimeout(()=>r.textContent=t,60)};
-function anOff(){if(!AN)return;const {r}=AN;r.el.classList.remove('anom-on','anom-hl');['tabindex','role','aria-label'].forEach(a=>r.el.removeAttribute(a));r.undo();AN=null}
+function anOff(){if(!AN)return;AN.jb?.remove();const {r}=AN;r.el.classList.remove('anom-on','anom-hl');['tabindex','role','aria-label'].forEach(a=>r.el.removeAttribute(a));r.undo();AN=null}
 function anPlan(first){clearTimeout(anT);if(TRIAL||!S||document.body.dataset.page==='play')return;const g=anGot();if(Object.keys(g).length>=ANOM.length&&!achGot().anom)achieve('anom');const pg=document.body.dataset.page,sub=anSub();
  const c=ANOM.filter(a=>!g[a[0]]&&a[3]===pg&&(a[4]===''||a[4]===sub));if(!c.length)return;
  anT=setTimeout(()=>anShow(c[Math.floor(Math.random()*c.length)]),(first?6:24)*1000+Math.random()*(first?8000:20000))}
@@ -659,7 +748,7 @@ function anShow(a){if(ENC||document.visibilityState!=='visible'||document.queryS
  const r=a[6]();if(!r){anT=setTimeout(()=>anShow(a),2500);return}const b=r.el.getBoundingClientRect();
  if(b.bottom<60||b.top>innerHeight-40||!b.width){r.undo();anT=setTimeout(()=>anShow(a),2500);return}
  const hl=ASSIST();AN={a,r};r.el.classList.add('anom-on');if(hl)r.el.classList.add('anom-hl');r.el.tabIndex=0;r.el.setAttribute('role','button');r.el.setAttribute('aria-label','이상 현상 · 눌러서 회수');
- SND.anom();if(hl)anSay('누리집 한 곳이 잠깐 달라졌습니다. 이상 현상을 눌러 회수할 수 있습니다.');
+ SND.anom();if(hl){anSay('누리집 한 곳이 잠깐 달라졌습니다. 이상 현상을 눌러 회수할 수 있습니다.');const jb=document.createElement('button');jb.type='button';jb.className='anom-jump';jb.textContent='달라진 곳으로 가기';jb.onclick=()=>{jb.remove();r.el.scrollIntoView({block:'center'});r.el.focus()};document.body.appendChild(jb);AN.jb=jb;if(KBD)jb.focus()}
  anT=setTimeout(()=>{if(AN&&AN.a===a){anOff();anPlan()}},(hl?10:4.5)*1000)}
 function anTake(){if(!AN)return;const {a,r}=AN,b=r.el.getBoundingClientRect();clearTimeout(anT);anOff();const g=anGot();g[a[0]]=Date.now();ls.set(ANK,JSON.stringify(g));const n=Object.keys(g).length;
  const f=document.createElement('div');f.className='anom-stamp';f.setAttribute('aria-hidden','true');f.textContent='회수';f.style.left=(b.left+b.width/2)+'px';f.style.top=(b.top+b.height/2)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1300);
@@ -737,7 +826,7 @@ function wnEvent(){if(ENC||!S||S.end||S.wn1==='done')return;const DUR=240;
  const remain=Math.max(5,Math.round((S.wn1end-Date.now())/1000));
  ls.set('hr-wn-game','1');ls.set('hr-wn-prev',String(Date.now()+remain*1000));
  const hud=document.querySelector('.case-hud');if(!hud)return;
- const L=document.createElement('div');L.className='case-enc';L.innerHTML=`<div class="enc-bar"><b>예보에 없던 백야</b><span>그림자들이 거리로 나왔다. 대부분은 당신을 피한다. 피하지 않는 하나가 있다.</span><button type="button" class="enc-cur">커튼을 친다 <small>(백야를 피한다)</small></button></div>`;hud.appendChild(L);
+ const L=document.createElement('div');L.className='case-enc';L.innerHTML=`<div class="enc-bar"><b>예보에 없던 백야</b><span>그림자들이 거리로 나왔다. 대부분은 당신을 피한다. 피하지 않는 하나가 있다.</span><button type="button" class="enc-go" hidden>그림자에게 말 걸기</button><button type="button" class="enc-cur">커튼을 친다 <small>(백야를 피한다)</small></button></div>`;hud.appendChild(L);L.querySelector('.enc-bar').setAttribute('role','region');L.querySelector('.enc-bar').setAttribute('aria-label','예보에 없던 백야');srSay('예보에 없던 백야가 시작되었습니다. 그림자들이 거리로 나왔습니다. 커튼을 쳐서 피할 수 있습니다. 도망가지 않는 그림자가 나타나면 알려 드립니다.');
  const W=()=>innerWidth,H=()=>innerHeight;let px=-999,py=-999;let tdown=false;const mv=e=>{if(e.pointerType!=='mouse'&&!tdown&&e.type==='pointermove')return;px=e.clientX;py=e.clientY};const dn=e=>{if(e.pointerType!=='mouse')tdown=true;mv(e)};const up=e=>{if(e.pointerType!=='mouse'){tdown=false;px=py=-999}};addEventListener('pointermove',mv,{passive:true});addEventListener('pointerdown',dn,{passive:true});addEventListener('pointerup',up,{passive:true});addEventListener('pointercancel',up,{passive:true});
  const A=[];const base=()=>Math.max(140,Math.min(H()*.32,300));
  const KS=['man','woman','child','elder','woman','elder'];for(let k=0;k<6;k++){const kind=KS[k],d=Math.random()<.5?1:-1,h=base()*(.7+Math.random()*.45)*(kind==='child'?.65:1);
@@ -745,7 +834,7 @@ function wnEvent(){if(ENC||!S||S.end||S.wn1==='done')return;const DUR=240;
  let talker=null,chaser=null,t0=performance.now(),scares=0,done=false,talked=S.wn1talk||null;
  const clickScare=e=>{if(done||e.target.closest('.enc-cur,.enc-talk,.enc-dlg,.case-panel,.case-tab'))return;if(scares<2&&Math.random()<.3){scares++;scare(['대답해','여기야','34기?','돌아봐'][Math.random()*4|0])}};
  addEventListener('click',clickScare,true);
- const sayDlg=()=>{if(talked)return;const d=document.createElement('div');d.className='enc-dlg';d.setAttribute('role','dialog');d.setAttribute('aria-label','그림자');
+ const sayDlg=()=>{if(talked)return;const gb=L.querySelector('.enc-go');if(gb)gb.hidden=true;const d=document.createElement('div');d.className='enc-dlg';d.setAttribute('role','dialog');d.setAttribute('aria-label','그림자');
   d.innerHTML=`<p class="who">반사띠가 빛나는 그림자</p><p>“…34기? 거기 있지? 이름이 뭐야?”</p><div class="ch"><button type="button" data-a="name">이름을 말한다</button><button type="button" data-a="no">수험번호로 답한다 <small>34-0333</small></button><button type="button" data-a="silent">대답하지 않는다</button></div>`;L.appendChild(d);d.querySelector('button').focus();
   d.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;d.remove();talked=a;S.wn1talk=a;save();if(a==='no')achieve('name');
    if(a==='name'){scare('…'+'고마워');toast('그림자가 당신의 목소리로 당신의 이름을 따라 말했다. 60분이 사라졌다.');if(talker)talker.fl=1;spendT(60)}
@@ -761,7 +850,7 @@ function wnEvent(){if(ENC||!S||S.end||S.wn1==='done')return;const DUR=240;
  let last=performance.now();
  const loop=now=>{if(done)return;const dt=Math.max(0,Math.min(50,now-last))/16.7;last=now;const el=(now-t0)/1000;
   if(Date.now()>=S.wn1end){finish('time');return}
-  if(!talker&&!talked&&el>12){const h=base()*1.05;const e=actor(L,'man','front',h,'enc-talk');e.setAttribute('role','button');e.setAttribute('tabindex','0');e.setAttribute('aria-label','도망가지 않는 그림자에게 말을 건다');e.addEventListener('click',sayDlg);e.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();sayDlg()}});if(ASSIST()){const lb=document.createElement('span');lb.className='enc-lb';lb.textContent='도망가지 않는 그림자 · 눌러서 말 걸기';L.appendChild(lb);e._lb=lb}talker={el:e,kind:'man',pose:'front',t:'talk',x:W()*(.3+Math.random()*.4),y:H()*.86,d:0,sp:0,h,fl:0};A.push(talker)}
+  if(!talker&&!talked&&el>12){const h=base()*1.05;const e=actor(L,'man','front',h,'enc-talk');e.setAttribute('role','button');e.setAttribute('tabindex','0');e.setAttribute('aria-label','도망가지 않는 그림자에게 말을 건다');e.addEventListener('click',sayDlg);e.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();sayDlg()}});{const go=L.querySelector('.enc-go');go.hidden=false;go.onclick=()=>{go.hidden=true;sayDlg()};srSay('도망가지 않는 그림자가 나타났습니다. 화면 위의 "그림자에게 말 걸기" 버튼으로 말을 걸 수 있습니다.');if(KBD)go.focus()}if(ASSIST()){const lb=document.createElement('span');lb.className='enc-lb';lb.textContent='도망가지 않는 그림자 · 눌러서 말 걸기';L.appendChild(lb);e._lb=lb}talker={el:e,kind:'man',pose:'front',t:'talk',x:W()*(.3+Math.random()*.4),y:H()*.86,d:0,sp:0,h,fl:0};A.push(talker)}
   if(!chaser&&el>45){const h=base()*1.15,fromL=Math.random()<.5;const e=actor(L,'woman','walk',h,'enc-chase');chaser={el:e,kind:'woman',pose:'walk',t:'chase',x:fromL?-80:W()+80,y:H()*.9,d:fromL?1:-1,sp:.9,h,fl:0,cool:0};A.push(chaser);toast('뒤에서 누군가 따라온다. 닿지 않게 피하세요.')}
   const T=now/1000;
   for(const a of A){const cx=a.x,cy=a.y-a.h/2,dx=px-cx,dy=py-cy,dist=Math.hypot(dx,dy);if(a.t==='x'){updX(a,dt,T,dist,dx,W());continue}a.ph=a.ph??Math.random()*6;a.st=a.st||'walk';a.tm=a.tm??(2+Math.random()*5);
