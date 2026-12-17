@@ -6,7 +6,7 @@ const go=async u=>{await p.goto(B+u);await p.waitForTimeout(600)};
 await go('index.html');await p.evaluate(()=>{localStorage.clear();localStorage.setItem('hr-intro','1');localStorage.setItem('hr-full','1');localStorage.setItem('hr-case-end','{"c":1}');localStorage.setItem('hr-case',JSON.stringify({v:3,n:23,mode:'r',step:23,solved:[...Array(23).keys()],hints:{},miss:{},cost:900,t0:Date.now(),end:'c',wn1:'done'}))});
 await go('play.html');R.sideBox=await p.isVisible('.cv-side');await p.screenshot({path:OUT+'/sd_cover.png',fullPage:false});
 await p.click('.cv-side .cv-side-new');await p.waitForTimeout(400);for(let i=0;i<3;i++){await p.click('.hi-next');await p.waitForTimeout(200)}await p.screenshot({path:OUT+'/sd_pro.png'});await p.click('.hi-next');await p.waitForLoadState();await p.waitForTimeout(900);
-R.url=p.url().split('/').pop();R.mirror=await p.evaluate(()=>document.documentElement.classList.contains('mirror'));R.hud=await p.textContent('#caseProg');R.sideHud=await p.isVisible('.case-hud.side');
+R.url=p.url().split('/').pop();R.mirror=await p.evaluate(()=>document.documentElement.classList.contains('mirror'));R.hud=await p.textContent('#caseProg');R.sideHud=await p.isVisible('.case-hud.side .case-tab');
 // data checks
 await go('notice.html#recovery');R.rec090=(await p.textContent('main')).includes('막차 승차권 사용 규칙');
 await go('about.html#staff');R.dirPre=(await p.textContent('main')).includes('(공석)');
