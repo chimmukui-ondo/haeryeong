@@ -915,24 +915,59 @@ html.case-shake body{animation:cShake .5s}
 .mx .mxr[aria-pressed=true]{background:#2a0d0b;color:#fff}
 html.mirror.mread body>*:not(.mx):not(.whiteout):not(dialog):not(.wn-fx):not(.wn-whs):not(.case-hud):not(.fog-alert){transform:none!important}
 /* 전화 연결 */
-.tel{display:grid;grid-template-columns:280px minmax(0,1fr);gap:22px;align-items:start}
-.tel-pad{background:#0B2E2E;border-radius:22px;padding:18px;box-shadow:0 18px 40px rgba(11,46,46,.25)}
-.tel-scr{background:#071c1c;border-radius:12px;padding:12px 14px;margin-bottom:14px;color:#9fd9c8}
-.tel-scr small{display:block;font-size:12px;color:#7f9894}.tel-scr b{display:block;min-height:1.3em;font:700 28px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#e9efed}
-.tel-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.tel-keys button{height:54px;border-radius:50%;width:54px;justify-self:center;background:#12494A;color:#fff;font-size:20px;font-weight:700}
-.tel-keys button:hover{background:#1D6B6B}.tel-keys button:active{transform:scale(.94)}
-.tel-act{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
-.tel-del{width:48px;height:48px;border-radius:50%;color:#b9ccc8;font-size:20px}
-.tel-call{flex:1;margin-left:12px;height:52px;border-radius:26px;background:#2b9a5a;color:#fff;font-weight:700;font-size:16px}
-.tel-call.on{background:#c63a0b}
-.tel-log{min-height:300px;max-height:480px;overflow:auto;padding:18px 20px;border:1px solid var(--g2);border-radius:14px;background:var(--card)}
-.tel-log p{margin:0 0 10px;line-height:1.7}
-.tel-idle{color:var(--g5)}.tel-who{font-weight:700;color:var(--p5);border-bottom:1px solid var(--g2);padding-bottom:8px}
-.tel-line{font-family:var(--serif);font-size:16px}.tel-sfx{color:var(--g5);font-style:italic;font-size:14px}
-.tel-morse{font:700 16px/1.6 ui-monospace,Menlo,monospace;letter-spacing:.06em}
-.tel-end{color:var(--g5);font-size:13px;text-align:center}
-.tel-log.fade p{filter:blur(3px);opacity:.5;transition:filter 3s,opacity 3s}
-.mo .tel-log p{animation:faIn .4s ease-out}
+.tel{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;align-items:start}
+.tel-pad{position:relative;background:linear-gradient(160deg,#164b4b 0%,#0d3333 45%,#082424 100%);border-radius:26px;padding:16px 18px 18px;box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 -3px 0 rgba(0,0,0,.35) inset,0 22px 44px rgba(11,46,46,.32),0 4px 10px rgba(11,46,46,.2);color:#cfe3de}
+.tel-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.tel-brand{font:700 12px/1.2 var(--serif);letter-spacing:.14em;color:#e7d9b0}.tel-brand small{display:block;font:500 10.5px/1.4 inherit;font-family:system-ui,sans-serif;letter-spacing:.04em;color:#7fa39d}
+.tel-leds{display:flex;gap:7px}.tel-leds i{width:7px;height:7px;border-radius:50%;background:#2a4442;box-shadow:0 0 0 1px rgba(0,0,0,.4) inset}
+.tel-leds .l-pw{background:#4fd18b;box-shadow:0 0 6px #4fd18b}
+.tel-pad[data-st=ring] .l-ln{background:#ffb238;box-shadow:0 0 8px #ffb238;animation:tLed .5s steps(2) infinite}
+.tel-pad[data-st=talk] .l-ln{background:#ffb238;box-shadow:0 0 8px #ffb238}
+@keyframes tLed{50%{opacity:.25}}
+.tel-grill{height:10px;margin:0 30% 12px;background:radial-gradient(circle,#041616 1.4px,transparent 1.8px) 0 0/8px 5px;opacity:.9}
+.tel-scr{position:relative;overflow:hidden;background:linear-gradient(#a9c99a,#8fb482);border-radius:10px;padding:9px 12px 10px;margin-bottom:16px;color:#16301f;box-shadow:0 2px 0 rgba(0,0,0,.45) inset,0 0 0 3px #062020,0 0 0 4px rgba(255,255,255,.08)}
+.tel-scr:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 1px,transparent 1px 3px);pointer-events:none}
+.tel-sb{display:flex;justify-content:space-between;font:700 11px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.06em;opacity:.8}
+.tel-scr b{display:block;min-height:1.25em;font:700 30px/1.25 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#0f2416;margin:2px 0}
+.tel-pad[data-st=idle] .tel-scr b:after{content:"";display:inline-block;width:.5em;height:3px;margin-left:2px;background:currentColor;vertical-align:.1em;animation:tLed 1s steps(2) infinite}
+.tel-who2{font:600 12.5px/1.4 system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.4em}
+.tel-wave{display:flex;gap:3px;align-items:flex-end;height:12px;margin-top:5px;opacity:0;transition:opacity .3s}
+.tel-wave i{flex:1;height:30%;background:#1f3d27;border-radius:1px}
+.tel-pad[data-st=talk] .tel-wave{opacity:.75}.tel-pad[data-st=talk] .tel-wave i{animation:tWv .9s ease-in-out infinite alternate}
+.tel-wave i:nth-child(3n){animation-delay:-.3s!important}.tel-wave i:nth-child(3n+1){animation-delay:-.55s!important}.tel-wave i:nth-child(4n){animation-duration:.6s!important}
+@keyframes tWv{to{height:100%}}
+.tel-pad[data-st=ring]{animation:tRing 1.2s ease-in-out infinite}
+@keyframes tRing{0%,40%,100%{transform:none}5%,15%,25%{transform:rotate(-.8deg)}10%,20%,30%{transform:rotate(.8deg)}}
+.tel-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:9px 12px}
+.tel-keys button{height:50px;border-radius:12px;background:linear-gradient(#1e5b5a,#154646);color:#fff;box-shadow:0 3px 0 #052020,0 4px 8px rgba(0,0,0,.25),0 1px 0 rgba(255,255,255,.14) inset;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;transition:transform .06s,box-shadow .06s,background .15s}
+.tel-keys b{font:700 20px/1 system-ui,sans-serif}.tel-keys small{font-size:8.5px;letter-spacing:.14em;color:#8fb8b1;margin-top:3px;min-height:9px}
+.tel-keys button:hover{background:linear-gradient(#256968,#1a5251)}
+.tel-keys button:active,.tel-keys button.pr{transform:translateY(3px);box-shadow:0 0 0 #052020,0 1px 3px rgba(0,0,0,.3),0 1px 0 rgba(255,255,255,.1) inset}
+.tel-act{display:flex;gap:12px;align-items:center;margin-top:16px}
+.tel-del{width:50px;height:50px;border-radius:12px;color:#9fbdb7;display:grid;place-items:center}.tel-del:hover{color:#fff;background:rgba(255,255,255,.06)}
+.tel-del svg{width:24px;height:24px;fill:currentColor}
+.tel-call{flex:1;height:52px;border-radius:14px;background:linear-gradient(#36b06a,#248a50);color:#fff;font-weight:700;font-size:16px;display:flex;gap:8px;align-items:center;justify-content:center;box-shadow:0 3px 0 #11502c,0 6px 14px rgba(36,138,80,.35);transition:transform .06s,box-shadow .06s}
+.tel-call svg{width:20px;height:20px;fill:currentColor;transition:transform .3s}
+.tel-call:active{transform:translateY(3px);box-shadow:0 0 0 #11502c}
+.tel-call.on{background:linear-gradient(#e0532a,#bb3510);box-shadow:0 3px 0 #6e1e07,0 6px 14px rgba(198,58,11,.4)}.tel-call.on svg{transform:rotate(135deg)}
+.tel-rec{margin-top:14px;padding-top:12px;border-top:1px dashed rgba(255,255,255,.14)}
+.tel-rec small{display:block;font-size:11px;color:#7fa39d;margin-bottom:6px;letter-spacing:.06em}
+.tel-rec div{display:flex;flex-wrap:wrap;gap:6px}
+.tel-rec button{padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.07);color:#d8e8e4;font:600 12.5px/1.4 ui-monospace,Menlo,monospace}.tel-rec button:hover{background:rgba(255,255,255,.16)}
+.tel-log{border-radius:6px;background:#fbf8ef;color:#2b2a26;box-shadow:0 1px 2px rgba(0,0,0,.08),0 10px 28px rgba(11,46,46,.12);border:1px solid #e6dfcc;overflow:hidden}
+.tel-hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;padding:14px 22px 10px 64px;border-bottom:2px solid #c9a24a;background:#f5efdd}
+.tel-hd b{font:700 15px/1.3 var(--serif);letter-spacing:.08em}.tel-hd span{font-size:12px;color:#8a7f66;font-variant-numeric:tabular-nums}
+.tel-body{position:relative;min-height:320px;max-height:480px;overflow:auto;padding:14px 22px 18px 64px;background:repeating-linear-gradient(#fbf8ef 0 31px,#e9e2cf 31px 32px) 0 14px/100% 32px local,#fbf8ef}
+.tel-body:before{content:"";position:absolute;left:50px;top:0;bottom:0;border-left:1px solid #e9a6a0}
+.tel-body p{margin:0;line-height:32px;position:relative}
+.tel-body p[data-t]:before{content:attr(data-t);position:absolute;left:-60px;width:44px;text-align:right;font:500 10.5px/32px ui-monospace,Menlo,monospace;color:#a89c80;letter-spacing:0;white-space:nowrap}
+.tel-idle{color:#8a7f66}.tel-who{font-weight:700;color:#1D6B6B}
+.tel-line{font-family:var(--serif);font-size:16px}.tel-sfx{color:#8a7f66;font-style:italic;font-size:14px}
+.tel-morse{font:700 16px/32px ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#7a2a10}
+.tel-end{color:#8a7f66;font-size:12.5px;text-align:center}
+.tel-log.fade .tel-body p{filter:blur(3px);opacity:.45;transition:filter 3s,opacity 3s}
+.mo .tel-body p{animation:tIn .45s ease-out}@keyframes tIn{from{opacity:0;transform:translateY(6px)}}
+:root[data-theme=dark] .tel-log{filter:brightness(.9)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tel-log{filter:brightness(.9)}}
 a.dial{color:var(--p5);text-decoration:underline;text-underline-offset:3px}
-@media(max-width:760px){.tel{grid-template-columns:1fr}.tel-pad{max-width:320px;margin:0 auto;width:100%}}
+@media(max-width:760px){.tel{grid-template-columns:1fr}.tel-pad{max-width:330px;margin:0 auto;width:100%}.tel-hd,.tel-body{padding-left:52px}.tel-body:before{left:40px}.tel-body p[data-t]:before{left:-50px;width:36px}}
