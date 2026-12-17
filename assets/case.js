@@ -1,6 +1,11 @@
 /* 사건 파일 34-0333 · 두 번째 통지서 — 누리집 단서 찾기 게임 (2판)
    data.js 다음, common.js 앞에서 불러옵니다. 진행 상태는 이 브라우저(localStorage 'hr-case')에만 저장됩니다. */
 (()=>{
+/* 모든 게임 기록 지우고 처음부터: 주소에 ?reset=1 (또는 #reset) · 표지와 설정 창의 버튼. 정식판 해제 · 관리자 · 화면 테마 · 글자 크기는 남김 */
+const KEEP=['hr-full','hr-adm','hr-theme','hr-fs'];
+const wipeAll=()=>{try{Object.keys(localStorage).filter(k=>k.startsWith('hr-')&&!KEEP.includes(k)).forEach(k=>localStorage.removeItem(k));Object.keys(sessionStorage).filter(k=>k.startsWith('hr-')).forEach(k=>sessionStorage.removeItem(k));sessionStorage.setItem('hr-wiped','1')}catch(e){}
+ location.replace(location.pathname.replace(/[^/]*$/,'')+'play.html')};
+if(/[?&]reset=1\b/.test(location.search)||location.hash==='#reset'){wipeAll();return}
 /* 체험판(제1장)은 누구나, 제2장부터는 정식판 코드가 있어야 열림. 코드는 해시로만 비교 (화면 쪽 잠금이라 완전한 보안은 아님) */
 const FULLK='hr-full';
 const cyrb=s=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)};
@@ -384,21 +389,23 @@ function cfgOpen(from){document.querySelector('.case-cfgd')?.remove();const o=do
  const st=S||{};o.innerHTML=`<div class="cfg-in"><header><h2 id="cfgT">게임 설정</h2><button type="button" class="cfg-x" aria-label="설정 닫기">×</button></header>
 <div class="cfg-l">${R.map(r=>`<label><input type="checkbox" data-k="${r[0]}"${r[3]()?' checked':''}><span><b>${r[1]}</b><small>${r[2]}</small></span></label>`).join('')}</div>
 <p class="cfg-m">${S&&S.t0?`난이도 <b>${(MODES[st.mode]||MODES.r).name}</b> · 난이도는 진행 중에 바꿀 수 없습니다 (표지에서 처음부터 다시).`:''} 설정은 이 브라우저에 저장되고 바로 적용됩니다.</p>
-<div class="cfg-a"><button type="button" class="cfg-intro">게임 소개 다시 보기</button><a href="play.html">사건 파일 표지</a><button type="button" class="cfg-ok">닫기</button></div></div>`;
+<div class="cfg-a"><button type="button" class="cfg-intro">게임 소개 다시 보기</button><button type="button" class="cfg-wipe">모든 기록 지우고 처음부터</button><a href="play.html">사건 파일 표지</a><button type="button" class="cfg-ok">닫기</button></div></div>`;
  document.body.appendChild(o);document.documentElement.classList.add('hi-on');
  o.querySelectorAll('input[data-k]').forEach(c=>c.addEventListener('change',()=>{const r=R.find(x=>x[0]===c.dataset.k);r[4](c.checked);if(r[0]==='guide'&&c.checked&&ls.get('hr-guide')==='done')ls.set('hr-guide',null);dispatchEvent(new Event('hr-cfg'));srSay(`${r[1]} ${c.checked?'켬':'끔'}`)}));
  const close=()=>{o.remove();document.documentElement.classList.remove('hi-on');(from&&from.isConnected?from:document.getElementById('caseTab'))?.focus();setTimeout(()=>{HR._now?.();HR._gd?.()},50)};
  o.querySelector('.cfg-x').onclick=close;o.querySelector('.cfg-ok').onclick=close;o.addEventListener('click',e=>{if(e.target===o)close()});o.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close()}});
- o.querySelector('.cfg-intro').onclick=()=>{close();setTimeout(()=>intro(true),60)};
+ o.querySelector('.cfg-intro').onclick=()=>{close();setTimeout(()=>intro(true),60)};o.querySelector('.cfg-wipe').onclick=()=>HR.caseWipe();
  const f=[...o.querySelectorAll('input,button,a')];o.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}});
  setTimeout(()=>o.querySelector('input').focus(),30)}
-HR.caseSettings=cfgOpen;
+HR.caseSettings=cfgOpen;HR.caseWipe=()=>{if(confirm('모든 게임 기록(진행 · 엔딩 · 도전 과제 · 메모 · 2·3회차 · 설정)을 지우고 처음부터 시작할까요?\n정식판 잠금 해제는 그대로 남습니다.'))wipeAll()};
 
 /* ---------- 표지(play.html) ---------- */
 function cover(){
  if(document.body.dataset.page!=='play')return;
  const $=id=>document.getElementById(id);
  if(OLD&&$('cv-old'))$('cv-old').hidden=false;
+ {const acts=$('cv-intro').querySelector('.acts');if(acts&&!acts.querySelector('.cv-wipe')){acts.insertAdjacentHTML('afterend','<p class="cv-wipe-p"><button type="button" class="cv-wipe">모든 기록 지우고 처음부터</button><span>화면이 이상하거나 처음부터 다시 하고 싶을 때. 정식판 잠금 해제는 남습니다.</span></p>');$('cv-intro').querySelector('.cv-wipe').onclick=()=>HR.caseWipe()}
+  let w=null;try{w=sessionStorage.getItem('hr-wiped');sessionStorage.removeItem('hr-wiped')}catch(e){}if(w){const n=document.createElement('p');n.className='cv-old cv-wiped';n.setAttribute('role','status');n.textContent='모든 게임 기록을 지웠습니다. 아래 \'수사 시작\'으로 처음부터 시작하세요.';document.querySelector('#cv-intro h1')?.after(n)}}
  const rec=()=>{const f=found(),n=Object.keys(f).length;document.querySelectorAll('.cv-rec').forEach(el=>el.innerHTML=`<b>찾은 엔딩 ${n} / 4</b><ul>${['c','a','b','d'].map(k=>`<li class="${f[k]?'on':''}"><small>${f[k]?ENDS[k][0]:'???'}</small>${f[k]?ENDS[k][1]:'아직 찾지 못함'}</li>`).join('')}</ul>${n<4?`<p>${!f.c?'모든 것을 되돌려 놓는 엔딩이 하나 있습니다. 선택지에는 보이지 않습니다.':'아직 보지 못한 엔딩이 있습니다.'}</p>`:'<p>모든 엔딩을 찾았습니다.</p>'}`)};
  const mine=()=>{const el=$('cv-mine');if(!el)return;if(TRIAL){el.hidden=true;return}
   const f=found(),f2=found2(),f3=found3(),n1=Object.keys(f).length,n2=Object.keys(f2).length,n3=Object.keys(f3).length,ag=achGot(),na=ACH.filter(a=>ag[a[0]]).length,nn=Object.keys(anGot()).length,S2=rdj(S2K),S3=rdj(S3K),u2=n1>0,u3=!!f2.z,ua=!!(f.c&&f2.z),mid=S&&!S.end&&(S.solved.length||S.step);
@@ -434,7 +441,7 @@ function cover(){
  const ca=$('cvAssist');if(ca){ca.checked=ASSIST();ca.addEventListener('change',()=>ls.set('hr-case-assist',ca.checked?'1':null))}
  const achDraw=()=>{const L=HR.caseAch(),n=L.filter(a=>a.got).length,nw=(S&&S.newAch)||[];document.querySelectorAll('.cv-ach').forEach(el=>el.innerHTML=`<b>도전 과제 ${n} / ${L.length}</b><ul>${L.map(a=>`<li class="${a.got?'on':''}${nw.includes(a.id)?' new':''}"><strong>${a.got||!a.d.startsWith('숨겨진')?a.t:'???'}</strong><small>${esc(a.d)}</small>${nw.includes(a.id)?'<em>새로 달성</em>':''}</li>`).join('')}</ul>`)};achDraw();addEventListener('hashchange',achDraw);
  /* 2회차 입구 */
- if(!TRIAL&&Object.keys(found()).length){const f2=found2(),S2=rdj(S2K),mid=S2&&!S2.end&&(S2.step||S2.solved.length);
+ if(!TRIAL&&Object.keys(found()).length){const f2=found2(),S2=rdj(S2K),mid=S2&&!S2.end&&(S2.step||(S2.solved||[]).length);
   const box=document.createElement('div');box.className='cv-side';box.innerHTML=`<b>2회차 · 저쪽 34기의 수첩</b><p>엔딩을 본 사람에게만 열리는 이야기. 이번엔 뒤집힌 저쪽 누리집에서, 이름을 잃어 가는 쪽이 됩니다. 단서 8개 · 30~60분${Object.keys(f2).length?` · 2회차 엔딩 ${Object.keys(f2).length} / 3`:''}</p><div class="acts">${mid?'<button type="button" class="b1 cv-side-go">2회차 이어서 하기</button><button type="button" class="b3 cv-side-new">처음부터</button>':'<button type="button" class="b1 cv-side-new">2회차 시작</button>'}</div>`;
   $('cv-intro').querySelector('.acts')?.after(box);
   if(found().c&&found2().z){const ab=document.createElement('div');ab.className='cv-side arch';ab.innerHTML='<b>사건 기록 보관소</b><p>1906년부터 2026년까지, 두 해령에서 일어난 일을 한 줄 연표로. 흩어진 단서가 어떻게 이어지는지 정리했습니다.</p><div class="acts"><a class="b1" href="play.html#archive">보관소 열기</a></div>';box.after(ab)}
@@ -590,7 +597,7 @@ HR.caseCall=num=>SIDEON?(HR._mods.more?HR._mods.more.sideCall(num):{who:'연결 
 /* ---------- 나눠 불러오는 코드 (2·3회차 · 보관소 → case-more.js, 결과 카드 → case-card.js, B열 보관함 → case-locker.js) ---------- */
 const S2K='hr-case2',S3K='hr-case3',rdj=k=>{try{return JSON.parse(ls.get(k)||'null')}catch(e){return null}};
 const found2=()=>rdj('hr-case2-end')||{},found3=()=>rdj('hr-case3-end')||{};
-HR._mods=HR._mods||{};const LZ={};const lazy=n=>LZ[n]||(LZ[n]=new Promise((res,rej)=>{if(HR._mods[n])return res(HR._mods[n]);const sc=document.createElement('script');sc.src='assets/case-'+n+'.js?v=2.42';sc.onload=()=>HR._mods[n]?res(HR._mods[n]):rej(new Error('module '+n));sc.onerror=()=>{delete LZ[n];rej(new Error('load '+n))};document.head.appendChild(sc)}));
+HR._mods=HR._mods||{};const LZ={};const lazy=n=>LZ[n]||(LZ[n]=new Promise((res,rej)=>{if(HR._mods[n])return res(HR._mods[n]);const sc=document.createElement('script');sc.src='assets/case-'+n+'.js?v=2.43';sc.onload=()=>HR._mods[n]?res(HR._mods[n]):rej(new Error('module '+n));sc.onerror=()=>{delete LZ[n];rej(new Error('load '+n))};document.head.appendChild(sc)}));
 HR.lazy=lazy;HR.caseLocker=()=>lazy('locker').then(m=>m.open());
 /* ---------- 이상 현상 (누리집 곳곳에 잠깐 나타나는 도래물) ---------- */
 const ANK='hr-case-anom';const anGot=()=>{try{return JSON.parse(ls.get(ANK)||'{}')}catch(e){return {}}};

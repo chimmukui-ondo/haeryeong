@@ -1334,3 +1334,8 @@ html.mirror .case-cfg{bottom:80px}html.mirror .case-now{bottom:134px}
 .util .case-hdb:hover{background:#12494A}.util .case-hdb i{font-style:normal;font-family:"Noto Serif KR",serif;color:#ffb38a}
 .util .case-hdb+.case-hdb{background:transparent;color:var(--g9);border:1px solid var(--g3)}
 .mbtn.case-hdm{background:#0B2E2E;color:#ffb38a;border-radius:50%;font:900 16px "Noto Serif KR",serif}
+/* 모든 기록 지우고 처음부터 */
+.cv-wipe-p{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:12px 0 0;font-size:13px;color:#b5c7c3}
+.cv-wipe{height:36px;padding:0 14px;border-radius:8px;border:1px solid rgba(255,180,150,.6);color:#ffcfb8;font-size:13.5px;font-weight:700}.cv-wipe:hover{background:rgba(255,120,80,.12)}
+.cv-wiped{background:rgba(111,224,207,.14);color:#bff3ea}
+.cfg-a .cfg-wipe{border-color:#e3b3a0;color:#9a2f0a}
