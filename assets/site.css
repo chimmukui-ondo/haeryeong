@@ -985,3 +985,12 @@ a.dial{color:var(--p5);text-decoration:underline;text-underline-offset:3px}
 .case-an li.no{opacity:.6}.case-an li.no b{letter-spacing:.2em}
 .an-rec{margin-top:10px;padding:12px 14px;border-left:3px solid #c63a0b;background:rgba(198,58,11,.06);border-radius:0 8px 8px 0;line-height:1.6}
 .an-rec b{display:block;color:#c63a0b;margin-bottom:4px}.an-rec p{margin:0 0 6px}.an-rec .an-sg{text-align:right;color:var(--cm)}
+/* 체험판 */
+.cv-trial{display:inline-block;vertical-align:middle;margin-left:12px;padding:4px 10px;border-radius:6px;background:#E0480F;color:#fff;font:700 14px/1.2 system-ui,sans-serif;letter-spacing:.06em}
+.cv-tnote{margin:18px 0;padding:14px 16px;border:1px dashed rgba(255,255,255,.35);border-radius:10px;background:rgba(255,255,255,.04)}
+.cv-tnote b{color:#ffb38f}.cv-tnote p{margin:6px 0 0;font-size:14px;color:#cfdcd8}
+.cv-end .story .ci-t{font-size:13px;color:#9fb3af;letter-spacing:.04em}
+.cv-tnext{margin:26px 0 10px;padding:16px 18px;border-radius:10px;background:rgba(224,72,15,.12);border:1px solid rgba(224,72,15,.45)}
+.cv-tnext b{color:#ffb38f}.cv-tnext ul{margin:8px 0 0;padding-left:20px;color:#d7e1de;line-height:1.8;font-size:14.5px}.cv-tnext li b{color:#fff}
+.cv .acts a.b1{display:inline-flex;align-items:center;height:50px;padding:0 24px;border-radius:10px;font-weight:700;font-size:15.5px;text-decoration:none}
+.cv-tsave{margin-top:12px;font-size:12.5px;color:#9fb3af}
