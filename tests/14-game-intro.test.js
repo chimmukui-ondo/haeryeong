@@ -6,7 +6,7 @@ await p.goto(B+'index.html');await p.waitForTimeout(900);R[tag+'shown']=await p.
 for(let i=0;i<4;i++){R[tag+'h'+i]=await p.textContent('.hi-body h2');if(tag==='m'||i===0||i===3)await p.screenshot({path:`${OUT}/in_${tag}${i}.png`});if(i<3)await p.click('.hi-next');await p.waitForTimeout(300)}
 R[tag+'goHref']=await p.getAttribute('.hi-go','href');await p.click('.hi-look');R[tag+'closed']=!(await p.isVisible('.hr-intro'));
 await p.reload();await p.waitForTimeout(900);R[tag+'again']=await p.isVisible('.hr-intro');
-await p.evaluate(()=>localStorage.removeItem('hr-intro'));await p.goto(B+'play.html');await p.waitForTimeout(900);R[tag+'playShown']=await p.isVisible('.hr-intro');
+await p.evaluate(()=>localStorage.removeItem('hr-intro'));await p.goto(B+'play.html');R[tag+'playShown']=await p.waitForSelector('.hr-intro',{state:'visible',timeout:4000}).then(()=>true,()=>false);
 await p.keyboard.press('Escape');R[tag+'esc']=!(await p.isVisible('.hr-intro'));await p.click('#cv-intro-btn');R[tag+'btn']=await p.isVisible('.hr-intro');
 for(let i=0;i<3;i++)await p.click('.hi-next');R[tag+'playLast']=await p.textContent('.hi-go');await p.click('.hi-go');R[tag+'playClosed']=!(await p.isVisible('.hr-intro'));
 if(tag==='d')await p.screenshot({path:OUT+'/in_cover.png'});await c.close()}
