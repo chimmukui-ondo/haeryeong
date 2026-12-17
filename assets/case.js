@@ -198,6 +198,7 @@ function hud(){
 ${just?`<p class="case-stamp" role="status">확인</p><p class="case-after">${esc(s.m)}</p>${s.f&&s.ch<3?`<p class="case-chend">제${s.ch+1}장 끝 · 도장 「${s.f}」를 얻었습니다.</p>`:''}<button type="button" class="case-next">${i+1>=N?'마지막 선택 →':'다음 단서 →'}</button>`:`<form class="case-q" novalidate><label for="caseIn">${esc(s.q)}</label><div><input id="caseIn" autocomplete="off" spellcheck="false" placeholder="답 입력"><button type="submit">확인</button></div><p class="case-msg" id="caseMsg" role="status" aria-live="polite"></p></form>
 <div class="case-hints">${s.h.slice(0,hn).map((t,k)=>`<p><b>힌트 ${k+1}</b> ${esc(t)}</p>`).join('')}${hn<2&&(S.used||0)<MD().hints?`<button type="button" class="case-hint">힌트 ${hn+1} 보기 <small>(물때 1 · ${COST.hint[S.mode||'r']}분)</small></button>`:''}${hn<2&&(S.used||0)>=MD().hints?`<p class="case-none">${MD().hints?'물때를 모두 썼습니다. 이제는 직접 찾아야 합니다.':'백야 난이도에는 힌트가 없습니다.'}</p>`:''}${hn>=3?`<p><b>정답</b> ${esc(typeof s.a==='function'?s.e.split(' · ')[0]:s.a[0]==='340333'?'34-0333':s.a[0])}</p>`:canPeek?'<button type="button" class="case-peek">기록 조회 (정답 보기)</button>':MD().peek&&hn>=2?`<p class="case-none">정답 보기는 이 단서에서 ${MD().peek}번 틀린 뒤에 열립니다. (${ms}/${MD().peek})</p>`:!MD().peek&&hn>=2?'<p class="case-none">백야 난이도에서는 정답을 볼 수 없습니다.</p>':''}</div>`}</div>`}
   if((n||S.wnClue)&&(S.mode!=='w'||S.end))h+=`<details class="case-ev"${S.end?' open':''}><summary>모은 증거 ${n+(S.wnClue?1:0)}개</summary><ol>${S.solved.slice().sort((a,b)=>a-b).map(k=>`<li><b>${k+1}. ${STEPS[k].t}</b>${esc(STEPS[k].e)}</li>`).join('')}${S.wnClue?'<li><b>백야의 그림자</b>저쪽 34기는 손을 내밀 것이다. 잡으면 안 된다. 그의 그림자는 반대로 선다.</li>':''}</ol></details>`;
+  h+=anBox();
   if(ENC)h=`<p class="case-wnnote">예보에 없던 백야 중 · 그림자 대부분은 당신을 피합니다. 피하지 않는 하나가 있습니다.</p>`+h;
   body.innerHTML=h;
   const f=body.querySelector('.case-q');
@@ -288,6 +289,7 @@ const SND=(()=>{let C=null,M=null,NB=null,amb=null;const on=()=>ls.get('hr-case-
   beep:d=>tone(880,d/1000,'square',.05,.005),
   dtmf(k){const r=[697,770,852,941],c=[1209,1336,1477],i='123456789*0#'.indexOf(k);if(i<0)return;tone(r[Math.floor(i/3)],.13,'sine',.06);tone(c[i%3],.13,'sine',.06)},
   click(){noise(.05,.15,'highpass',3000,1)},
+  anom(){tone(1318,.5,'sine',.03,.02);tone(1976,.7,'sine',.018,.05,.12,1760)},
   stamp(){noise(.12,.5,'lowpass',400,1);tone(90,.18,'sine',.45,.005,0,55)},
   chime(){tone(660,.6,'sine',.12,.01,.08);tone(990,.8,'sine',.08,.01,.2)},
   wrong(){tone(130,.3,'sawtooth',.08,.01,0,90)},
@@ -320,7 +322,7 @@ const ACH=[
  ['nohint','물때 없이','힌트를 한 번도 쓰지 않고 엔딩 A·B·C 중 하나를 본다'],['nopeek','기록을 믿은 사람','정답 보기 없이 진엔딩을 본다'],['hard','백야 근무자','백야 난이도로 진엔딩을 본다'],
  ['name','이름을 지킨 사람','백야의 그림자에게 이름 대신 수험번호로 답한다'],['untouched','닿지 않은 사람','커튼을 치지 않고, 한 번도 잡히지 않고 백야를 버틴다'],['curtain','커튼 뒤에서','커튼을 쳐서 백야를 피한다'],
  ['clear','맑은 정신','안개 잠금에 한 번도 걸리지 않고 엔딩을 본다'],['early','일찍 나선 사람','첫 출근까지 8시간 넘게 남기고 엔딩을 본다'],['morse','등대지기의 귀','등대의 신호를 힌트 없이 푼다'],
- ['operator','교환원','상황실에서 서로 다른 내선 8곳에 전화를 건다'],
+ ['operator','교환원','상황실에서 서로 다른 내선 8곳에 전화를 건다'],['anom','회수반','누리집의 이상 현상 12개를 모두 회수한다'],
  ['late','늦은 출근','???',1],['night','밤이 온 도시','???',1]];
 function achieve(id,quiet){const g=achGot();if(g[id])return;g[id]=Date.now();ls.set(ACHK,JSON.stringify(g));if(S){S.newAch=[...(S.newAch||[]),id];save()}const a=ACH.find(x=>x[0]===id);if(!quiet&&a){toast(`도전 과제 달성 · ${a[1]}`);SND.chime()}}
 function achEnd(e){if(!S)return;const f=found();achieve('first',1);if(e==='c')achieve('true',1);if(['a','b','c','d'].every(k=>f[k]))achieve('all',1);
@@ -354,6 +356,47 @@ HR.caseCall=num=>{const st=S||{},sol=st.solved||[],end=st.end,R=i=>!!S&&(end||st
  const known=['0333','300','311','120','121','401','140','141','230','231','160','101','0343','7','1991'];
  if(known.includes(num)||num==='343'||num==='07'){let c=[];try{c=JSON.parse(ls.get('hr-case-calls')||'[]')}catch(e){}const k=num==='343'?'0343':num==='07'?'7':num;if(!c.includes(k)){c.push(k);ls.set('hr-case-calls',JSON.stringify(c))}if(c.length>=8)achieve('operator')}
  if(r.ach)achieve(r.ach);if(S&&!S.end&&document.body.dataset.page!=='play')spendT(3);return r};
+/* ---------- 이상 현상 (누리집 곳곳에 잠깐 나타나는 도래물) ---------- */
+const ANK='hr-case-anom';const anGot=()=>{try{return JSON.parse(ls.get(ANK)||'{}')}catch(e){return {}}};
+const swapT=(sel,to)=>()=>{const e=document.querySelector(sel);if(!e)return null;const dc=e.dataset.count,fin=dc?(+dc).toLocaleString()+(e.dataset.suf||''):null,o=fin||e.innerHTML;e.innerHTML=typeof to==='function'?to(fin||e.textContent):to;return {el:e,undo:()=>{e.innerHTML=o}}};
+const addN=(sel,html,tag,where)=>()=>{const p=document.querySelector(sel);if(!p)return null;const n=document.createElement(tag);n.className='anom-add';n.innerHTML=html;where==='after'?p.after(n):p.appendChild(n);return {el:n,undo:()=>n.remove()}};
+const oneCh=t=>{const ix=[...t].map((c,i)=>/[가-힣]/.test(c)?i:-1).filter(i=>i>=0);if(!ix.length)return esc(t);const k=ix[Math.floor(ix.length/2)],a=[...t];a[k]=a[k]==='저'?'이':'저';return esc(a.join(''))};
+const ANOM=[
+ ['title','한 글자 바뀐 제목','첫 화면','home','','첫 화면 게시판 제목 한가운데 글자가 잠깐 「저」로 바뀌었다. 이쪽 글을 저쪽 글자로 읽은 누군가가 있다.',swapT('#brows a:first-child b',oneCh)],
+ ['greet','뒤바뀐 인사말','기관소개','about','greeting','인사말이 잠깐 “안개가 걷히지 않도록, 해령은 저쪽이 지킵니다.”로 보였다. 저쪽 이사장의 인사말이다.',swapT('section[data-v=greeting] blockquote','“안개가 걷히지 않도록,<br>해령은 저쪽이 지킵니다.”')],
+ ['hist','꺼진 등대','기관소개','about','history','연혁의 1991년이 잠깐 「등대 소등」으로 적혀 있었다. 같은 해, 저쪽 등대는 꺼졌다.',swapT('section[data-v=history] .tl .ev:nth-child(3) h5','공단 설립 · 등대 소등')],
+ ['staff','명부의 빈 이름','기관소개','about','staff','직원 명부 맨 위에 한 줄이 더 있었다. 회수과 34기, 이름 칸은 비어 있고 내선은 0343.',addN('section[data-v=staff] tbody tr:first-child','<td data-l="부서"><b style="font-weight:700">회수과</b></td><td data-l="직위">34기</td><td data-l="이름" style="color:var(--g5)">(이름 없음)</td><td data-l="담당 업무" style="text-align:left">저쪽에서 출근 대기</td><td data-l="전화" class="num">1588-0333 (내선 0343)</td>','tr','after')],
+ ['fognow','관측 기록의 자리','안개정보','fog','now','실시간 안개 현황의 출몰 주의 장소가 잠깐 「관측동 7번 자리」였다. 지금 당신이 앉은 자리다.',swapT('#fw .kv > div:nth-child(3) dd','관측동 7번 자리')],
+ ['rule','열 번째 수칙','안개정보','fog','rules','행동수칙 맨 끝에 없는 수칙이 하나 붙어 있었다. “이 수칙을 끝까지 읽은 사람은 뒤를 보십시오. …아니, 보지 마십시오.”',addN('section[data-v=rules] .rlist','<b>이 수칙을 끝까지 읽은 사람은 뒤를 보십시오</b><span>…아니, 보지 마십시오.</span>','li')],
+ ['lost','주인을 찾는 수첩','민원서비스','civil','lost','유실물 목록 맨 위 물건이 잠깐 「34기 수첩 (이름 칸이 지워짐)」이었다. 보관 장소는 적혀 있지 않았다.',swapT('#lb tr:first-child td[data-l=물품명]','<b style="font-weight:500">34기 수첩</b><br><small style="color:var(--g5)">이름 칸이 지워짐. 주인이 찾는 중.</small>')],
+ ['faq','잊어버린 질문','민원서비스','civil','faq','자주 묻는 질문 첫 줄이 잠깐 “제 이름이 무엇이었나요?”였다. 답은 적혀 있지 않았다.',swapT('.faq details:first-of-type summary','제 이름이 무엇이었나요?')],
+ ['photo','돌아선 사람들','알림마당','notice','post','행사 사진 속 사람들이 잠깐 모두 반대쪽을 보고 서 있었다. 그림자가 반대로 서는 쪽의 사진이다.',()=>{const e=document.querySelector('section[data-v=post]:not([hidden]) .pfig img');if(!e)return null;e.classList.add('anom-flip');return {el:e,undo:()=>e.classList.remove('anom-flip')}}],
+ ['mgmt','한 명 많은 정원','정보공개','info','mgmt','경영공시 정원이 잠깐 한 명 더 많았다. 아직 오지 않은 사람 몫까지 세어 둔 숫자다.',swapT('.stat > div:nth-child(2) b',t=>esc(t.replace(/\d+/,n=>+n+1)))],
+ ['result','없는 합격 번호','열린채용','recruit','result','합격자 수험번호 사이에 잠깐 34-0343이 있었다. 이쪽 명단에는 없는 번호다.',swapT('section[data-v=result] span.box:nth-of-type(7)','34-0343')],
+ ['talent','돌아오지 않는 사람','열린채용','recruit','talent','인재상 세 번째가 잠깐 「돌아오지 않는 사람」이었다. 저쪽 공단이 찾는 사람이다.',swapT('.talent > div:nth-child(3) b','돌아오지 않는 사람')]];
+let AN=null,anT=null;
+const anSub=()=>{const h=decodeURIComponent(location.hash.slice(1));if(/^post-\d+$/.test(h))return 'post';const m=(HR.MENU||[]).find(x=>x.k===document.body.dataset.page);return m?(m.sub.some(s=>s[0]===h)?h:m.sub[0][0]):''};
+const anSay=t=>{let r=document.getElementById('anomSr');if(!r){r=document.createElement('div');r.id='anomSr';r.className='sr';r.setAttribute('aria-live','polite');document.body.appendChild(r)}r.textContent='';setTimeout(()=>r.textContent=t,60)};
+function anOff(){if(!AN)return;const {r}=AN;r.el.classList.remove('anom-on','anom-hl');['tabindex','role','aria-label'].forEach(a=>r.el.removeAttribute(a));r.undo();AN=null}
+function anPlan(first){clearTimeout(anT);if(!S||document.body.dataset.page==='play')return;const g=anGot();if(Object.keys(g).length>=ANOM.length&&!achGot().anom)achieve('anom');const pg=document.body.dataset.page,sub=anSub();
+ const c=ANOM.filter(a=>!g[a[0]]&&a[3]===pg&&(a[4]===''||a[4]===sub));if(!c.length)return;
+ anT=setTimeout(()=>anShow(c[Math.floor(Math.random()*c.length)]),(first?6:24)*1000+Math.random()*(first?8000:20000))}
+function anShow(a){if(ENC||document.visibilityState!=='visible'||document.querySelector('.case-inter')){anT=setTimeout(()=>anShow(a),3000);return}
+ const r=a[6]();if(!r){anT=setTimeout(()=>anShow(a),2500);return}const b=r.el.getBoundingClientRect();
+ if(b.bottom<60||b.top>innerHeight-40||!b.width){r.undo();anT=setTimeout(()=>anShow(a),2500);return}
+ const hl=ASSIST();AN={a,r};r.el.classList.add('anom-on');if(hl)r.el.classList.add('anom-hl');r.el.tabIndex=0;r.el.setAttribute('role','button');r.el.setAttribute('aria-label','이상 현상 · 눌러서 회수');
+ SND.anom();if(hl)anSay('누리집 한 곳이 잠깐 달라졌습니다. 이상 현상을 눌러 회수할 수 있습니다.');
+ anT=setTimeout(()=>{if(AN&&AN.a===a){anOff();anPlan()}},(hl?10:4.5)*1000)}
+function anTake(){if(!AN)return;const {a,r}=AN,b=r.el.getBoundingClientRect();clearTimeout(anT);anOff();const g=anGot();g[a[0]]=Date.now();ls.set(ANK,JSON.stringify(g));const n=Object.keys(g).length;
+ const f=document.createElement('div');f.className='anom-stamp';f.setAttribute('aria-hidden','true');f.textContent='회수';f.style.left=(b.left+b.width/2)+'px';f.style.top=(b.top+b.height/2)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1300);
+ SND.stamp();toast(`도래물 회수 · ${a[1]} (${n}/${ANOM.length})`);if(n>=ANOM.length)achieve('anom');HR.caseRedraw?.();anPlan()}
+document.addEventListener('click',e=>{if(AN&&e.target.closest('.anom-on')){e.preventDefault();e.stopPropagation();anTake()}},true);
+document.addEventListener('keydown',e=>{if(AN&&(e.key==='Enter'||e.key===' ')&&e.target.closest?.('.anom-on')){e.preventDefault();e.stopPropagation();anTake()}},true);
+addEventListener('hashchange',()=>{anOff();setTimeout(()=>anPlan(1),60)});
+HR.caseAnom=()=>{const g=anGot();return ANOM.map(a=>({id:a[0],t:a[1],area:a[2],got:!!g[a[0]]}))};
+HR._anomShow=id=>{const a=ANOM.find(x=>x[0]===id);if(a){clearTimeout(anT);anOff();anShow(a)}};
+const anBox=()=>{const g=anGot(),n=ANOM.filter(a=>g[a[0]]).length;
+ return `<details class="case-ev case-an"><summary>회수한 도래물 ${n} / ${ANOM.length}</summary><p class="an-k">누리집 곳곳이 아주 잠깐 달라질 때가 있습니다. 달라진 곳을 보면 눌러서 회수하세요.</p><ol>${ANOM.map(a=>g[a[0]]?`<li><b>${a[1]}</b>${esc(a[5])}</li>`:`<li class="no"><b>???</b>${a[2]} 어딘가</li>`).join('')}</ol>${n>=ANOM.length?`<div class="an-rec"><b>회수과 미결 기록 · 34-0333 앞</b><p>도래물 열두 점, 전부 네가 주웠다. 이건 저쪽이 이쪽 누리집에 남긴 손자국이다. 이름을 잃어 가는 사람들이 이쪽 글자를 한 자씩 빌려 쓰고 있었던 거야.</p><p>돌려줄 필요는 없다. 다만 기억해 둬라. 저쪽에도 이 누리집을 읽는 사람이 있다. 네가 읽는 동안, 그쪽도 너를 읽는다.</p><p class="an-sg">— 회수과 1팀장 도윤재</p></div>`:''}</details>`};
 /* ---------- 시간 흐름 · 예보에 없던 백야 ---------- */
 function spendT(m){S.cost=(S.cost||0)+m;save();if(clock()>=DUE&&!S.end){S.end='d';S.t1=Date.now();mark('d');save();location.href='play.html#ending-d';return true}
  if(!ENC&&clock()>=WN1&&S.wn1!=='done'&&document.body.dataset.page!=='play')setTimeout(wnEvent,700);return false}
@@ -449,5 +492,5 @@ function wnEvent(){if(ENC||!S||S.end||S.wn1==='done')return;const DUR=240;
 function flow(){if(!S||S.end||document.body.dataset.page==='play'||document.visibilityState!=='visible')return;
  if(!(ENC))spendT(COST.flow[S.mode||'r']);if(S.end)return;
  if(clock()>=WN1&&S.wn1!=='done')wnEvent();HR.caseRedraw?.()}
-addEventListener('DOMContentLoaded',()=>{hud();cover();if(S&&!S.end&&document.body.dataset.page!=='play'){setInterval(flow,60000);if(S.wn1==='on'||(clock()>=WN1&&S.wn1!=='done'))setTimeout(wnEvent,800)}});
+addEventListener('DOMContentLoaded',()=>{hud();cover();setTimeout(()=>anPlan(1),300);if(S&&!S.end&&document.body.dataset.page!=='play'){setInterval(flow,60000);if(S.wn1==='on'||(clock()>=WN1&&S.wn1!=='done'))setTimeout(wnEvent,800)}});
 })();
