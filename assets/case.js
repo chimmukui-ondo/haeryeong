@@ -4,6 +4,16 @@
 const KEY='hr-case',VER=3;
 const MODES={n:{name:'신입',hints:12,lock:30,max:180,peek:5},r:{name:'정규',hints:6,lock:60,max:300,peek:8},w:{name:'백야',hints:0,lock:120,max:600,peek:0}};
 const MD=()=>MODES[(S&&S.mode)||'r'];
+/* 이야기 시계: 12월 14일 23:06 시작, 12월 15일 23:00 첫 출근 = 마감. 단서를 풀 때·힌트·오답마다 시간이 흐른다 */
+const T0=23*60+6,DUE=1440+23*60,COST={solve:45,hint:{n:15,r:30,w:30},wrong:{n:5,r:10,w:15}};
+const clock=()=>T0+((S&&S.cost)||0);
+const hhmm=m=>`12월 ${14+Math.floor(m/1440)}일 ${String(Math.floor(m%1440/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
+const left=()=>Math.max(0,DUE-clock());
+const lefts=()=>{const l=left();return `${Math.floor(l/60)}시간 ${l%60}분`};
+const ENDS={a:['보통 엔딩','불빛 안에서'],b:['나쁜 엔딩','7번 자리'],c:['진엔딩','열세 번째 표'],d:['시간 초과','출근 확인']};
+const ENDK='hr-case-end';const found=()=>{try{return JSON.parse(ls.get(ENDK)||'{}')}catch(e){return {}}};
+const mark=e=>{const f=found();f[e]=f[e]||Date.now();ls.set(ENDK,JSON.stringify(f))};
+const GOALS=[[5,'두 번째 봉투가 어디서 왔는지 밝힌다'],[11,'봉투를 보낸 사람이 무엇을 하려는지 알아낸다'],[16,'그것을 막을 방법을 아는 사람을 찾는다'],[21,'언제, 어디서, 어떻게 할지 정한다']];
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
 let S=(()=>{try{return JSON.parse(ls.get(KEY)||'null')}catch(e){return null}})();
 let OLD=false;if(S&&S.v!==VER){S=null;OLD=true;ls.set(KEY,null)}
@@ -25,11 +35,11 @@ const PRO=[
  {id:'keep',bg:'sub-civil',t:'22:51',p:['당신은 봉투를 식탁 위에 내려놓고 등을 돌린다.','물을 한 잔 마시고 돌아서자, 봉투는 열려 있다. 안쪽에서 물이 한 방울 떨어진다. 식탁 위로, 아주 천천히, 위쪽으로.'],btn:'봉투 안을 본다',to:3},
  {id:'open',bg:'sub-civil',t:'22:53',letter:true,p:['안에는 임용 통지서가 들어 있다. 당신 것과 똑같다. 수험번호 칸만 물에 번져 있다.','종이 아래에 빳빳한 것이 한 장 더 있다. 꺼내려 하자 손끝이 얼어붙을 만큼 차갑다. 당신은 그것을 봉투 안에 그대로 둔다.','통지서 맨 아래에 손으로 쓴 글씨가 있다. 거꾸로 쓴 글씨다. 휴대전화 화면에 비춰 보니 읽힌다. 당신의 글씨체다.'],btn:'다음'},
  {bg:'hero-2',t:'23:03',p:['휴대전화가 울린다. 발신 번호 1588-0333.','받는다. 4초. 파도 소리만 들린다. 그리고 아주 작게, 물속에서 말하는 것 같은 목소리. 당신의 목소리다.','“…이름 부르면, 대답해 줘.”','통화가 끊긴다. 다시 걸자 안내 음성이 나온다. 지금은 상담 시간이 아닙니다. 공단 누리집을 이용해 주십시오.'],btn:'다음'},
- {bg:'hero-3',t:'23:06',p:['노트북을 연다. 화면 가장자리에 물방울이 맺힌다. 안쪽에서부터.','첫 출근까지 스물네 시간. 그 전에 알아내야 한다. 이 봉투를 누가 보냈는지, 봉투 속 차가운 종이 한 장이 무엇인지, 공단은 왜 두 번째 통지서를 열지 말라고 했는지.','공단 누리집에는 모든 것이 적혀 있다. 다만 어떤 것은 검게 가려져 있고, 어떤 것은 거꾸로 적혀 있고, 어떤 것은 밝은 곳에서는 보이지 않는다.'],btn:'누리집에 접속한다',final:true}];
+ {bg:'hero-3',t:'23:06',p:['노트북을 연다. 화면 가장자리에 물방울이 맺힌다. 안쪽에서부터.','첫 출근까지 스물네 시간. 그 전에 알아내야 한다. 이 봉투를 누가 보냈는지, 봉투 속 차가운 종이 한 장이 무엇인지, 공단은 왜 두 번째 통지서를 열지 말라고 했는지.','봉투 속 글씨와 전화 속 목소리는 같은 말을 하고 있다. 누군가 당신의 자리를 비워 두고, 당신을 기다린다.','“내일 밤 관측동에 출근하는 사람이, 당신이 아닐 수도 있다.”','공단 누리집에는 모든 것이 적혀 있다. 다만 어떤 것은 검게 가려져 있고, 어떤 것은 거꾸로 적혀 있고, 어떤 것은 밝은 곳에서는 보이지 않는다. 그리고 시간은 기다려 주지 않는다. 기록을 하나 찾을 때마다, 헛짚을 때마다, 출근 시각은 다가온다.'],btn:'누리집에 접속한다',final:true}];
 const INTER=[
- {t:'12월 15일 01:12 · 검색창',p:['회수 일지를 닫자 노트북 화면 가장자리에 물방울이 맺힌다. 안쪽에서부터.','검색창의 커서가 깜빡인다. 방금 알아낸 번호를 아직 입력하지 않았는데, 자동완성 목록에 이미 한 줄이 떠 있다.','창밖 가로등이 한 번 꺼졌다 켜진다. 휴대전화에 알림이 뜬다. 발신 번호 없음.','“문은 이쪽에서 열어야 해.”','거꾸로 된 화면에서는 글자도 거꾸로일 것이다. 당신은 손거울 하나를 노트북 옆에 세워 둔다.']},
- {t:'12월 15일 02:03 · 돌아오는 길',p:['이쪽 누리집으로 돌아오자 방 안의 시계 소리가 이상하다. 벽시계와 휴대전화의 시각이 맞지 않는다. 어느 쪽이 틀렸는지 알 수 없다.','봉투를 다시 든다. 아까보다 무겁다. 안쪽의 빳빳한 종이는 여전히 손끝이 얼 만큼 차갑다. 이제 그것이 무엇인지 안다. 저쪽 34기가 건너오려면 꼭 있어야 하는 것. 그리고 그것은 당신 손에 있다.','이 일을 아는 사람이 이쪽에도 있을 것이다. 사진 속에서 늙지 않는 사람. 저쪽 명부에서 자리가 빈 사람.','“아가.”','어디선가 그런 소리가 들린 것 같다.']},
- {t:'12월 15일 02:51 · 등대 빛',p:['등대 빛이 방 창문을 천천히 한 번 쓸고 지나간다. 빛이 지나간 자리의 유리에 잠깐 다른 방이 비친다. 같은 가구, 같은 봉투, 반대쪽에 앉은 같은 얼굴. 그 사람도 시계를 보고 있다. 18분 늦은 시계를.','문자가 온다. 발신 1588-0333.','“길 잃지 마. 그리고 손 내밀지 마.”','반환할 시각과 장소는 알았다. 그런데 어떻게 건네야 하는지는 아직 모른다. 공단은 시민에게 알리지 않은 수칙이 하나 있다고 했다.']}];
+ {t:'검색창',p:['회수 일지를 닫자 노트북 화면 가장자리에 물방울이 맺힌다. 안쪽에서부터.','검색창의 커서가 깜빡인다. 방금 알아낸 번호를 아직 입력하지 않았는데, 자동완성 목록에 이미 한 줄이 떠 있다.','창밖 가로등이 한 번 꺼졌다 켜진다. 휴대전화에 알림이 뜬다. 발신 번호 없음.','“문은 이쪽에서 열어야 해.”','거꾸로 된 화면에서는 글자도 거꾸로일 것이다. 당신은 손거울 하나를 노트북 옆에 세워 둔다.']},
+ {t:'돌아오는 길',p:['이쪽 누리집으로 돌아오자 방 안의 시계 소리가 이상하다. 벽시계와 휴대전화의 시각이 맞지 않는다. 어느 쪽이 틀렸는지 알 수 없다.','봉투를 다시 든다. 아까보다 무겁다. 안쪽의 빳빳한 종이는 여전히 손끝이 얼 만큼 차갑다. 이제 그것이 무엇인지 안다. 저쪽 34기가 건너오려면 꼭 있어야 하는 것. 그리고 그것은 당신 손에 있다.','이 일을 아는 사람이 이쪽에도 있을 것이다. 사진 속에서 늙지 않는 사람. 저쪽 명부에서 자리가 빈 사람.','“아가.”','어디선가 그런 소리가 들린 것 같다.']},
+ {t:'등대 빛',p:['등대 빛이 방 창문을 천천히 한 번 쓸고 지나간다. 빛이 지나간 자리의 유리에 잠깐 다른 방이 비친다. 같은 가구, 같은 봉투, 반대쪽에 앉은 같은 얼굴. 그 사람도 시계를 보고 있다. 18분 늦은 시계를.','문자가 온다. 발신 1588-0333.','“길 잃지 마. 그리고 손 내밀지 마.”','반환할 시각과 장소는 알았다. 그런데 어떻게 건네야 하는지는 아직 모른다. 공단은 시민에게 알리지 않은 수칙이 하나 있다고 했다.']}];
 const STEPS=[
  {ch:0,t:'두 번째 통지서',c:'공단은 통지서가 두 통 올 수 있다는 걸 이미 알고 있었다. 그리고 늦게 온 쪽에 대해 분명히 경고했다.',
   q:'공단이 늦게 도착한 통지서에 대해 하지 말라고 한 행동은?',a:['개봉','개봉금지'],
@@ -143,7 +153,7 @@ function hud(){
  if(document.body.dataset.page==='play'||!S)return;
  const w=document.createElement('div');w.className='case-hud';w.innerHTML=`<button type="button" class="case-tab" id="caseTab" aria-expanded="false" aria-controls="casePanel"><span class="case-seal" aria-hidden="true">霧</span><span><small>사건 파일 34-0333</small><b id="caseProg"></b></span></button>
 <section class="case-panel" id="casePanel" role="dialog" aria-label="사건 수첩" hidden><header><div><small id="caseCh"></small><h2>사건 수첩</h2></div><button type="button" class="case-x" id="caseX" aria-label="수첩 닫기">×</button></header><div class="case-bar"><i id="caseBarI"></i></div>
-<div class="case-meta"><span class="case-stamps" id="caseStamps"></span><span id="caseHints"></span></div><div class="case-body" id="caseBody"></div>
+<div class="case-clock" id="caseClock"></div><div class="case-meta"><span class="case-stamps" id="caseStamps"></span><span id="caseHints"></span></div><div class="case-body" id="caseBody"></div>
 <footer><a href="play.html">사건 파일 표지</a><button type="button" id="caseReset">처음부터 다시</button></footer></section>`;
  document.body.appendChild(w);
  const $p=id=>w.querySelector('#'+id),tab=$p('caseTab'),pan=$p('casePanel'),body=$p('caseBody');
@@ -155,6 +165,7 @@ function hud(){
  $p('caseReset').addEventListener('click',()=>{if(confirm('진행 상황을 지우고 같은 난이도로 처음부터 다시 할까요?')){HR.CASE.start(S.mode);draw();rerender()}});
  let tick=null;
  const lockLeft=()=>Math.max(0,Math.ceil(((S.lock||0)-Date.now())/1000));
+ const spend=m=>{S.cost=(S.cost||0)+m;if(clock()>=DUE&&!S.end){S.end='d';S.t1=Date.now();mark('d');save();location.href='play.html#ending-d';return true}return false};
  function draw(){
   clearInterval(tick);
   const n=S.solved.length,i=S.step;
@@ -163,16 +174,18 @@ function hud(){
   const got=STEPS.filter((s,k)=>s.f&&S.solved.includes(k)).map(s=>s.f);
   $p('caseStamps').innerHTML='<span>도장</span>'+['길','아','돌'].map(c=>`<i class="${got.includes(c)?'on':''}">${got.includes(c)?c:''}</i>`).join('');
   $p('caseHints').textContent=`${MD().name} · 물때 ${Math.max(0,MD().hints-(S.used||0))} / ${MD().hints}`;
-  let h='';
-  if(S.end){const E={a:['엔딩 A','불빛 안에서'],b:['엔딩 B','7번 자리'],c:['엔딩 C','열세 번째 표']}[S.end];
+  const L=left();const ck=$p('caseClock');ck.className='case-clock'+(L<180?' hot':L<480?' warm':'');ck.innerHTML=S.end?'':`<b>${hhmm(clock())}</b><span>첫 출근까지 ${lefts()}</span>`;
+  tab.querySelector('small').textContent=S.end?'사건 파일 34-0333':`출근까지 ${lefts()}`;
+  let h=S.end?'':`<details class="case-goal"${n<2?' open':''}><summary>수사 목표</summary><ol>${GOALS.map(([k,t])=>`<li class="${S.solved.includes(k)?'ok':''}">${t}</li>`).join('')}<li>첫 출근(12월 15일 23:00) 전에 결정한다. 시간이 다 되면 결정권은 저쪽으로 넘어간다.</li></ol></details>`;
+  if(S.end){const E=ENDS[S.end];
    h=`<div class="case-card done"><p class="case-k">사건 종결 · ${E[0]}</p><h3>${E[1]}</h3><p>모든 회수 일지와 문서의 가림이 풀렸습니다. 누리집 몇 군데가 엔딩에 따라 달라졌습니다.</p><a class="case-go" href="play.html#ending-${S.end}">엔딩 다시 보기</a></div>`}
-  else if(i>=N){h=`<div class="case-card"><p class="case-k">마지막 선택</p><h3>봉투를 어떻게 할까</h3><p>12월 15일 밤. 첫 출근까지 얼마 남지 않았다. 봉투 속에는 통지서, 7번 승차권, 그리고 아직 읽지 않은 마지막 장이 있다.</p>
+  else if(i>=N){h+=`<div class="case-card"><p class="case-k">마지막 선택</p><h3>봉투를 어떻게 할까</h3><p>${hhmm(clock())}. 첫 출근까지 ${lefts()}. 봉투 속에는 통지서, 7번 승차권, 그리고 아직 읽지 않은 마지막 장이 있다.</p>
 <div class="case-choice"><button type="button" data-end="a">봉투를 등대에 맡긴다<small>등대지기의 말대로, 통째로 등실에</small></button><button type="button" data-end="b">마지막 장을 읽는다<small>저쪽이 남긴 말을 끝까지</small></button>
 <form class="case-q case-c" novalidate><label for="caseC">열세 번째 표를 직접 돌려준다. <small>언제, 어디서, 어떻게?</small></label><input id="caseC" class="c1" autocomplete="off" spellcheck="false" placeholder="이쪽 시각과 장소"><div><input id="caseC2" autocomplete="off" spellcheck="false" placeholder="건네는 방법" aria-label="건네는 방법"><button type="submit">간다</button></div><p class="case-msg" id="caseCMsg" role="status" aria-live="polite"></p></form></div></div>`}
   else{const s=STEPS[i],hn=S.hints[i]||0,just=S.just===i,ms=S.miss[i]||0,canPeek=MD().peek>0&&hn>=2&&ms>=MD().peek,first=!just&&(!i||STEPS[i-1].ch!==s.ch);
-   h=`<div class="case-card${just?' solved':''}">${first?`<p class="case-chap">제${s.ch+1}장 · ${CH[s.ch]}</p>`:''}<p class="case-k">단서 ${i+1}</p><h3>${s.t}</h3><p>${esc(s.c)}</p>
+   h+=`<div class="case-card${just?' solved':''}">${first?`<p class="case-chap">제${s.ch+1}장 · ${CH[s.ch]}</p>`:''}<p class="case-k">단서 ${i+1}</p><h3>${s.t}</h3><p>${esc(s.c)}</p>
 ${just?`<p class="case-stamp" role="status">확인</p><p class="case-after">${esc(s.m)}</p>${s.f&&s.ch<3?`<p class="case-chend">제${s.ch+1}장 끝 · 도장 「${s.f}」를 얻었습니다.</p>`:''}<button type="button" class="case-next">${i+1>=N?'마지막 선택 →':'다음 단서 →'}</button>`:`<form class="case-q" novalidate><label for="caseIn">${esc(s.q)}</label><div><input id="caseIn" autocomplete="off" spellcheck="false" placeholder="답 입력"><button type="submit">확인</button></div><p class="case-msg" id="caseMsg" role="status" aria-live="polite"></p></form>
-<div class="case-hints">${s.h.slice(0,hn).map((t,k)=>`<p><b>힌트 ${k+1}</b> ${esc(t)}</p>`).join('')}${hn<2&&(S.used||0)<MD().hints?`<button type="button" class="case-hint">힌트 ${hn+1} 보기 <small>(물때 1)</small></button>`:''}${hn<2&&(S.used||0)>=MD().hints?`<p class="case-none">${MD().hints?'물때를 모두 썼습니다. 이제는 직접 찾아야 합니다.':'백야 난이도에는 힌트가 없습니다.'}</p>`:''}${hn>=3?`<p><b>정답</b> ${esc(typeof s.a==='function'?s.e.split(' · ')[0]:s.a[0]==='340333'?'34-0333':s.a[0])}</p>`:canPeek?'<button type="button" class="case-peek">기록 조회 (정답 보기)</button>':MD().peek&&hn>=2?`<p class="case-none">정답 보기는 이 단서에서 ${MD().peek}번 틀린 뒤에 열립니다. (${ms}/${MD().peek})</p>`:!MD().peek&&hn>=2?'<p class="case-none">백야 난이도에서는 정답을 볼 수 없습니다.</p>':''}</div>`}</div>`}
+<div class="case-hints">${s.h.slice(0,hn).map((t,k)=>`<p><b>힌트 ${k+1}</b> ${esc(t)}</p>`).join('')}${hn<2&&(S.used||0)<MD().hints?`<button type="button" class="case-hint">힌트 ${hn+1} 보기 <small>(물때 1 · ${COST.hint[S.mode||'r']}분)</small></button>`:''}${hn<2&&(S.used||0)>=MD().hints?`<p class="case-none">${MD().hints?'물때를 모두 썼습니다. 이제는 직접 찾아야 합니다.':'백야 난이도에는 힌트가 없습니다.'}</p>`:''}${hn>=3?`<p><b>정답</b> ${esc(typeof s.a==='function'?s.e.split(' · ')[0]:s.a[0]==='340333'?'34-0333':s.a[0])}</p>`:canPeek?'<button type="button" class="case-peek">기록 조회 (정답 보기)</button>':MD().peek&&hn>=2?`<p class="case-none">정답 보기는 이 단서에서 ${MD().peek}번 틀린 뒤에 열립니다. (${ms}/${MD().peek})</p>`:!MD().peek&&hn>=2?'<p class="case-none">백야 난이도에서는 정답을 볼 수 없습니다.</p>':''}</div>`}</div>`}
   if(n&&(S.mode!=='w'||S.end))h+=`<details class="case-ev"${S.end?' open':''}><summary>모은 증거 ${n}개</summary><ol>${S.solved.slice().sort((a,b)=>a-b).map(k=>`<li><b>${k+1}. ${STEPS[k].t}</b>${esc(STEPS[k].e)}</li>`).join('')}</ol></details>`;
   body.innerHTML=h;
   const f=body.querySelector('.case-q');
@@ -180,22 +193,22 @@ ${just?`<p class="case-stamp" role="status">확인</p><p class="case-after">${es
    if(L>0){inp.disabled=btn.disabled=true;f.classList.add('fog');msg.textContent=`안개가 짙어졌습니다. ${mmss(L)} 뒤에 다시 시도할 수 있습니다.`}
    else{if(inp.disabled){inp.disabled=btn.disabled=false;f.classList.remove('fog');msg.textContent='안개가 걷혔습니다.';inp.focus()}clearInterval(tick)}};
   if(f&&lockLeft()>0){applyLock();tick=setInterval(applyLock,1000)}
-  const wrong=(msg,k)=>{S.streak=(S.streak||0)+1;if(k!=null)S.miss[k]=(S.miss[k]||0)+1;S.wrong=(S.wrong||0)+1;
+  const wrong=(msg,k)=>{if(spend(COST.wrong[S.mode||'r']))return;S.streak=(S.streak||0)+1;if(k!=null)S.miss[k]=(S.miss[k]||0)+1;S.wrong=(S.wrong||0)+1;
    if(S.streak>=3){S.lv=(S.lv||0)+1;S.lock=Date.now()+Math.min(MD().lock*S.lv,MD().max)*1000;S.streak=0;save();draw();return}
    const W=['기록과 맞지 않습니다.','다른 기록을 다시 확인해 보세요.','그 답은 이쪽 기록에 없습니다.'];msg.textContent=`${W[S.wrong%3]} 연속 오답 ${S.streak}/3`;save();f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');if(k!=null&&MD().peek&&S.miss[k]===MD().peek&&(S.hints[k]||0)>=2)draw()};
   if(f&&!f.classList.contains('case-c'))f.addEventListener('submit',e=>{e.preventDefault();if(lockLeft()>0)return;const v=body.querySelector('#caseIn').value,msg=body.querySelector('#caseMsg');
    if(!v.trim()){msg.textContent='답을 입력해 주세요.';return}
-   if(ok(i,v)){if(!S.solved.includes(i))S.solved.push(i);S.just=i;S.streak=0;save();draw();rerender();body.querySelector('.case-next')?.focus()}else wrong(msg,i)});
+   if(ok(i,v)){if(!S.solved.includes(i)){S.solved.push(i);if(spend(COST.solve))return}S.just=i;S.streak=0;save();draw();rerender();body.querySelector('.case-next')?.focus()}else wrong(msg,i)});
   const fc=body.querySelector('.case-c');
   if(fc)fc.addEventListener('submit',e=>{e.preventDefault();if(lockLeft()>0)return;const v=body.querySelector('#caseC').value,msg=body.querySelector('#caseCMsg');if(!v.trim()){msg.textContent='언제, 어디서인지 적어 주세요.';return}
-   if(okC(v)&&okHow(body.querySelector('#caseC2').value)){S.end='c';S.t1=Date.now();save();location.href='play.html#ending-c'}else wrong(msg,null)});
-  body.querySelector('.case-hint')?.addEventListener('click',()=>{if((S.used||0)>=MD().hints)return;S.hints[i]=(S.hints[i]||0)+1;S.used=(S.used||0)+1;save();draw()});
+   if(okC(v)&&okHow(body.querySelector('#caseC2').value)){S.end='c';mark('c');S.t1=Date.now();save();location.href='play.html#ending-c'}else wrong(msg,null)});
+  body.querySelector('.case-hint')?.addEventListener('click',()=>{if((S.used||0)>=MD().hints)return;S.hints[i]=(S.hints[i]||0)+1;S.used=(S.used||0)+1;if(spend(COST.hint[S.mode||'r']))return;save();draw()});
   body.querySelector('.case-peek')?.addEventListener('click',()=>{if(!confirm('정답을 볼까요? 엔딩 기록에 "정답 보기"가 남습니다.'))return;S.hints[i]=3;S.peek=(S.peek||0)+1;save();draw()});
   body.querySelector('.case-next')?.addEventListener('click',()=>{const s0=STEPS[i];S.just=null;S.step=i+1;save();draw();if(s0&&s0.f&&s0.ch<3)inter(s0.ch);else setTimeout(()=>body.querySelector('input,.case-choice button')?.focus(),20)});
-  body.querySelectorAll('[data-end]').forEach(b=>b.addEventListener('click',()=>{S.end=b.dataset.end;S.t1=Date.now();save();location.href='play.html#ending-'+S.end}));
+  body.querySelectorAll('[data-end]').forEach(b=>b.addEventListener('click',()=>{S.end=b.dataset.end;mark(S.end);S.t1=Date.now();save();location.href='play.html#ending-'+S.end}));
  }
  function inter(k){const I=INTER[k];const o=document.createElement('div');o.className='case-inter';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',I.t);
-  o.innerHTML=`<div class="ci-in"><p class="ci-k">제${k+1}장 끝 · 막간</p><p class="ci-t">${I.t}</p>${I.p.map(x=>x.startsWith('“')?`<q>${esc(x)}</q>`:`<p>${esc(x)}</p>`).join('')}<button type="button" class="ci-go">제${k+2}장 · ${CH[k+1]} →</button></div>`;
+  o.innerHTML=`<div class="ci-in"><p class="ci-k">제${k+1}장 끝 · 막간 · 첫 출근까지 ${lefts()}</p><p class="ci-t">${hhmm(clock())} · ${I.t}</p>${I.p.map(x=>x.startsWith('“')?`<q>${esc(x)}</q>`:`<p>${esc(x)}</p>`).join('')}<button type="button" class="ci-go">제${k+2}장 · ${CH[k+1]} →</button></div>`;
   w.appendChild(o);const b=o.querySelector('.ci-go');b.focus();const close=()=>{o.remove();body.querySelector('input')?.focus()};b.addEventListener('click',close);o.addEventListener('keydown',e=>{if(e.key==='Escape')close()})}
  draw();if(S.open&&!S.end)setOpen(true);
 }
@@ -205,16 +218,17 @@ function cover(){
  if(document.body.dataset.page!=='play')return;
  const $=id=>document.getElementById(id);
  if(OLD&&$('cv-old'))$('cv-old').hidden=false;
- const show=()=>{const e=location.hash.match(/^#ending-([abc])$/);
-  $('cv-intro').hidden=!!e;['a','b','c'].forEach(k=>$('cv-end-'+k).hidden=!(e&&e[1]===k));
+ const rec=()=>{const f=found(),n=Object.keys(f).length;document.querySelectorAll('.cv-rec').forEach(el=>el.innerHTML=`<b>찾은 엔딩 ${n} / 4</b><ul>${['c','a','b','d'].map(k=>`<li class="${f[k]?'on':''}"><small>${f[k]?ENDS[k][0]:'???'}</small>${f[k]?ENDS[k][1]:'아직 찾지 못함'}</li>`).join('')}</ul>${n<4?`<p>${!f.c?'모든 것을 되돌려 놓는 엔딩이 하나 있습니다. 선택지에는 보이지 않습니다.':'아직 보지 못한 엔딩이 있습니다.'}</p>`:'<p>모든 엔딩을 찾았습니다.</p>'}`)};
+ const show=()=>{const e=location.hash.match(/^#ending-([abcd])$/);rec();
+  $('cv-intro').hidden=!!e;['a','b','c','d'].forEach(k=>$('cv-end-'+k).hidden=!(e&&e[1]===k));
   if(e){const st=S||{};
-   document.querySelectorAll('.cv-score').forEach(el=>el.textContent=st.t0?`${(MODES[st.mode]||MODES.r).name} 난이도 · 걸린 시간 ${fmt((st.t1||Date.now())-st.t0)} · 물때 ${st.used||0}회 · 오답 ${st.wrong||0}번${st.peek?` · 정답 보기 ${st.peek}번`:''}`:'');scrollTo(0,0)}
+   document.querySelectorAll('.cv-score').forEach(el=>el.textContent=st.t0?`${(MODES[st.mode]||MODES.r).name} 난이도 · 이야기 시각 ${hhmm(T0+(st.cost||0))} · 실제 걸린 시간 ${fmt((st.t1||Date.now())-st.t0)} · 물때 ${st.used||0}회 · 오답 ${st.wrong||0}번${st.peek?` · 정답 보기 ${st.peek}번`:''}`:'');scrollTo(0,0)}
   const has=!!(S&&(S.solved.length||S.step));$('cv-cont').hidden=!has||!!(S&&S.end);$('cv-start').textContent=has?'처음부터 다시':'수사 시작'};
  addEventListener('hashchange',show);show();
  const mode=()=>(document.querySelector('input[name=cvMode]:checked')||{}).value||'r';
  $('cv-start').addEventListener('click',()=>{if(S&&(S.solved.length||S.step)&&!S.end&&!confirm('진행 상황을 지우고 처음부터 시작할까요?'))return;prologue(()=>{HR.CASE.start(mode());location.href='index.html'})});
  $('cv-pro-replay')?.addEventListener('click',()=>prologue(()=>{location.hash='';$('cv-pro').hidden=true;$('cv-intro').hidden=false;scrollTo(0,0)}));
- function prologue(done){const P=$('cv-pro');$('cv-intro').hidden=true;['a','b','c'].forEach(k=>$('cv-end-'+k).hidden=true);P.hidden=false;let k=0;
+ function prologue(done){const P=$('cv-pro');$('cv-intro').hidden=true;['a','b','c','d'].forEach(k=>$('cv-end-'+k).hidden=true);P.hidden=false;let k=0;
   const sc=PRO;const draw=()=>{const x=sc[k];P.querySelector('.pro-bg').style.backgroundImage=`url(assets/img/${x.bg}.webp)`;
    const st=P.querySelector('.pro-st');st.innerHTML=`<p class="pro-t">${x.t}</p>${x.p.map(v=>v.startsWith('“')?`<q>${esc(v)}</q>`:`<p>${esc(v)}</p>`).join('')}${x.letter?'<div class="pro-letter" aria-hidden="true"><b>임용통지서</b><span>수험번호 34-<s>■■■■</s></span><span>배치 회수과 1팀 · 첫 출근 12월 15일 23시</span><i>네 자리는 이쪽에 비워 뒀어</i></div>':''}
 <div class="pro-acts">${x.ch?x.ch.map(c=>`<button type="button" data-go="${c[1]}">${c[0]}</button>`).join(''):`<button type="button" data-go="next">${x.btn}</button>`}</div>`;
@@ -223,7 +237,7 @@ function cover(){
     k=g==='next'?(x.to??k+1):sc.findIndex(y=>y.id===g);draw()}))};
   P.querySelector('.pro-skip').onclick=()=>{P.hidden=true;done()};draw()}
  $('cv-cont').addEventListener('click',()=>{S.open=true;save();location.href='index.html'});
- document.querySelectorAll('.cv-replay').forEach(b=>b.addEventListener('click',()=>{if(confirm('처음부터 다시 할까요?')){HR.CASE.start();location.href='index.html'}}));
+ document.querySelectorAll('.cv-replay').forEach(b=>b.addEventListener('click',()=>{location.hash='';scrollTo(0,0)}));
  document.querySelectorAll('.cv-other').forEach(b=>b.addEventListener('click',()=>{if(!S)return;S.end=b.dataset.to;save();location.hash='ending-'+S.end}));
 }
 addEventListener('DOMContentLoaded',()=>{hud();cover()});
