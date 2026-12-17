@@ -285,7 +285,7 @@ function wnEvent(){if(ENC||!S||S.end||S.wn1==='done')return;const DUR=240;
  const W=()=>innerWidth,H=()=>innerHeight;let px=-999,py=-999;const mv=e=>{px=e.clientX;py=e.clientY};addEventListener('pointermove',mv,{passive:true});addEventListener('pointerdown',mv,{passive:true});
  const A=[];const base=()=>Math.max(140,Math.min(H()*.32,300));
  for(let k=0;k<6;k++){const kind=FIGS[k%4],d=Math.random()<.5?1:-1,h=base()*(.7+Math.random()*.45)*(kind==='child'?.65:1);
-  const el=actor(L,kind,d>0?'walk':'walk-r',h,'walker');A.push({el,kind,t:'walk',x:Math.random()*W(),y:H()*(.62+Math.random()*.3),d,sp:.35+Math.random()*.4,h,fl:0})}
+  const el=actor(L,kind,'walk',h,'walker');A.push({el,kind,t:'walk',x:Math.random()*W(),y:H()*(.62+Math.random()*.3),d,sp:.35+Math.random()*.4,h,fl:0})}
  let talker=null,chaser=null,t0=performance.now(),scares=0,done=false,talked=S.wn1talk||null;
  const clickScare=e=>{if(done||e.target.closest('.enc-cur,.enc-talk,.enc-dlg,.case-panel,.case-tab'))return;if(scares<2&&Math.random()<.3){scares++;scare(['대답해','여기야','34기?','돌아봐'][Math.random()*4|0])}};
  addEventListener('click',clickScare,true);
@@ -305,15 +305,15 @@ function wnEvent(){if(ENC||!S||S.end||S.wn1==='done')return;const DUR=240;
  const loop=now=>{if(done)return;const dt=Math.min(50,now-last)/16.7;last=now;const el=(now-t0)/1000;
   if(Date.now()>=S.wn1end){finish('time');return}
   if(!talker&&!talked&&el>12){const h=base()*1.05;const e=actor(L,'man','front',h,'enc-talk');e.setAttribute('role','button');e.setAttribute('tabindex','0');e.setAttribute('aria-label','도망가지 않는 그림자에게 말을 건다');e.addEventListener('click',sayDlg);e.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();sayDlg()}});talker={el:e,kind:'man',t:'talk',x:W()*(.3+Math.random()*.4),y:H()*.86,d:0,sp:0,h,fl:0};A.push(talker)}
-  if(!chaser&&el>45){const h=base()*1.15,fromL=Math.random()<.5;const e=actor(L,'woman',fromL?'walk':'walk-r',h,'enc-chase');chaser={el:e,kind:'woman',t:'chase',x:fromL?-80:W()+80,y:H()*.9,d:fromL?1:-1,sp:.9,h,fl:0,cool:0};A.push(chaser);toast('뒤에서 누군가 따라온다. 닿지 않게 피하세요.')}
+  if(!chaser&&el>45){const h=base()*1.15,fromL=Math.random()<.5;const e=actor(L,'woman','walk',h,'enc-chase');chaser={el:e,kind:'woman',t:'chase',x:fromL?-80:W()+80,y:H()*.9,d:fromL?1:-1,sp:.9,h,fl:0,cool:0};A.push(chaser);toast('뒤에서 누군가 따라온다. 닿지 않게 피하세요.')}
   for(const a of A){const cx=a.x,cy=a.y-a.h/2,dx=px-cx,dy=py-cy,dist=Math.hypot(dx,dy);
-   if(a.t==='walk'){if(dist<160&&!a.fl){a.fl=1;a.d=dx>0?-1:1;a.sp=3.2;a.el.src=`assets/img/fig/${a.kind}-${a.d>0?'walk':'walk-r'}.webp`;a.el.classList.add('flee')}
+   if(a.t==='walk'){if(dist<160&&!a.fl){a.fl=1;a.d=dx>0?-1:1;a.sp=3.2;a.el.classList.add('flee')}
     a.x+=a.d*a.sp*dt;if(a.fl){a.sp=Math.max(.5,a.sp-.02*dt);if(a.sp<=.55){a.fl=0;a.el.classList.remove('flee')}}
     if(a.x<-200){a.x=W()+150}if(a.x>W()+200){a.x=-150}}
    else if(a.t==='talk'){if(a.fl){a.x+=2.5*dt;a.el.style.opacity=Math.max(0,(+a.el.style.opacity||1)-.01*dt);if(+a.el.style.opacity<=0.02){a.el.remove();a.t='gone'}}}
-   else if(a.t==='chase'){if(a.cool>0){a.cool-=dt;a.x+=a.d*2*dt}else{const tx=px<-900?W()/2:px;a.d=tx>a.x?1:-1;a.el.src=`assets/img/fig/woman-${a.d>0?'walk':'walk-r'}.webp`;a.x+=a.d*(1.1+Math.min(1.4,el/120))*dt;
-     if(px>-900&&Math.abs(px-a.x)<a.h*.18&&py>a.y-a.h&&py<a.y){a.cool=180;scare('잡았다');toast('그림자에 닿았다. 15분이 사라졌다.');if(spendT(15))return;HR.caseRedraw?.()}}}
-   if(a.t!=='gone')a.el.style.transform=`translate(${a.x-a.el.offsetWidth/2}px,${a.y-a.h}px)`}
+   else if(a.t==='chase'){if(a.cool>0){a.cool-=dt;a.x+=a.d*2*dt}else{const tx=px<-900?W()/2:px;a.d=tx>a.x?1:-1;const sp=(1.1+Math.min(1.4,el/120))*dt;a.x+=a.d*sp;if(py>-900){const ty=Math.min(H(),Math.max(a.h,py+a.h*.45));a.y+=Math.sign(ty-a.y)*Math.min(Math.abs(ty-a.y),sp*.8)}
+     if(px>-900&&Math.abs(px-a.x)<a.h*.2&&py>a.y-a.h&&py<a.y+40){a.cool=180;scare('잡았다');toast('그림자에 닿았다. 15분이 사라졌다.');if(spendT(15))return;HR.caseRedraw?.()}}}
+   if(a.t!=='gone')a.el.style.transform=`translate(${a.x-a.el.offsetWidth/2}px,${a.y-a.h}px)${a.t!=='talk'&&a.d<0?' scaleX(-1)':''}`}
   requestAnimationFrame(loop)};
  ENC=1;requestAnimationFrame(loop)}
 function flow(){if(!S||S.end||document.body.dataset.page==='play'||document.visibilityState!=='visible')return;

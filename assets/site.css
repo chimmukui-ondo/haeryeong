@@ -844,13 +844,13 @@ html.wn .talent i{color:#b8390b}
 .enc-dlg .ch button:hover,.cl-dlg .ch button:hover{background:rgba(224,72,15,.25);border-color:#E0480F}
 .enc-dlg .ch small{font-weight:400;opacity:.7;margin-left:6px}
 .case-scare{position:fixed;inset:0;z-index:95;display:grid;place-items:center;background:rgba(255,255,255,.92);pointer-events:none}
-.case-scare img{height:96vh;width:auto;filter:contrast(1.6) brightness(.6);animation:scareIn .7s cubic-bezier(.2,1.8,.4,1) both}
-.case-scare b{position:absolute;bottom:12vh;font:900 clamp(28px,6vw,60px)/1 "Noto Serif KR",serif;color:#7a0d0d;letter-spacing:.2em}
-@keyframes scareIn{0%{transform:scale(.3);opacity:0}25%{opacity:1}100%{transform:scale(1.25)}}
-.case-scare.calm{background:rgba(11,20,20,.55)}.case-scare.calm img{animation:none;height:60vh;opacity:.7;filter:none}.case-scare.calm b{color:#fff}
+.case-scare img{position:absolute;left:50%;top:-6vh;height:230vh;width:auto;filter:contrast(1.8) brightness(.45);transform-origin:50% 22%;animation:scareIn .75s cubic-bezier(.1,1.6,.3,1) both}
+.case-scare b{position:absolute;z-index:1;bottom:12vh;text-shadow:0 0 18px #fff;font:900 clamp(28px,6vw,60px)/1 "Noto Serif KR",serif;color:#7a0d0d;letter-spacing:.2em}
+@keyframes scareIn{0%{transform:translateX(-50%) scale(.85);opacity:0}6%{opacity:1;transform:translateX(-50%) scale(1.05)}100%{transform:translateX(-50%) scale(1.3)}}
+.case-scare.calm{background:rgba(11,20,20,.55)}.case-scare.calm img{animation:none;position:static;transform:none;height:60vh;opacity:.7;filter:none}.case-scare.calm b{color:#fff}
 html.case-shake body{animation:cShake .5s}
 @keyframes cShake{10%,50%,90%{transform:translate(-8px,4px)}30%,70%{transform:translate(8px,-4px)}}
-@media(prefers-reduced-motion:reduce){.case-scare img{animation:none}html.case-shake body{animation:none}}
+@media(prefers-reduced-motion:reduce){.case-scare img{animation:none;transform:translateX(-50%) scale(1.15)}html.case-shake body{animation:none}}
 .case-toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:96;max-width:min(520px,90vw);padding:12px 16px;border-radius:10px;background:#0B2E2E;color:#fff;font-size:13.5px;box-shadow:0 10px 30px rgba(0,0,0,.35);text-align:center}
 .mo .case-toast{animation:faIn .3s ease-out}
 .case-wnnote{margin:0 0 12px;padding:10px 12px;border-radius:8px;background:#E0480F;color:#fff;font-size:13px;font-weight:700}
@@ -875,3 +875,5 @@ html.case-shake body{animation:cShake .5s}
 .cl-p:focus-visible{outline:3px solid #E0480F;outline-offset:4px}
 .cl-dlg{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-30%);width:min(460px,90vw);padding:22px;border-radius:14px;background:#0b1a1a;color:#e9efed;box-shadow:0 30px 70px rgba(0,0,0,.5)}
 .cl-dlg p{margin:0 0 10px;line-height:1.7}.cl-dlg .who{font-size:12px;color:#ff9a5c;font-weight:700}
+
+.enc-a{transform-origin:50% 50%}
