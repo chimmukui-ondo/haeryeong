@@ -392,7 +392,7 @@ legend{font-size:12.5px;font-weight:700;padding:0 4px}
 @media(max-width:420px){.rows time{display:none}}
 
 /* hour axis: fewer labels on phones */
-@media(max-width:600px){.hbars .hx span{visibility:hidden}.hbars .hx span:nth-child(6n+1){visibility:visible}.hbars .bars{height:120px;gap:2px}}
+@media(max-width:600px){.hbars .hx{gap:2px}.hbars .hx span{visibility:hidden;white-space:nowrap;overflow:visible}.hbars .hx span:nth-child(6n+1){visibility:visible}.hbars .bars{height:120px;gap:2px}}
 
 @media(max-width:600px){.tw:has(table:not(.stack))::after{content:"← 좌우로 밀어 보세요 →";display:block;text-align:center;font-size:12px;color:var(--g5);padding-top:8px}}
 
