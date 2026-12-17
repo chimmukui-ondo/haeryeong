@@ -52,7 +52,7 @@ $('hr-foot').outerHTML=`<div class="rel"><div class="in"><b>관련 사이트</b>
 <label class="ck"><input type="checkbox" required> [필수] 누리집 이용약관에 동의합니다</label>
 <label class="ck"><input type="checkbox" required> [필수] 개인정보를 수집하지 않는다는 안내를 확인했습니다</label>
 <label class="ck"><input type="checkbox" id="jA3"> [선택] 3등급 이상 안개 발령 시 누리집 알림을 받겠습니다</label></fieldset>
-<fieldset><legend>회원 유형</legend><div class="rd">
+<fieldset><legend>회원 유형</legend><div class="rdg">
 <label class="ck"><input type="radio" name="jT" value="일반 시민" checked> 일반 시민</label>
 <label class="ck"><input type="radio" name="jT" value="관계 기관"> 관계 기관</label>
 <label class="ck"><input type="radio" name="jT" value="방문객"> 방문객</label></div></fieldset>

@@ -347,7 +347,7 @@ fieldset{border:1px solid var(--g2);border-radius:10px;margin:0;padding:10px 14p
 legend{font-size:12.5px;font-weight:700;padding:0 4px}
 .ck{display:flex;align-items:center;gap:8px;font-weight:400;font-size:13.5px;min-height:32px}
 .ck input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--p7)}
-.rd{display:flex;gap:4px 18px;flex-wrap:wrap}
+.rdg{display:flex;gap:4px 18px;flex-wrap:wrap}
 .ma{display:flex;gap:8px;justify-content:flex-end}
 .msg{margin:0;font-size:13px;font-weight:700;color:var(--ac)}.msg:empty{display:none}
 .sdlg{max-width:min(680px,calc(100% - 24px));align-self:start;margin-top:8vh}
