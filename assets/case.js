@@ -1,8 +1,12 @@
 /* 사건 파일 34-0333 · 두 번째 통지서 — 누리집 단서 찾기 게임 (2판)
    data.js 다음, common.js 앞에서 불러옵니다. 진행 상태는 이 브라우저(localStorage 'hr-case')에만 저장됩니다. */
 (()=>{
-const TRIAL=!!window.HR_TRIAL;/* 체험판: 1장만 */
-const KEY=TRIAL?'hr-trial':'hr-case',VER=3;
+/* 체험판(제1장)은 누구나, 제2장부터는 정식판 코드가 있어야 열림. 코드는 해시로만 비교 (화면 쪽 잠금이라 완전한 보안은 아님) */
+const FULLK='hr-full';
+const cyrb=s=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)};
+const FULLH=[1603087207527463];
+let TRIAL=(()=>{try{return localStorage.getItem(FULLK)!=='1'}catch(e){return true}})();
+const KEY='hr-case',VER=3;
 const MODES={n:{name:'신입',hints:12,lock:30,max:180,peek:5},r:{name:'정규',hints:6,lock:60,max:300,peek:8},w:{name:'백야',hints:0,lock:120,max:600,peek:0}};
 const MD=()=>MODES[(S&&S.mode)||'r'];
 /* 이야기 시계: 12월 14일 23:06 시작, 12월 15일 23:00 첫 출근 = 마감. 단서를 풀 때·힌트·오답마다 시간이 흐른다 */
@@ -141,7 +145,14 @@ const STEPS=[
   h:['도장 세 글자로는 모자랍니다. 등대지기의 답장(민원 접수 결과)을 다시 읽으세요.','"○○○ ○만 기억해."'],
   e:'돌아올 길 · 등대지기의 말과 세 도장.',m:'마지막이다. 봉투를 어떻게 할지 정해야 한다.',f:'올'}
 ];
-const N=STEPS.length,TN=STEPS.filter(s=>s.ch===0).length,NN=TRIAL?TN:N;
+const N=STEPS.length,TN=2;/* 체험판으로 열어 둘 단서 수 */let NN=TRIAL?TN:N;
+/* 코드가 생기기 전에 이미 2장 이후를 하던 사람·엔딩을 본 사람은 그대로 정식판 */
+if(TRIAL&&((S&&(S.end||(S.solved||[]).some(k=>k>=TN)))||Object.keys(found()).length)){TRIAL=false;NN=N;ls.set(FULLK,'1')}
+HR.caseFull=()=>!TRIAL;
+HR.caseUnlock=v=>{const n=String(v||'').toUpperCase().replace(/[^0-9A-Z]/g,'');if(!n||!FULLH.includes(cyrb('hr:'+n)))return false;ls.set(FULLK,'1');TRIAL=false;NN=N;if(S&&!S.end&&S.step>=TN){S.open=true;save()}return true};
+const codeForm=(id)=>`<form class="cv-code" id="${id}" novalidate><label for="${id}In">정식판 코드</label><div><input id="${id}In" autocomplete="off" spellcheck="false" placeholder="예: XXX-XXXXX"><button type="submit">정식판 열기</button></div><p class="cv-codemsg" role="status" aria-live="polite"></p></form>`;
+const codeBind=(f,ok)=>f&&f.addEventListener('submit',e=>{e.preventDefault();const v=f.querySelector('input').value,m=f.querySelector('.cv-codemsg');if(!v.trim()){m.textContent='코드를 입력해 주세요.';return}
+ if(HR.caseUnlock(v)){m.textContent='정식판이 열렸습니다.';f.classList.add('ok');SND.chime();setTimeout(ok,700)}else{m.textContent='맞지 않는 코드입니다. 다시 확인해 주세요.';f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');SND.wrong()}});
 const norm=s=>String(s||'').toLowerCase().normalize('NFC').replace(/[\s\-:.,/·~"'()“”‘’!?]/g,'').replace(/(등급|시간|시|분|월|일|번|에서|에|째)/g,'');
 const z=x=>/^\d+$/.test(x)?x.replace(/^0+(?=\d)/,''):x;
 const ok=(i,v)=>{const a=STEPS[i].a,n=norm(v);if(typeof a==='function')return a(n);return a.some(x=>z(norm(x))===z(n))};
@@ -188,10 +199,10 @@ function hud(){
   $p('caseHints').textContent=`${MD().name} · 물때 ${Math.max(0,MD().hints-(S.used||0))} / ${MD().hints}`;
   const L=left();const ck=$p('caseClock');ck.className='case-clock'+(L<180?' hot':L<480?' warm':'');ck.innerHTML=S.end?'':`<b>${hhmm(clock())}</b><span>첫 출근까지 ${lefts()}</span>`;
   tab.querySelector('small').textContent=S.end?'사건 파일 34-0333':`출근까지 ${lefts()}`;
-  let h=S.end?'':`<details class="case-goal"${n<2?' open':''}><summary>수사 목표</summary><ol>${(TRIAL?GOALS.slice(0,1):GOALS).map(([k,t])=>`<li class="${S.solved.includes(k)?'ok':''}">${t}</li>`).join('')}${TRIAL?'<li>체험판은 제1장 · 젖은 봉투(단서 6개)까지입니다.</li>':'<li>첫 출근(12월 15일 23:00) 전에 결정한다. 시간이 다 되면 결정권은 저쪽으로 넘어간다.</li>'}</ol></details>`;
+  let h=S.end?'':`<details class="case-goal"${n<2?' open':''}><summary>수사 목표</summary><ol>${(TRIAL?GOALS.slice(0,1):GOALS).map(([k,t])=>`<li class="${S.solved.includes(k)?'ok':''}">${t}</li>`).join('')}${TRIAL?'<li>체험판은 단서 2개까지입니다. 그다음은 정식판 코드가 필요합니다.</li>':'<li>첫 출근(12월 15일 23:00) 전에 결정한다. 시간이 다 되면 결정권은 저쪽으로 넘어간다.</li>'}</ol></details>`;
   if(S.end){const E=ENDS[S.end];
    h=`<div class="case-card done"><p class="case-k">사건 종결 · ${E[0]}</p><h3>${E[1]}</h3><p>모든 회수 일지와 문서의 가림이 풀렸습니다. 누리집 몇 군데가 엔딩에 따라 달라졌습니다.</p><a class="case-go" href="play.html#ending-${S.end}">엔딩 다시 보기</a></div>`}
-  else if(TRIAL&&i>=TN){h+=`<div class="case-card done"><p class="case-k">체험판 끝 · 제1장 · 젖은 봉투</p><h3>봉투는 저쪽에서 왔다</h3><p>여기까지가 체험판입니다. 본편에서는 봉투를 보낸 사람과 열세 번째 표, 예보에 없던 백야가 기다립니다.</p><a class="case-go" href="play.html#ending-t">체험판 마무리 보기</a></div>`}
+  else if(TRIAL&&i>=TN){h+=`<div class="case-card done"><p class="case-k">체험판 끝 · 단서 ${TN} / ${N}</p><h3>봉투는 매일 무거워진다</h3><p>여기까지가 체험판입니다. 정식판 코드를 넣으면 지금 진행 그대로 다음 단서로 이어집니다.</p><a class="case-go" href="play.html#ending-t">마무리 보기 · 정식판 코드 입력</a></div>`}
   else if(i>=N){h+=`<div class="case-card"><p class="case-k">마지막 선택</p><h3>봉투를 어떻게 할까</h3><p>${hhmm(clock())}. 첫 출근까지 ${lefts()}. 봉투 속에는 통지서, 7번 승차권, 그리고 아직 읽지 않은 마지막 장이 있다.</p>
 <div class="case-choice"><button type="button" data-end="a">봉투를 등대에 맡긴다<small>등대지기의 말대로, 통째로 등실에</small></button><button type="button" data-end="b">마지막 장을 읽는다<small>저쪽이 남긴 말을 끝까지</small></button>
 <form class="case-q case-c" novalidate><label for="caseC">열세 번째 표를 직접 돌려준다. <small>언제, 어디서, 어떻게?</small></label><input id="caseC" class="c1" autocomplete="off" spellcheck="false" placeholder="이쪽 시각과 장소"><div><input id="caseC2" autocomplete="off" spellcheck="false" placeholder="건네는 방법" aria-label="건네는 방법"><button type="submit">간다</button></div><p class="case-msg" id="caseCMsg" role="status" aria-live="polite"></p></form></div></div>`}
@@ -219,7 +230,7 @@ ${just?`<p class="case-stamp" role="status">확인</p><p class="case-after">${es
    if(okC(v)&&okHow(body.querySelector('#caseC2').value)){S.climax=1;save();location.href='play.html#climax'}else wrong(msg,null)});
   body.querySelector('.case-hint')?.addEventListener('click',()=>{if((S.used||0)>=MD().hints)return;SND.hint();S.hints[i]=(S.hints[i]||0)+1;S.used=(S.used||0)+1;if(spend(COST.hint[S.mode||'r']))return;save();draw()});
   body.querySelector('.case-peek')?.addEventListener('click',()=>{if(!confirm('정답을 볼까요? 엔딩 기록에 "정답 보기"가 남습니다.'))return;S.hints[i]=3;S.peek=(S.peek||0)+1;save();draw()});
-  body.querySelector('.case-next')?.addEventListener('click',()=>{const s0=STEPS[i];S.just=null;let nx=i+1;while(nx<N&&S.solved.includes(nx))nx++;S.step=nx;save();if(TRIAL&&nx>=TN){S.step=TN;S.t1=S.t1||Date.now();save();location.href='play.html#ending-t';return}draw();if(s0&&s0.f&&s0.ch<3)inter(s0.ch);else setTimeout(()=>body.querySelector('input,.case-choice button')?.focus(),20)});
+  body.querySelector('.case-next')?.addEventListener('click',()=>{const s0=STEPS[i];S.just=null;let nx=i+1;while(nx<N&&S.solved.includes(nx))nx++;S.step=nx;save();if(TRIAL&&nx>=TN){S.step=TN;S.tt=S.tt||Date.now();save();location.href='play.html#ending-t';return}draw();if(s0&&s0.f&&s0.ch<3)inter(s0.ch);else setTimeout(()=>body.querySelector('input,.case-choice button')?.focus(),20)});
   body.querySelectorAll('[data-end]').forEach(b=>b.addEventListener('click',()=>{S.end=b.dataset.end;mark(S.end);S.t1=Date.now();save();location.href='play.html#ending-'+S.end}));
  }
  function inter(k){SND.thud();const I=INTER[k];const o=document.createElement('div');o.className='case-inter';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',I.t);
@@ -227,6 +238,7 @@ ${just?`<p class="case-stamp" role="status">확인</p><p class="case-after">${es
   w.appendChild(o);const b=o.querySelector('.ci-go');b.focus();const close=()=>{o.remove();body.querySelector('input')?.focus()};b.addEventListener('click',close);o.addEventListener('keydown',e=>{if(e.key==='Escape')close()})}
  HR.caseRedraw=()=>{if(!pan.hidden)draw();else{const L=left();tab.querySelector('small').textContent=S.end?'사건 파일 34-0333':`출근까지 ${lefts()}`}};
  draw();if(S.open&&!S.end)setOpen(true);
+ if(S.pi!=null&&!TRIAL){const k=S.pi;delete S.pi;save();setTimeout(()=>inter(k),300)}
 }
 
 /* ---------- 표지(play.html) ---------- */
@@ -250,17 +262,18 @@ function cover(){
  const ca=$('cvAssist');if(ca){ca.checked=ASSIST();ca.addEventListener('change',()=>ls.set('hr-case-assist',ca.checked?'1':null))}
  const achDraw=()=>{const L=HR.caseAch(),n=L.filter(a=>a.got).length,nw=(S&&S.newAch)||[];document.querySelectorAll('.cv-ach').forEach(el=>el.innerHTML=`<b>도전 과제 ${n} / ${L.length}</b><ul>${L.map(a=>`<li class="${a.got?'on':''}${nw.includes(a.id)?' new':''}"><strong>${a.got||!a.d.startsWith('숨겨진')?a.t:'???'}</strong><small>${esc(a.d)}</small>${nw.includes(a.id)?'<em>새로 달성</em>':''}</li>`).join('')}</ul>`)};achDraw();addEventListener('hashchange',achDraw);
  $('cv-start').addEventListener('click',()=>{if(S&&(S.solved.length||S.step)&&!S.end&&!confirm('진행 상황을 지우고 처음부터 시작할까요?'))return;prologue(()=>{HR.CASE.start(mode());location.href='index.html'})});
+ $('cv-intro-btn')?.addEventListener('click',()=>intro(true));
  $('cv-pro-replay')?.addEventListener('click',()=>prologue(()=>{location.hash='';$('cv-pro').hidden=true;$('cv-intro').hidden=false;scrollTo(0,0)}));
 
  function trialCover(){document.documentElement.classList.add('trial');const ey=document.querySelector('#cv-intro .eyebrow');if(ey)ey.textContent='사건 파일 34-0333 · 체험판';
   const h=document.querySelector('#cv-intro h1');if(h&&!h.querySelector('small'))h.insertAdjacentHTML('beforeend','<small class="cv-trial">체험판</small>');
-  const g=document.querySelector('#cv-intro .cv-goal');if(g)g.insertAdjacentHTML('beforebegin','<div class="cv-tnote"><b>체험판 안내</b><p>제1장 「젖은 봉투」의 단서 6개까지 플레이할 수 있습니다. 15~30분 정도 걸립니다. 백야와 엔딩, 도전 과제는 본편에 있습니다.</p></div>');
-  document.querySelectorAll('#cv-intro .cv-rec,#cv-intro .cv-ach').forEach(x=>x.hidden=true);const ft=[...document.querySelectorAll('#cv-intro .how p')].pop();if(ft)ft.textContent='체험판 · 제1장 · 단서 6개 · 15~30분 (본편: 4장 · 단서 23개 · 엔딩 4개 · 3~6시간)';
+  const g=document.querySelector('#cv-intro .cv-goal');if(g)g.insertAdjacentHTML('beforebegin',`<div class="cv-tnote"><b>체험판 안내</b><p>첫 단서 2개(3~5분)까지는 누구나 플레이할 수 있습니다. 그다음부터는 <b>정식판 코드</b>가 필요합니다. 체험판 중이나 끝난 뒤에 코드를 넣으면 진행 그대로 이어집니다.</p>${codeForm('cvCode')}</div>`);
+  document.querySelectorAll('#cv-intro .cv-rec,#cv-intro .cv-ach').forEach(x=>x.hidden=true);const ft=[...document.querySelectorAll('#cv-intro .how p')].pop();if(ft)ft.textContent='체험판: 단서 2개 · 3~5분 / 정식판: 4장 · 단서 23개 · 엔딩 4개 · 3~6시간';codeBind($('cvCode'),()=>{if(S&&!S.end&&S.step>=TN)location.href='index.html';else location.reload()});
   $('cv-start').textContent=S&&(S.solved.length||S.step)?'처음부터 다시':'체험판 시작';if(S&&S.step>=TN)$('cv-cont').hidden=true}
- function trialEnd(){const I=INTER[0],sec=$('cv-end-t');if(!sec)return;const st=S||{};
-  sec.querySelector('.story').innerHTML=`<p class="ci-t">${hhmm(clock())} · ${esc(I.t)}</p>`+I.p.map(x=>x.startsWith('“')?`<q>${esc(x)}</q>`:`<p>${esc(x)}</p>`).join('');
-  sec.querySelector('.cv-score').textContent=st.t0?`${(MODES[st.mode]||MODES.r).name} 난이도 · 단서 ${Math.min(TN,(st.solved||[]).length)} / ${TN} · 실제 걸린 시간 ${fmt((st.t1||Date.now())-st.t0)} · 물때 ${st.used||0}회 · 오답 ${st.wrong||0}번`:'';
-  const a=sec.querySelector('.cv-full');if(a)a.href=window.HR_FULL||'play.html';sec.querySelector('.cv-treplay').onclick=()=>{if(confirm('체험판을 처음부터 다시 할까요?')){HR.CASE.reset();location.hash='';scrollTo(0,0)}}}
+ function trialEnd(){const TEND=['10월 21일, 안개 한 점 없는 맑은 날. 공단 정문에 당신 앞으로 온 봉투가 한 통 더 있었다. 채용 공고가 나기 열하루 전이다.','회수 일지에는 한 줄이 더 적혀 있다. 무게가 매일 늘어난다.','가림이 하나 풀리고, 발신 주소가 드러난다. 처음 보는 주소인데, 어딘가 낯이 익다.','“아직 아무도 그 봉투를 열지 않았다. 당신만 빼고.”'],sec=$('cv-end-t');if(!sec)return;const st=S||{};
+  sec.querySelector('.story').innerHTML=`<p class="ci-t">${hhmm(clock())} · 회수 일지 R-2026-083</p>`+TEND.map(x=>x.startsWith('“')?`<q>${esc(x)}</q>`:`<p>${esc(x)}</p>`).join('');
+  sec.querySelector('.cv-score').textContent=st.t0?`${(MODES[st.mode]||MODES.r).name} 난이도 · 단서 ${Math.min(TN,(st.solved||[]).length)} / ${TN} · 실제 걸린 시간 ${fmt((st.tt||Date.now())-st.t0)} · 물때 ${st.used||0}회 · 오답 ${st.wrong||0}번`:'';
+  const cf=sec.querySelector('.cv-code');if(cf&&!cf.dataset.b){cf.dataset.b=1;codeBind(cf,()=>{if(S&&!S.end&&S.step>=TN)location.href='index.html';else{location.hash='';location.reload()}})}if(!TRIAL&&cf){cf.hidden=true;sec.querySelector('.cv-tsave').textContent='정식판이 열려 있습니다.';const g=sec.querySelector('.cv-go2');if(g)g.hidden=false}sec.querySelector('.cv-treplay').onclick=()=>{if(confirm('체험판을 처음부터 다시 할까요?')){HR.CASE.reset();location.hash='';scrollTo(0,0)}}}
  function climax(){$('cv-intro').hidden=true;const C=document.createElement('section');C.className='cv-climax';C.setAttribute('aria-label','구 해령역 지하도 B구간 7번 승강장');
   C.innerHTML=`<div class="cl-top"><p class="cl-t">12월 16일 <b id="clT">03:28</b> · 구 해령역 지하도 B구간 7번 승강장</p><p class="cl-s" id="clS">물웅덩이 속 승강장에 사람들이 서 있다. 저쪽 34기는 이 중 하나다. 표를 돌려줄 수 있는 시간은 03:43까지.</p><div class="cl-bar"><i id="clBar"></i></div></div><div class="cl-stage" id="clStage"><div class="cl-water"></div></div><div class="cl-dlg" id="clDlg" hidden></div>`;
   $('main').appendChild(C);scrollTo(0,0);
@@ -409,6 +422,29 @@ HR.caseAnom=()=>{const g=anGot();return ANOM.map(a=>({id:a[0],t:a[1],area:a[2],g
 HR._anomShow=id=>{const a=ANOM.find(x=>x[0]===id);if(a){clearTimeout(anT);anOff();anShow(a)}};
 const anBox=()=>{const g=anGot(),n=ANOM.filter(a=>g[a[0]]).length;
  return `<details class="case-ev case-an"><summary>회수한 도래물 ${n} / ${ANOM.length}</summary><p class="an-k">누리집 곳곳이 아주 잠깐 달라질 때가 있습니다. 달라진 곳을 보면 눌러서 회수하세요.</p><ol>${ANOM.map(a=>g[a[0]]?`<li><b>${a[1]}</b>${esc(a[5])}</li>`:`<li class="no"><b>???</b>${a[2]} 어딘가</li>`).join('')}</ol>${n>=ANOM.length?`<div class="an-rec"><b>회수과 미결 기록 · 34-0333 앞</b><p>도래물 열두 점, 전부 네가 주웠다. 이건 저쪽이 이쪽 누리집에 남긴 손자국이다. 이름을 잃어 가는 사람들이 이쪽 글자를 한 자씩 빌려 쓰고 있었던 거야.</p><p>돌려줄 필요는 없다. 다만 기억해 둬라. 저쪽에도 이 누리집을 읽는 사람이 있다. 네가 읽는 동안, 그쪽도 너를 읽는다.</p><p class="an-sg">— 회수과 1팀장 도윤재</p></div>`:''}</details>`};
+/* ---------- 처음 온 사람을 위한 게임 소개 (스포일러 없음) ---------- */
+const INTRO=[
+ {bg:'hero-1',k:'해령시 · 1987년 이후',h:'안개가 짙은 밤에는',p:['항구도시 해령에는 짙은 안개가 끼는 밤이면 바다 건너편에서 무언가가 건너옵니다. 물건일 때도 있고, 사람의 모습일 때도 있습니다.','해령시 안개관리공단은 그것들을 조용히 찾아 회수하는 곳입니다. 시민들은 공단의 행동수칙을 지키며 삽니다.','“안개 속에서 누가 이름을 부르면, 대답하지 마십시오.”']},
+ {bg:'sub-notice',k:'당신',h:'제34기 신입 직원',p:['당신은 공단 공개채용에 막 합격했습니다. 배치는 회수과 1팀, 첫 출근은 12월 15일 밤 11시입니다.','출근 하루 전날 밤, 문틈에 봉투 하나가 끼워져 있었습니다. 두 번째 임용 통지서입니다. 젖어 있는데, 마르지 않습니다.']},
+ {bg:'hero-2',k:'왜',h:'내일 출근하는 사람이<br>당신이 아닐 수도 있습니다',p:['공단 공지에는 이렇게 적혀 있습니다. 「통지서가 두 통 도착한 경우, 늦게 도착한 쪽은 개봉하지 마십시오.」 당신은 이미 열었습니다.','이 봉투가 어디서 왔는지, 누가 왜 보냈는지 첫 출근 전에 알아내십시오. 알아내지 못하면, 당신의 자리는 더 이상 당신의 것이 아닐지도 모릅니다.']},
+ {bg:'hero-3',k:'어떻게',h:'이 누리집이 수사 현장입니다',ul:['관공서 누리집처럼 보이는 이 사이트 전체가 게임 판입니다. 게시판, 직원 명부, 공개 문서, 민원 창구를 <b>직접 뒤져</b> 단서를 찾습니다.','<b>사건 수첩</b>이 무엇을 찾아야 하는지 알려 줍니다. 답을 맞힐 때마다 가려져 있던 기록이 드러납니다.','<b>시간은 흐릅니다.</b> 단서를 찾을 때마다, 헛짚을 때마다 출근 시각이 다가옵니다.','그리고 마지막에, 무엇을 할지는 <b>당신이 정합니다.</b>']}];
+function intro(force){const PG=document.body.dataset.page;if(!force&&(S||ls.get('hr-intro')==='1'||ENC))return;if(!force&&PG==='play'&&location.hash)return;
+ const o=document.createElement('div');o.className='hr-intro';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','게임 소개');
+ o.innerHTML=`<div class="hi-bg"></div><div class="hi-card"><div class="hi-dots" aria-hidden="true">${INTRO.map(()=>'<i></i>').join('')}</div><div class="hi-body" aria-live="polite"></div><div class="hi-acts"></div><button type="button" class="hi-skip">${PG==='play'?'소개 닫기':'건너뛰기'}</button></div>`;
+ document.body.appendChild(o);document.documentElement.classList.add('hi-on');let k=0;const prev=document.activeElement;
+ const close=()=>{ls.set('hr-intro','1');o.remove();document.documentElement.classList.remove('hi-on');prev?.focus?.()};
+ const draw=()=>{const c=INTRO[k],last=k===INTRO.length-1;o.querySelector('.hi-bg').style.backgroundImage=`url(assets/img/${c.bg}.webp)`;
+  o.querySelectorAll('.hi-dots i').forEach((d,j)=>d.classList.toggle('on',j<=k));
+  const b=o.querySelector('.hi-body');b.innerHTML=`<p class="hi-k">${k+1} / ${INTRO.length} · ${c.k}</p><h2>${c.h}</h2>${(c.p||[]).map(x=>x.startsWith('“')?`<q>${esc(x)}</q>`:`<p>${esc(x)}</p>`).join('')}${c.ul?`<ul>${c.ul.map(x=>`<li>${x}</li>`).join('')}</ul><p class="hi-meta">${TRIAL?'첫 단서 2개는 체험판으로 누구나 · 그다음은 정식판 코드 필요 · 전체 4장 · 3~6시간':'4장 · 단서 23개 · 3~6시간'} · 진행은 이 브라우저에 자동 저장 · 소리는 표지에서 켤 수 있음</p>`:''}`;
+  b.classList.remove('hi-in');void b.offsetWidth;b.classList.add('hi-in');
+  const a=o.querySelector('.hi-acts');a.innerHTML=(k?'<button type="button" class="hi-prev">← 이전</button>':'<span></span>')+(last?(PG==='play'?'<button type="button" class="hi-go">시작 준비하기</button>':`<span class="hi-two"><button type="button" class="hi-look">먼저 누리집 둘러보기</button><a class="hi-go" href="play.html">사건 파일 열기</a></span>`):'<button type="button" class="hi-next">다음 →</button>');
+  a.querySelector('.hi-prev')?.addEventListener('click',()=>{k--;draw()});a.querySelector('.hi-next')?.addEventListener('click',()=>{k++;draw()});
+  a.querySelector('.hi-look')?.addEventListener('click',close);const go=a.querySelector('.hi-go');go?.addEventListener('click',()=>{ls.set('hr-intro','1');if(PG==='play'){close();document.querySelector('.cv-mode')?.scrollIntoView({block:'center'})}});
+  (a.querySelector('.hi-next,.hi-go')).focus()};
+ o.querySelector('.hi-skip').addEventListener('click',close);
+ o.addEventListener('keydown',e=>{if(e.key==='Escape')close();else if(e.key==='Tab'){const f=[...o.querySelectorAll('button,a')];const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}});
+ draw()}
+HR.caseIntro=()=>intro(true);
 /* ---------- 시간 흐름 · 예보에 없던 백야 ---------- */
 function spendT(m){S.cost=(S.cost||0)+m;save();if(!TRIAL&&clock()>=DUE&&!S.end){S.end='d';S.t1=Date.now();mark('d');save();location.href='play.html#ending-d';return true}
  if(!ENC&&clock()>=WN1&&S.wn1!=='done'&&document.body.dataset.page!=='play')setTimeout(wnEvent,700);return false}
@@ -504,5 +540,5 @@ function wnEvent(){if(ENC||!S||S.end||S.wn1==='done')return;const DUR=240;
 function flow(){if(!S||S.end||document.body.dataset.page==='play'||document.visibilityState!=='visible')return;
  if(!(ENC))spendT(COST.flow[S.mode||'r']);if(S.end)return;
  if(!TRIAL&&clock()>=WN1&&S.wn1!=='done')wnEvent();HR.caseRedraw?.()}
-addEventListener('DOMContentLoaded',()=>{hud();cover();setTimeout(()=>anPlan(1),300);if(S&&!S.end&&document.body.dataset.page!=='play'){setInterval(flow,60000);if(!TRIAL&&(S.wn1==='on'||(clock()>=WN1&&S.wn1!=='done')))setTimeout(wnEvent,800)}});
+addEventListener('DOMContentLoaded',()=>{hud();cover();setTimeout(()=>intro(),400);setTimeout(()=>anPlan(1),300);if(S&&!S.end&&document.body.dataset.page!=='play'){setInterval(flow,60000);if(!TRIAL&&(S.wn1==='on'||(clock()>=WN1&&S.wn1!=='done')))setTimeout(wnEvent,800)}});
 })();

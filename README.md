@@ -2,7 +2,6 @@
 
 **사이트 주소:** https://chimmukui-ondo.github.io/haeryeong/
 
-**체험판 (제1장만, 15~30분):** https://chimmukui-ondo.github.io/haeryeong/trial/play.html
 
 > 안개가 걷힐 때까지, 해령은 우리가 지킵니다.
 
@@ -125,13 +124,6 @@ python3 -m http.server 8000
 - **라이브러리:** 없음 (HTML · CSS · JavaScript만 사용)
 - **디자인 시안:** Figma에서 작업
 
+## 체험판과 정식판
 
-## 체험판 다시 만들기
-
-본편을 고친 뒤에는 체험판도 다시 만들어야 합니다. 저장소 맨 위 폴더에서:
-
-```bash
-rm -rf /tmp/trial && tools/build-trial.sh . /tmp/trial ../play.html && rm -rf trial && cp -r /tmp/trial trial
-```
-
-체험판은 모든 페이지에 `window.HR_TRIAL=1` 한 줄만 더한 본편 복사본입니다. 진행 기록은 본편과 따로 저장됩니다(`hr-trial`).
+처음 두 단서는 누구나 플레이할 수 있는 체험판입니다. 그다음부터는 제작자에게 받은 정식판 코드를 넣어야 이어집니다. 코드를 넣으면 체험판 진행 그대로 계속됩니다.

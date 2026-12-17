@@ -994,3 +994,39 @@ a.dial{color:var(--p5);text-decoration:underline;text-underline-offset:3px}
 .cv-tnext b{color:#ffb38f}.cv-tnext ul{margin:8px 0 0;padding-left:20px;color:#d7e1de;line-height:1.8;font-size:14.5px}.cv-tnext li b{color:#fff}
 .cv .acts a.b1{display:inline-flex;align-items:center;height:50px;padding:0 24px;border-radius:10px;font-weight:700;font-size:15.5px;text-decoration:none}
 .cv-tsave{margin-top:12px;font-size:12.5px;color:#9fb3af}
+/* 게임 소개 */
+html.hi-on{overflow:hidden}
+.hr-intro{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:20px;background:#061616}
+.hi-bg{position:absolute;inset:0;background:center/cover no-repeat;opacity:.38;filter:saturate(.6);transition:background-image .6s}
+.hr-intro:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(6,22,22,.35),rgba(6,22,22,.92) 75%);pointer-events:none}
+.hi-card{position:relative;z-index:1;width:min(620px,100%);max-height:calc(100dvh - 40px);overflow:auto;padding:30px 32px 24px;border-radius:16px;background:rgba(11,38,38,.82);border:1px solid rgba(255,255,255,.12);box-shadow:0 30px 80px rgba(0,0,0,.5);color:#d7e1de;backdrop-filter:blur(6px)}
+.hi-dots{display:flex;gap:6px;margin-bottom:18px}.hi-dots i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.15)}.hi-dots i.on{background:#E0480F}
+.hi-k{margin:0 0 6px;font-size:12.5px;font-weight:700;letter-spacing:.08em;color:#ffb38f}
+.hi-body h2{margin:0 0 16px;font:900 clamp(23px,4.2vw,30px)/1.35 var(--serif);color:#fff}
+.hi-body p{margin:0 0 12px;font-size:15.5px;line-height:1.85}
+.hi-body q{display:block;quotes:none;margin:16px 0 4px;padding-left:14px;border-left:3px solid #E0480F;font:700 16.5px/1.7 var(--serif);color:#fff}
+.hi-body ul{margin:0 0 10px;padding-left:20px;line-height:1.8;font-size:15px}.hi-body li{margin-bottom:8px}.hi-body li b{color:#fff}
+.hi-meta{font-size:12.5px!important;color:#9fb3af;margin-top:6px!important}
+.mo .hi-body.hi-in{animation:hiIn .5s ease-out}@keyframes hiIn{from{opacity:0;transform:translateY(8px)}}
+.hi-acts{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px;flex-wrap:wrap}
+.hi-acts button,.hi-acts a{height:46px;padding:0 20px;border-radius:10px;font-weight:700;font-size:15px;display:inline-flex;align-items:center;text-decoration:none}
+.hi-next,.hi-go{background:#E0480F;color:#fff}.hi-next:hover,.hi-go:hover{background:#c63a0b}
+.hi-prev,.hi-look{color:#b9ccc8;border:1px solid rgba(255,255,255,.25)}.hi-prev:hover,.hi-look:hover{background:rgba(255,255,255,.08)}
+.hi-two{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.hi-skip{display:block;margin:16px auto 0;color:#8fa6a2;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.cv-lede{font-size:17px!important;color:#fff}
+@media(max-width:560px){.hi-card{padding:24px 20px 18px}.hi-acts{flex-direction:column-reverse;align-items:stretch}.hi-acts>span:empty{display:none}.hi-two{flex-direction:column-reverse}.hi-acts button,.hi-acts a{justify-content:center}}
+/* 정식판 코드 */
+.cv-code{margin:14px 0 4px}.cv-code label{display:block;font-size:13px;font-weight:700;color:#ffb38f;margin-bottom:6px}
+.cv-code>div{display:flex;gap:8px;max-width:420px}
+.cv-code input{flex:1;min-width:0;height:46px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.25);color:#fff;font:700 16px ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase}
+.cv-code input::placeholder{color:#7f9894;letter-spacing:.06em}
+.cv-code button{height:46px;padding:0 18px;border-radius:10px;background:#E0480F;color:#fff;font-weight:700;white-space:nowrap}.cv-code button:hover{background:#c63a0b}
+.cv-codemsg{margin:6px 0 0!important;min-height:1.4em;font-size:13px!important;color:#ffb38f!important}
+.cv-code.ok input{border-color:#4fd18b}.cv-code.ok .cv-codemsg{color:#7fe0a8!important}
+.mo .cv-code.shake>div{animation:cvShake .35s}
+@keyframes cvShake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.cv form.cv-code{background:none;border:0;padding:0;box-shadow:none;border-radius:0}
+.cv .cv-code input{flex:1;min-width:0;height:46px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.25);color:#fff;font:700 16px ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;margin:0}
+.cv .cv-code label{color:#ffb38f}
+.cv-go2[hidden]{display:none!important}

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>사건 파일 34-0333 · 두 번째 통지서 | 해령시 안개관리공단</title>
-<meta name="claude:search" content="가상의 해령시 안개관리공단 누리집을 무대로 한 단서 찾기 게임의 표지. 두 번째로 도착한 임용 통지서의 정체를 게시판·명부·공개 문서·정보공개 청구·민원 창구·저쪽 누리집까지 뒤져 밝히는 4장 22단서 추리 게임과 세 가지 엔딩, 도입 이야기와 장 사이 막간.">
+<meta name="claude:search" content="가상의 해령시 안개관리공단 누리집을 무대로 한 단서 찾기 게임의 표지. 두 번째로 도착한 임용 통지서의 정체를 게시판·명부·공개 문서·정보공개 청구·민원 창구·저쪽 누리집까지 뒤져 밝히는 4장 23단서 추리 게임과 네 가지 엔딩, 도입 이야기와 장 사이 막간.">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <meta name="theme-color" content="#12494A">
@@ -20,13 +20,13 @@
 <div>
 <span class="eyebrow">사건 파일 34-0333 · 단서 찾기 게임</span>
 <h1>두 번째 통지서</h1>
-<p>12월 14일 밤, 문틈에 봉투 하나가 끼워져 있었습니다. 임용 통지서는 나흘 전에 이미 받았습니다. 봉투는 젖어 있는데, 종이는 마르지 않습니다.</p>
-<p>공단 공지에는 이렇게 적혀 있었습니다. 「통지서가 두 통 도착한 경우, 늦게 도착한 쪽은 개봉하지 마십시오.」 당신은 이미 열었습니다.</p>
-<p>첫 출근은 내일 밤 11시입니다. 그 전에 공단 누리집에 흩어진 기록으로 이 봉투가 어디서 왔는지, 누가 보냈는지, 그리고 봉투 속 승차권 한 장이 무엇인지 알아내십시오.</p>
+<p class="cv-lede">짙은 안개가 끼는 밤이면 바다 건너편에서 무언가가 건너오는 도시, 해령. 해령시 안개관리공단은 그것들을 조용히 찾아 회수하는 곳입니다. 당신은 이 공단의 <b>제34기 신입 직원</b>으로 막 합격했습니다.</p>
+<p>첫 출근 하루 전날 밤, 문틈에 <b>두 번째 임용 통지서</b>가 끼워져 있었습니다. 젖어 있는데, 마르지 않습니다. 공단 공지에는 「통지서가 두 통 도착한 경우, 늦게 도착한 쪽은 개봉하지 마십시오」라고 적혀 있었습니다. 당신은 이미 열었습니다.</p>
+<p>내일 밤 11시, 제3부두 관측동에 출근하는 사람이 당신이 아닐 수도 있습니다.</p>
 <div class="cv-goal"><b>당신의 목표</b><ol>
-<li>첫 출근 <em>12월 15일 23:00</em> 전까지, 두 번째 통지서를 누가 왜 보냈는지 밝힌다.</li>
-<li>누군가 당신의 자리를 노리고 있다. 막을지, 맡길지, 따를지는 당신이 정한다.</li>
-<li>수첩의 시계는 단서를 찾을 때마다, 힌트를 볼 때마다, 헛짚을 때마다 흐른다. 출근 시각이 되면 결정권은 저쪽으로 넘어간다.</li>
+<li>첫 출근 <em>12월 15일 23:00</em> 전까지, 두 번째 통지서가 <b>어디서 왔는지, 누가 왜 보냈는지</b> 밝힌다.</li>
+<li>알아낸 것으로 무엇을 할지는 마지막에 당신이 직접 정한다. 선택에 따라 결말이 달라진다.</li>
+<li>수첩의 시계는 단서를 찾을 때마다, 힌트를 볼 때마다, 헛짚을 때마다 흐른다. 출근 시각이 되면 더는 고를 수 없다.</li>
 </ol></div>
 <div class="cv-rec"></div>
 <div class="cv-ach"></div>
@@ -41,7 +41,7 @@
 <label><input type="checkbox" id="cvAssist"> <span><b>시각 단서를 글자로도 보기</b><small>깜빡이는 신호를 글자 기록으로, 그림자의 방향과 역할을 글자로 표시</small></span></label>
 <label><input type="checkbox" id="cvRead"> <span><b>거울 글씨 바로 보기</b><small>뒤집힌 저쪽 누리집의 글씨를 바로 읽을 수 있게 (색과 배치는 그대로)</small></span></label>
 </fieldset>
-<div class="acts"><button type="button" class="b1" id="cv-start">수사 시작</button><button type="button" class="b2" id="cv-cont" hidden>이어서 하기</button><button type="button" class="b3" id="cv-pro-replay">도입 다시 보기</button></div>
+<div class="acts"><button type="button" class="b1" id="cv-start">수사 시작</button><button type="button" class="b2" id="cv-cont" hidden>이어서 하기</button><button type="button" class="b3" id="cv-intro-btn">게임 소개 보기</button><button type="button" class="b3" id="cv-pro-replay">도입 장면 보기</button></div>
 <p class="cv-old" id="cv-old" hidden>사건 파일이 개정되었습니다. 이전 판의 진행 기록은 정리되었습니다.</p>
 <div class="how"><b>플레이 방법</b><ol>
 <li>수사를 시작하면 누리집 왼쪽 아래에 <b>사건 수첩</b>이 생깁니다.</li>
@@ -72,18 +72,19 @@
 
 <section class="cv cv-end t" id="cv-end-t" hidden>
 <div class="in">
-<span class="eyebrow">체험판 끝 · 제1장 · 젖은 봉투</span>
-<h1>봉투는 저쪽에서 왔다</h1>
+<span class="eyebrow">체험판 끝 · 단서 2 / 23</span>
+<h1>봉투는 매일 무거워진다</h1>
 <div class="story"></div>
-<div class="cv-tnext"><b>본편에서 이어지는 것</b><ul>
-<li>제2~4장, 단서 17개 더 · 뒤집힌 <b>저쪽 누리집</b>과 거울 글씨</li>
+<div class="cv-tnext"><b>정식판에서 이어지는 것</b><ul>
+<li>단서 21개 더, 4장까지 · 뒤집힌 <b>저쪽 누리집</b>과 거울 글씨</li>
 <li>12월 15일 새벽, <b>예보에 없던 백야</b>. 거리로 나온 그림자를 피하고, 숨고, 말을 걸기</li>
 <li>등대의 신호, 7번 승강장, 그리고 엔딩 4개 (하나는 숨어 있음)</li>
 <li>상황실 전화, 누리집 곳곳의 이상 현상 12개, 도전 과제 16개</li>
 </ul></div>
 <p class="cv-score"></p>
-<div class="acts"><a class="b1 cv-full" href="play.html" target="_blank" rel="noopener">본편 하러 가기</a><button type="button" class="b3 cv-treplay">체험판 처음부터 다시</button></div>
-<p class="cv-tsave">본편은 진행 기록이 따로 저장됩니다. 본편에서는 제1장부터 다시 시작합니다.</p>
+<form class="cv-code" id="cvCodeEnd" novalidate><label for="cvCodeEndIn">정식판 코드</label><div><input id="cvCodeEndIn" autocomplete="off" spellcheck="false" placeholder="예: XXX-XXXXX"><button type="submit">정식판 열기</button></div><p class="cv-codemsg" role="status" aria-live="polite"></p></form>
+<p class="cv-tsave">코드를 넣으면 지금까지의 진행 그대로 다음 단서부터 이어집니다. 정식판 코드는 제작자에게 받을 수 있습니다.</p>
+<div class="acts"><a class="b1 cv-go2" href="index.html" hidden>이어서 하기</a><button type="button" class="b3 cv-treplay">체험판 처음부터 다시</button></div>
 </div>
 </section>
 
