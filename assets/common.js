@@ -108,19 +108,31 @@ const open=id=>{const d=$(id);d.querySelectorAll('.msg').forEach(m=>m.textConten
 
 /* ---------- membership ---------- */
 const renderMem=()=>{const id=store.get('hr-id'),on=store.get('hr-on')==='1';
- const h=id&&on?`<span><b></b>님</span><button type="button" class="ul" data-m="out">로그아웃</button>`:`<button type="button" class="ul" data-m="login">로그인</button><button type="button" class="ul" data-m="join">회원가입</button>`;
+ const al=store.get('hr-alert')==='1';const h=id&&on?`<span><b></b>님</span><button type="button" class="ul al-tg" data-m="alert" aria-pressed="${al}" title="3등급 이상 안개 발령 시 화면 상단 알림">${al?'알림 받는 중':'알림 꺼짐'}</button><button type="button" class="ul" data-m="out">로그아웃</button>`:`<button type="button" class="ul" data-m="login">로그인</button><button type="button" class="ul" data-m="join">회원가입</button>`;
  for(const el of [$('mem'),$('dmem')]){el.innerHTML=h;const b=el.querySelector('b');if(b)b.textContent=id}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;
- if(m==='login')open('dLogin');if(m==='join')open('dJoin');if(m==='out'){store.set('hr-on',null);renderMem()}});
+ if(m==='login')open('dLogin');if(m==='join')open('dJoin');if(m==='out'){store.set('hr-on',null);renderMem();HR.fogAlert()}if(m==='alert'){const v=store.get('hr-alert')==='1';store.set('hr-alert',v?null:'1');store.set('hr-alert-seen',null);renderMem();HR.fogAlert();info('안개 알림',v?'<p>3등급 이상 안개 알림을 끕니다.</p>':'<p>3등급 이상 안개가 발령되면 화면 상단에 알림을 띄웁니다. 알림은 이 브라우저에서만 동작합니다.</p>')}});
 $('toJoin').addEventListener('click',()=>{$('dLogin').close();open('dJoin')});
 $('joinF').addEventListener('submit',e=>{e.preventDefault();const id=$('jId').value.trim();
- store.set('hr-id',id);store.set('hr-type',document.querySelector('input[name=jT]:checked').value);store.set('hr-on','1');
+ store.set('hr-id',id);store.set('hr-type',document.querySelector('input[name=jT]:checked').value);store.set('hr-on','1');store.set('hr-alert',$('jA3').checked?'1':null);store.set('hr-alert-seen',null);
  const m=$('joinMsg');m.style.color='var(--p5)';m.textContent=`가입되었습니다. 시민 번호 HR-${Math.floor(1000+Math.random()*9000)}`;renderMem();
  setTimeout(()=>{$('dJoin').close();$('joinF').reset();m.style.color=''},1400)});
 $('loginF').addEventListener('submit',e=>{e.preventDefault();const id=$('lId').value.trim();
  if(id&&id===store.get('hr-id')){store.set('hr-on','1');renderMem();$('dLogin').close();$('loginF').reset()}
  else $('loginMsg').textContent='가입되지 않은 아이디입니다. 먼저 회원가입을 해 주세요.'});
 renderMem();
+
+/* ---------- 안개 알림 (알림 수신 동의 회원) ---------- */
+HR.fogAlert=()=>{const on=store.get('hr-on')==='1'&&store.get('hr-alert')==='1';const d=new Date();
+ const g=document.documentElement.classList.contains('wn')?4:HR.H[d.getHours()];const key=`${d.getFullYear()}${d.getMonth()+1}${d.getDate()}-${d.getHours()}-${g}`;
+ let bar=document.querySelector('.fog-alert');
+ if(!on||g<3||store.get('hr-alert-seen')===key){bar?.remove();document.documentElement.classList.remove('has-alert');return}
+ if(bar&&bar.dataset.k===key)return;bar?.remove();const L=HR.LV[g];
+ bar=document.createElement('div');bar.className='fog-alert'+(g>=4?' w':'');bar.dataset.k=key;bar.setAttribute('role','alert');
+ bar.innerHTML=`<div class="in"><span class="fa-ic" aria-hidden="true">!</span><p><b>안개 ${g}등급 ${L.n} 발령</b><span>${esc(L.x)} · ${esc(L.a[0])}</span></p><a href="fog.html#rules">행동수칙 보기</a><button type="button" aria-label="알림 닫기">×</button></div>`;
+ bar.querySelector('button').addEventListener('click',()=>{store.set('hr-alert-seen',key);bar.remove();document.documentElement.classList.remove('has-alert')});
+ document.body.prepend(bar);document.documentElement.classList.add('has-alert')};
+HR.fogAlert();setInterval(HR.fogAlert,60000);
 
 /* ---------- admin ---------- */
 const ADM_CODE='0333';

@@ -543,7 +543,7 @@ legend{font-size:12.5px;font-weight:700;padding:0 4px}
 html.mirror{--p9:#2a0d0b;--p7:#6a1a14;--p5:#a83228;--p1:#f6e2df;--p0:#fbf1ef;--ac:#0f8a99;--ac1:#dff4f6}
 html.mirror[data-theme=dark]{--p5:#ff8a7a;--p1:#3a1a17;--p0:#1c0f0e;--ac:#3cc7d6}
 @media(prefers-color-scheme:dark){html.mirror:not([data-theme=light]){--p5:#ff8a7a;--p1:#3a1a17;--p0:#1c0f0e;--ac:#3cc7d6}}
-html.mirror body>*:not(.mx):not(.whiteout):not(dialog):not(.wn-fx):not(.wn-whs):not(.case-hud){transform:scaleX(-1)}
+html.mirror body>*:not(.mx):not(.whiteout):not(dialog):not(.wn-fx):not(.wn-whs):not(.case-hud):not(.fog-alert){transform:scaleX(-1)}
 html.mirror .totop:hover{transform:scaleX(-1) translateY(-3px)}
 html.mirror footer,html.mirror .tick{background:#2a0d0b}
 html.mirror .rules div,html.mirror .fg .hbars .bars{background:#6a1a14}
@@ -833,3 +833,18 @@ mark.rdc{background:rgba(224,72,15,.12);color:inherit;border-bottom:2px dashed #
 .case-goal ol{margin:6px 0 0;padding-left:20px;color:var(--cm);line-height:1.6}
 .case-goal li.ok{color:var(--ci);text-decoration:line-through;text-decoration-color:var(--ca)}
 .case-goal li.ok::marker{content:"✓ ";color:var(--ca)}
+
+/* 안개 알림 */
+.fog-alert{position:fixed;top:0;left:0;right:0;z-index:80;background:#2B4847;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.fog-alert.w{background:#E0480F}
+.mo .fog-alert{animation:faIn .4s ease-out}@keyframes faIn{from{transform:translateY(-100%)}}
+.fog-alert .in{display:flex;align-items:center;gap:12px;min-height:50px;padding-block:8px}
+.fog-alert .fa-ic{flex:none;width:26px;height:26px;border-radius:50%;background:#fff;color:#2B4847;display:grid;place-items:center;font-weight:900}
+.fog-alert.w .fa-ic{color:#E0480F}
+.mo .fog-alert .fa-ic{animation:pulse 1.6s infinite}
+.fog-alert p{flex:1;margin:0;font-size:13.5px;line-height:1.45}.fog-alert p b{margin-right:8px;font-size:14.5px}.fog-alert p span{opacity:.9}
+.fog-alert a{flex:none;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px;color:#fff}
+.fog-alert button{flex:none;width:32px;height:32px;border-radius:50%;font-size:20px;color:#fff}.fog-alert button:hover{background:rgba(255,255,255,.15)}
+.al-tg[aria-pressed=true]{color:var(--p5)!important;font-weight:700}
+@media(max-width:640px){.fog-alert p span{display:block}.fog-alert a{display:none}}
+@media print{.fog-alert{display:none!important}}
