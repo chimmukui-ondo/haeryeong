@@ -152,7 +152,7 @@ HR.caseFull=()=>!TRIAL;
 HR.caseUnlock=v=>{const n=String(v||'').toUpperCase().replace(/[^0-9A-Z]/g,'');if(!n||!FULLH.includes(cyrb('hr:'+n)))return false;ls.set(FULLK,'1');TRIAL=false;NN=N;if(S&&!S.end&&S.step>=TN){S.open=true;save()}return true};
 const codeForm=(id)=>`<form class="cv-code" id="${id}" novalidate><label for="${id}In">정식판 코드</label><div><input id="${id}In" autocomplete="off" spellcheck="false" placeholder="예: XXX-XXXXX"><button type="submit">정식판 열기</button></div><p class="cv-codemsg" role="status" aria-live="polite"></p></form>`;
 const codeBind=(f,ok)=>f&&f.addEventListener('submit',e=>{e.preventDefault();const v=f.querySelector('input').value,m=f.querySelector('.cv-codemsg');if(!v.trim()){m.textContent='코드를 입력해 주세요.';return}
- if(HR.caseUnlock(v)){m.textContent='정식판이 열렸습니다.';f.classList.add('ok');SND.chime();setTimeout(ok,700)}else{m.textContent='맞지 않는 코드입니다. 다시 확인해 주세요.';f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');SND.wrong()}});
+ if(HR.caseUnlock(v)){m.textContent='정식판이 열렸습니다.';f.classList.add('ok');SND.chime();setTimeout(ok,700)}else{m.innerHTML=`<b class="cv-warn">올바르지 않은 코드입니다. 관리자에게 문의해 주세요.</b>${S&&!S.end&&S.step>=TN?'<small class="cv-tend">체험판이 종료되었습니다. 정식판 코드를 입력해야 이어서 플레이할 수 있습니다.</small>':''}`;f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');SND.wrong()}});
 const norm=s=>String(s||'').toLowerCase().normalize('NFC').replace(/[\s\-:.,/·~"'()“”‘’!?]/g,'').replace(/(등급|시간|시|분|월|일|번|에서|에|째)/g,'');
 const z=x=>/^\d+$/.test(x)?x.replace(/^0+(?=\d)/,''):x;
 const ok=(i,v)=>{const a=STEPS[i].a,n=norm(v);if(typeof a==='function')return a(n);return a.some(x=>z(norm(x))===z(n))};
