@@ -1096,3 +1096,17 @@ html.hi-on{overflow:hidden}
 .cv-sch button{text-align:left;padding:14px 18px;border-radius:10px;border:1px solid rgba(255,255,255,.3);color:#fff;font-weight:700;font-size:16px;background:rgba(255,255,255,.04)}.cv-sch button:hover{background:rgba(255,255,255,.1)}
 .cv-sch small{display:block;font-weight:400;font-size:13px;color:#9fb3af;margin-top:3px}
 .cv-sidesec.side-z .tick-note{background:#1f8a7a}.cv-sidesec.side-x .tick-note{background:#2a0d0b;border:1px solid #6a1a14}.cv-sidesec.side-y .tick-note{background:#3b4746}
+/* 막힘 기록 */
+.adm-lc{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.adm-lc select{height:auto;min-height:40px;padding:6px 10px;line-height:1.4;font-size:13.5px;max-width:240px}
+.adm-log{margin-top:6px}.adm-log table{font-size:13px}.adm-log td.l{text-align:left}.adm-log tr.stuck td{background:rgba(224,72,15,.08)}.adm-log tr.stuck b{color:var(--ac)}
+.adm-log textarea{width:100%;height:120px;margin-top:8px;font:12px ui-monospace,Menlo,monospace}
+/* 길잡이 */
+.gd{position:fixed;z-index:110;width:min(300px,calc(100vw - 20px));padding:14px 16px 12px;border-radius:12px;background:#fffdf5;color:#1f2a29;border:2px solid #E0480F;box-shadow:0 14px 40px rgba(0,0,0,.35);font-size:14px;line-height:1.6}
+.gd:before{content:"";position:absolute;left:calc(var(--ax,50%) - 8px);top:-9px;border:8px solid transparent;border-top:0;border-bottom:9px solid #E0480F}
+.gd.up:before{top:auto;bottom:-9px;border-bottom:0;border-top:9px solid #E0480F}
+.gd-k{margin:0 0 2px;font-size:11.5px;font-weight:700;color:#c63a0b;letter-spacing:.04em}.gd b{display:block;font-size:15px;margin-bottom:2px}.gd p{margin:0}
+.gd-a{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}
+.gd-go{height:34px;padding:0 14px;border-radius:8px;background:#E0480F;color:#fff;font-weight:700;font-size:13px}.gd-off{font-size:12px;color:#6f767c;text-decoration:underline;text-underline-offset:3px;margin-left:auto}
+.gd-ring{position:fixed;z-index:109;border-radius:10px;box-shadow:0 0 0 3px #E0480F,0 0 0 9999px rgba(6,18,18,.18);pointer-events:none}
+.mo .gd-ring{animation:gdPulse 1.6s ease-in-out infinite}@keyframes gdPulse{50%{box-shadow:0 0 0 6px rgba(224,72,15,.55),0 0 0 9999px rgba(6,18,18,.18)}}
+.gd.side:before{left:-9px;top:calc(var(--ay,50%) - 8px);border:8px solid transparent;border-left:0;border-right:9px solid #E0480F}

@@ -18,7 +18,10 @@ const left=()=>Math.max(0,DUE-clock());
 const lefts=()=>{const l=left();return `${Math.floor(l/60)}시간 ${l%60}분`};
 const ENDS={a:['보통 엔딩','불빛 안에서'],b:['나쁜 엔딩','7번 자리'],c:['진엔딩','열세 번째 표'],d:['시간 초과','출근 확인']};
 const ENDK='hr-case-end';const found=()=>{try{return JSON.parse(ls.get(ENDK)||'{}')}catch(e){return {}}};
-const mark=e=>{const f=found();f[e]=f[e]||Date.now();ls.set(ENDK,JSON.stringify(f));achEnd(e)};
+const mark=e=>{const f=found();f[e]=f[e]||Date.now();ls.set(ENDK,JSON.stringify(f));achEnd(e);logArchive(e)};
+/* 막힘 기록: 단서마다 화면을 보고 있던 시간 · 오답 · 힌트 (관리자 화면에서 열람) */
+const RUNK='hr-case-runs';const logRows=st=>STEPS.map((s,i)=>({n:i+1,ch:s.ch+1,t:s.t,sec:((st.lg||{})[i]||0),wrong:(st.miss||{})[i]||0,hint:Math.min(2,(st.hints||{})[i]||0),peek:((st.hints||{})[i]||0)>=3,done:(st.solved||[]).includes(i)}));
+function logArchive(e){if(!S)return;let r=[];try{r=JSON.parse(ls.get(RUNK)||'[]')}catch(x){}r.unshift({at:Date.now(),t0:S.t0,mode:S.mode,end:e,rows:logRows(S)});ls.set(RUNK,JSON.stringify(r.slice(0,10)))}
 const GOALS=[[5,'두 번째 봉투가 어디서 왔는지 밝힌다'],[12,'봉투를 보낸 사람이 무엇을, 왜 하려는지 알아낸다'],[17,'그것을 막을 방법을 아는 사람을 찾는다'],[22,'언제, 어디서, 어떻게 할지 정한다']];
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
 let S=(()=>{try{return JSON.parse(ls.get(KEY)||'null')}catch(e){return null}})();
@@ -168,6 +171,7 @@ HR.CASE={STEPS,N,state:()=>S,
  reset(){S=null;save()},
  reached:i=>!!S&&(!!S.end||S.step>=i),
  unlocked:id=>!!S&&(!!S.end||STEPS.some((s,i)=>S.solved.includes(i)&&(s.u||[]).includes(id)))};
+HR.caseLog=()=>{let r=[];try{r=JSON.parse(ls.get(RUNK)||'[]')}catch(x){}return {cur:S&&!S.end?{t0:S.t0,mode:S.mode,rows:logRows(S)}:null,runs:r,MODES}};
 HR.caseFlag=()=>!SIDEON&&S&&S.end;
 
 /* ---------- 도윤재 팀장의 무전 ---------- */
@@ -203,7 +207,7 @@ function hud(){
  document.body.appendChild(w);
  const $p=id=>w.querySelector('#'+id),tab=$p('caseTab'),pan=$p('casePanel'),body=$p('caseBody');
  const rerender=()=>dispatchEvent(new HashChangeEvent('hashchange'));
- const setOpen=o=>{pan.hidden=!o;tab.setAttribute('aria-expanded',o);S.open=o;save();if(o){draw();setTimeout(()=>pan.querySelector('input:not(:disabled),.case-next,.case-choice button')?.focus(),30)}};
+ const setOpen=o=>{pan.hidden=!o;tab.setAttribute('aria-expanded',o);S.open=o;save();setTimeout(()=>HR._gd?.(),60);if(o){draw();setTimeout(()=>pan.querySelector('input:not(:disabled),.case-next,.case-choice button')?.focus(),30)}};
  tab.addEventListener('click',()=>setOpen(pan.hidden));
  const sb=$p('caseSnd'),sdraw=()=>{sb.textContent=SND.on()?'소리 켜짐':'소리 꺼짐';sb.setAttribute('aria-pressed',SND.on())};sdraw();sb.addEventListener('click',()=>{SND.set(!SND.on());sdraw();if(SND.on()&&ENC)SND.amb(true)});
  $p('caseX').addEventListener('click',()=>{setOpen(false);tab.focus()});
@@ -258,13 +262,13 @@ ${just?`<p class="case-stamp" role="status">확인</p><p class="case-after">${es
    const W=['기록과 맞지 않습니다.','다른 기록을 다시 확인해 보세요.','그 답은 이쪽 기록에 없습니다.'];msg.textContent=`${W[S.wrong%3]} 연속 오답 ${S.streak}/3`;save();f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');if(k!=null&&MD().peek&&S.miss[k]===MD().peek&&(S.hints[k]||0)>=2)draw()};
   if(f&&!f.classList.contains('case-c'))f.addEventListener('submit',e=>{e.preventDefault();if(lockLeft()>0)return;const v=body.querySelector('#caseIn').value,msg=body.querySelector('#caseMsg');
    if(!v.trim()){msg.textContent='답을 입력해 주세요.';return}
-   if(ok(i,v)){SND.stamp();setTimeout(()=>SND.chime(),180);if(i===16&&!S.hints[16])achieve('morse');if(!S.solved.includes(i)){S.solved.push(i);if(spend(COST.solve))return}S.just=i;S.streak=0;save();draw();rerender();setTimeout(()=>HR.caseRadio?.(),2500);body.querySelector('.case-next')?.focus()}else wrong(msg,i)});
+   if(ok(i,v)){SND.stamp();setTimeout(()=>SND.chime(),180);if(i===16&&!S.hints[16])achieve('morse');if(!S.solved.includes(i)){S.solved.push(i);if(spend(COST.solve))return}S.just=i;S.streak=0;save();draw();rerender();setTimeout(()=>HR.caseRadio?.(),2500);setTimeout(()=>HR._gd?.(),80);body.querySelector('.case-next')?.focus()}else wrong(msg,i)});
   const fc=body.querySelector('.case-c');
   if(fc)fc.addEventListener('submit',e=>{e.preventDefault();if(lockLeft()>0)return;const v=body.querySelector('#caseC').value,msg=body.querySelector('#caseCMsg');if(!v.trim()){msg.textContent='언제, 어디서인지 적어 주세요.';return}
    if(okC(v)&&okHow(body.querySelector('#caseC2').value)){S.climax=1;save();location.href='play.html#climax'}else wrong(msg,null)});
   body.querySelector('.case-hint')?.addEventListener('click',()=>{if((S.used||0)>=MD().hints)return;SND.hint();S.hints[i]=(S.hints[i]||0)+1;S.used=(S.used||0)+1;if(spend(COST.hint[S.mode||'r']))return;save();draw()});
   body.querySelector('.case-peek')?.addEventListener('click',()=>{if(!confirm('정답을 볼까요? 엔딩 기록에 "정답 보기"가 남습니다.'))return;S.hints[i]=3;S.peek=(S.peek||0)+1;save();draw()});
-  body.querySelector('.case-next')?.addEventListener('click',()=>{const s0=STEPS[i];S.just=null;let nx=i+1;while(nx<N&&S.solved.includes(nx))nx++;S.step=nx;save();if(TRIAL&&nx>=TN){S.step=TN;S.tt=S.tt||Date.now();save();location.href='play.html#ending-t';return}draw();if(s0&&s0.f&&s0.ch<3)inter(s0.ch);else setTimeout(()=>body.querySelector('input,.case-choice button')?.focus(),20)});
+  body.querySelector('.case-next')?.addEventListener('click',()=>{setTimeout(()=>HR._gd?.(),80);const s0=STEPS[i];S.just=null;let nx=i+1;while(nx<N&&S.solved.includes(nx))nx++;S.step=nx;save();if(TRIAL&&nx>=TN){S.step=TN;S.tt=S.tt||Date.now();save();location.href='play.html#ending-t';return}draw();if(s0&&s0.f&&s0.ch<3)inter(s0.ch);else setTimeout(()=>body.querySelector('input,.case-choice button')?.focus(),20)});
   body.querySelectorAll('[data-end]').forEach(b=>b.addEventListener('click',()=>{S.end=b.dataset.end;mark(S.end);S.t1=Date.now();save();location.href='play.html#ending-'+S.end}));
  }
  function inter(k){SND.thud();const I=INTER[k];const o=document.createElement('div');o.className='case-inter';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',I.t);
@@ -284,8 +288,35 @@ ${just?`<p class="case-stamp" role="status">확인</p><p class="case-after">${es
   if(!pick||(pick[0]!=='warn'&&Date.now()-(S.rlast||0)<70000)){if(dirty)save();return}
   S.rad.push({id:pick[0],t:clock(),l:pick[2]});S.rlast=Date.now();S.rnew=(S.rnew||0)+1;save();badge();rdPop(pick[2]);if(!pan.hidden)draw()}
  HR.caseRadio=radio;HR._radioBadge=badge;
+ /* ---------- 첫 단서 길잡이 ---------- */
+ const GOFF=()=>ls.get('hr-guide')==='off';let gdEl=null,gdRing=null,gdRaf=0,gdTarget=null;
+ const gdClose=()=>{cancelAnimationFrame(gdRaf);gdEl?.remove();gdRing?.remove();gdEl=gdRing=gdTarget=null};
+ const gdVis=el=>{if(!el)return false;const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(el).visibility!=='hidden'};
+ const gdPlace=()=>{if(!gdEl||!gdTarget)return;const r=gdTarget.getBoundingClientRect(),W=innerWidth,H=innerHeight,bw=gdEl.offsetWidth,bh=gdEl.offsetHeight;
+  gdRing.style.cssText=`left:${r.left-6}px;top:${r.top-6}px;width:${r.width+12}px;height:${r.height+12}px`;
+  const pos=gdEl.dataset.pos||'auto';gdEl.classList.remove('up','side');
+  if(pos==='side'&&W-r.right>bw+30){const top=Math.max(8,Math.min(H-bh-8,r.top+r.height/2-bh/2));gdEl.style.left=(r.right+18)+'px';gdEl.style.top=top+'px';gdEl.classList.add('side');gdEl.style.setProperty('--ay',Math.max(14,Math.min(bh-14,r.top+r.height/2-top))+'px')}
+  else{const below=pos==='auto'&&(r.bottom+14+bh<H||r.top<bh+20);let top=below?r.bottom+14:r.top-14-bh;top=Math.max(8,Math.min(H-bh-8,top));let left=r.left+r.width/2-bw/2;left=Math.max(10,Math.min(W-bw-10,left));
+   gdEl.style.left=left+'px';gdEl.style.top=top+'px';gdEl.classList.toggle('up',!below);gdEl.style.setProperty('--ax',Math.max(16,Math.min(bw-16,r.left+r.width/2-left))+'px')}
+  gdRaf=requestAnimationFrame(gdPlace)};
+ const gdShow=(target,k,title,text,btn,onBtn,pos)=>{if(gdEl&&gdEl.dataset.k===String(k)&&gdTarget===target)return;gdClose();gdTarget=target;
+  gdRing=document.createElement('div');gdRing.className='gd-ring';gdRing.setAttribute('aria-hidden','true');
+  gdEl=document.createElement('div');gdEl.className='gd';gdEl.dataset.k=k;gdEl.dataset.pos=pos||'auto';gdEl.setAttribute('role','status');gdEl.setAttribute('aria-live','polite');
+  gdEl.innerHTML=`<p class="gd-k">길잡이 · ${k} / 5</p><b>${title}</b><p>${text}</p><div class="gd-a">${btn?`<button type="button" class="gd-go">${btn}</button>`:''}<button type="button" class="gd-off">길잡이 끄기</button></div>`;
+  document.body.append(gdRing,gdEl);gdEl.querySelector('.gd-off').onclick=()=>{ls.set('hr-guide','off');gdClose()};if(btn)gdEl.querySelector('.gd-go').onclick=onBtn;gdPlace()};
+ function gdRun(){if(GOFF()||ls.get('hr-guide')==='done'||!S||S.end||ENC||document.querySelector('.case-inter,.hr-intro')){gdClose();return}
+  const g=S.gd||0,PG=document.body.dataset.page;
+  if(S.solved.length>1||S.step>1||(S.step===1&&!S.solved.includes(0))){ls.set('hr-guide','done');gdClose();return}
+  if(S.solved.includes(0)){const nx=body.querySelector('.case-next');if(!pan.hidden&&gdVis(nx))gdShow(nx,5,'확인 도장을 받았어요','이제 다음 단서로 넘어가세요. 막히면 수첩의 "힌트 보기"를 쓸 수 있어요. 힌트는 물때를 하나씩 씁니다.','길잡이 끝내기',()=>{ls.set('hr-guide','done');gdClose()},'side');else gdClose();return}
+  if(g<1){if(pan.hidden)gdShow(tab,1,'여기가 사건 수첩이에요','지금 풀어야 할 단서가 적혀 있어요. 눌러서 열어 보세요.');else{S.gd=1;save();gdRun()}return}
+  if(g<2){const q=body.querySelector('.case-card');if(!pan.hidden&&gdVis(q))gdShow(q,2,'단서는 "무엇을" 찾을지만 알려 줘요','어디에 있는지는 알려 주지 않아요. 공단 누리집의 메뉴와 게시판을 직접 뒤져서 찾아야 해요.','어디부터 볼까요?',()=>{S.gd=2;save();setOpen(false)},'side');else if(pan.hidden)gdShow(tab,1,'여기가 사건 수첩이에요','지금 풀어야 할 단서가 적혀 있어요. 눌러서 열어 보세요.');return}
+  if(PG==='notice'){if(g<3){S.gd=3;save()}const b=document.querySelector('.cnt section:not([hidden]) .tw')||document.querySelector('.cnt section:not([hidden])');if(g<4&&pan.hidden&&gdVis(b)&&!/post-/.test(location.hash))gdShow(b,4,'게시판이에요','제목을 눌러 글을 열고, 끝까지 읽어 보세요. 찾은 답은 수첩에 적으면 돼요.','알겠어요',()=>{S.gd=4;save();gdClose()});else gdClose();return}
+  if(g<3&&pan.hidden){const desk=[...document.querySelectorAll('#gnb .menu a')].find(a=>a.textContent.trim()==='알림마당');const t=gdVis(desk)?desk:document.getElementById('drOpen');
+   if(gdVis(t))gdShow(t,3,t===desk?'"알림마당"을 열어 보세요':'메뉴를 열어 "알림마당"으로',t===desk?'공단이 시민에게 알리는 글이 모여 있는 곳이에요. 첫 단서는 여기서부터 찾아보세요.':'메뉴 버튼을 눌러 "알림마당"을 찾아보세요. 공단이 시민에게 알리는 글이 모여 있어요.');return}
+  gdClose()}
+ addEventListener('hashchange',()=>setTimeout(gdRun,120));addEventListener('resize',()=>setTimeout(gdRun,120));HR._gd=gdRun;
  HR.caseRedraw=()=>{if(!pan.hidden)draw();else{const L=left();tab.querySelector('small').textContent=S.end?'사건 파일 34-0333':`출근까지 ${lefts()}`}};
- draw();if(S.open&&!S.end)setOpen(true);badge();setTimeout(radio,5000);
+ draw();if(S.open&&!S.end)setOpen(true);badge();setTimeout(radio,5000);setTimeout(gdRun,900);
  if(S.pi!=null&&!TRIAL){const k=S.pi;delete S.pi;save();setTimeout(()=>inter(k),300)}
 }
 
@@ -307,6 +338,7 @@ function cover(){
  const cc=$('cvCalm');if(cc){cc.checked=CALM();cc.addEventListener('change',()=>ls.set('hr-case-calm',cc.checked?'1':null))}
  const cs=$('cvSound');if(cs){cs.checked=SND.on();cs.addEventListener('change',()=>SND.set(cs.checked))}
  const cr=$('cvRead');if(cr){cr.checked=MREAD();cr.addEventListener('change',()=>{ls.set('hr-case-mread',cr.checked?'1':null);applyRead()})}
+ const cg=$('cvGuide');if(cg){cg.checked=ls.get('hr-guide')!=='off';cg.addEventListener('change',()=>ls.set('hr-guide',cg.checked?null:'off'))}
  const ca=$('cvAssist');if(ca){ca.checked=ASSIST();ca.addEventListener('change',()=>ls.set('hr-case-assist',ca.checked?'1':null))}
  const achDraw=()=>{const L=HR.caseAch(),n=L.filter(a=>a.got).length,nw=(S&&S.newAch)||[];document.querySelectorAll('.cv-ach').forEach(el=>el.innerHTML=`<b>도전 과제 ${n} / ${L.length}</b><ul>${L.map(a=>`<li class="${a.got?'on':''}${nw.includes(a.id)?' new':''}"><strong>${a.got||!a.d.startsWith('숨겨진')?a.t:'???'}</strong><small>${esc(a.d)}</small>${nw.includes(a.id)?'<em>새로 달성</em>':''}</li>`).join('')}</ul>`)};achDraw();addEventListener('hashchange',achDraw);
  /* 2회차 입구 */
@@ -758,5 +790,6 @@ function flow(){if(!S||S.end||document.body.dataset.page==='play'||document.visi
  if(!(ENC))spendT(COST.flow[S.mode||'r']);if(S.end)return;
  if(!ENC){const i=S.step;S.sk=S.sk&&S.sk.i===i?{i,m:S.sk.m+1}:{i,m:1};save()}
  if(!TRIAL&&clock()>=WN1&&S.wn1!=='done')wnEvent();HR.caseRedraw?.();HR.caseRadio?.()}
+setInterval(()=>{if(!S||S.end||SIDEON||document.body.dataset.page==='play'||document.visibilityState!=='visible'||S.solved.includes(S.step)||S.step>=N)return;S.lg=S.lg||{};S.lg[S.step]=(S.lg[S.step]||0)+5;save()},5000);
 addEventListener('DOMContentLoaded',()=>{if(SIDEON&&document.body.dataset.page!=='play'){hud2();return}hud();cover();setTimeout(()=>intro(),400);setTimeout(()=>anPlan(1),300);if(S&&!S.end&&document.body.dataset.page!=='play'){setInterval(flow,60000);if(!TRIAL&&(S.wn1==='on'||(clock()>=WN1&&S.wn1!=='done')))setTimeout(wnEvent,800)}});
 })();

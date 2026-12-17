@@ -76,6 +76,8 @@ $('hr-foot').outerHTML=`<div class="rel"><div class="in"><b>관련 사이트</b>
 <div class="adm-row"><div><b>백야 미리보기</b><span>실제 시간과 상관없이 5분 동안 백야 모드를 켭니다.</span></div><button type="button" class="btn ln" id="wnPrev">백야 미리보기 (5분)</button></div>
 <div class="adm-row"><div><b>사건 파일 진행 상황</b><span id="admCase">—</span></div><button type="button" class="btn ln" id="admCaseReset">진행 초기화</button></div>
 <div class="adm-row"><div><b>찾은 엔딩 기록</b><span id="admEnd">—</span></div><button type="button" class="btn ln" id="admEndReset">기록 초기화</button></div>
+<div class="adm-row"><div><b>막힘 기록</b><span>단서마다 화면을 보고 있던 시간 · 오답 · 힌트. 10분 넘게 머물렀거나 5번 넘게 틀린 단서는 "막힘"으로 표시합니다. 엔딩을 본 판은 최근 10판까지 보관합니다.</span></div><div class="adm-lc"><select id="admLogSel" aria-label="기록 고르기"></select><button type="button" class="btn ln" id="admLogCopy">표 복사</button></div></div>
+<div class="adm-log" id="admLog"></div>
 </div></div></dialog>`;
 
 /* ---------- header behaviour ---------- */
@@ -139,7 +141,17 @@ HR.fogAlert();setInterval(HR.fogAlert,60000);
 const ADM_CODE='0333';
 const admInfo=()=>{let st=null,en={};try{st=JSON.parse(store.get('hr-case')||'null');en=JSON.parse(store.get('hr-case-end')||'{}')}catch(e){}
  $('admCase').textContent=st?`${{n:'신입',r:'정규',w:'백야'}[st.mode]||'정규'} 난이도 · 단서 ${(st.solved||[]).length}개 풀이 · 물때 ${st.used||0}회 · 오답 ${st.wrong||0}번${st.end?` · 엔딩 ${st.end.toUpperCase()}`:''}`:'진행 중인 게임 없음';
- const k=Object.keys(en);$('admEnd').textContent=k.length?`${k.length} / 4 (${k.map(x=>x.toUpperCase()).join(', ')})`:'없음'};
+ const k=Object.keys(en);$('admEnd').textContent=k.length?`${k.length} / 4 (${k.map(x=>x.toUpperCase()).join(', ')})`:'없음';admLog()};
+const LOGD=()=>HR.caseLog?HR.caseLog():{cur:null,runs:[],MODES:{}};const mmL=s=>s>=60?`${Math.floor(s/60)}분 ${String(s%60).padStart(2,'0')}초`:`${s}초`;
+const admLogPick=()=>{const d=LOGD(),v=$('admLogSel').value;return v==='cur'?d.cur:d.runs[+v]};
+const admLog=()=>{const d=LOGD(),sel=$('admLogSel'),prev=sel.value;const opts=[];if(d.cur)opts.push(['cur','진행 중인 판']);d.runs.forEach((r,i)=>opts.push([String(i),`${new Date(r.at).toLocaleDateString('ko-KR')} · ${(d.MODES[r.mode]||{}).name||''} · 엔딩 ${String(r.end).toUpperCase()}`]));
+ sel.innerHTML=opts.length?opts.map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join(''):'<option value="">기록 없음</option>';if(opts.some(o=>o[0]===prev))sel.value=prev;
+ const run=admLogPick();if(!run){$('admLog').innerHTML='<p class="nt">아직 기록이 없습니다. 게임을 시작하면 단서마다 기록됩니다.</p>';return}
+ const rows=run.rows.filter(r=>r.sec||r.wrong||r.hint||r.done);const tot=rows.reduce((a,r)=>a+r.sec,0);
+ $('admLog').innerHTML=`<p class="nt">단서 ${rows.filter(r=>r.done).length} / ${run.rows.length} 풀이 · 화면을 본 시간 합계 ${mmL(tot)}</p><div class="tw"><table><thead><tr><th>#</th><th>단서</th><th>머문 시간</th><th>오답</th><th>힌트</th><th>상태</th></tr></thead><tbody>${rows.map(r=>{const stuck=r.sec>=600||r.wrong>=5;return `<tr class="${stuck?'stuck':''}"><td class="num">${r.n}</td><td class="l">${r.ch}장 · ${esc(r.t)}</td><td class="num">${mmL(r.sec)}</td><td class="num">${r.wrong}</td><td class="num">${r.hint}${r.peek?' · 정답 보기':''}</td><td>${r.done?'풀었음':'진행 중'}${stuck?' <b>막힘</b>':''}</td></tr>`}).join('')}</tbody></table></div>`};
+$('admLogSel').addEventListener('change',admLog);
+$('admLogCopy').addEventListener('click',async()=>{const run=admLogPick();if(!run)return;const tsv=['#\t장\t단서\t머문 시간(초)\t오답\t힌트\t정답 보기\t상태',...run.rows.map(r=>[r.n,r.ch,r.t,r.sec,r.wrong,r.hint,r.peek?'예':'',r.done?'풀었음':(r.sec||r.wrong||r.hint?'진행 중':'')].join('\t'))].join('\n');
+ try{await navigator.clipboard.writeText(tsv);$('admLogCopy').textContent='복사했습니다'}catch(e){const ta=document.createElement('textarea');ta.value=tsv;$('admLog').appendChild(ta);ta.select();$('admLogCopy').textContent='아래 칸을 복사하세요'}setTimeout(()=>$('admLogCopy').textContent='표 복사',2500)});
 $('admBtn').addEventListener('click',()=>{if(store.get('hr-adm')==='1'){admInfo();$('dPanel').showModal()}else open('dAdm')});
 $('admCaseReset').addEventListener('click',()=>{if(confirm('사건 파일 진행 상황을 지울까요?')){store.set('hr-case',null);admInfo();document.querySelector('.case-hud')?.remove()}});
 $('admEndReset').addEventListener('click',()=>{if(confirm('찾은 엔딩 기록을 지울까요?')){store.set('hr-case-end',null);admInfo()}});
