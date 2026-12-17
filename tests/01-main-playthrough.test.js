@@ -1,5 +1,5 @@
 const {B,OUT,ROOT,finish}=require('./lib');
-const EXPECT=(R,errs)=>[[R.mode&&R.mode.includes('백야'),'백야 난이도로 시작'],...Object.keys(R).filter(k=>/^[ab]/.test(k)&&k!=='mode').map(k=>[R[k]===true,'단서 '+k]),[R.c1&&R.c2&&R.c3&&R.c4&&R.c5&&R.c6&&R.c7,'3장 단서'],[R.c6wrong===false,'틀린 답은 거절'],[R.civYes&&!R.civNo,'민원 답장 조건'],[R.d1&&R.d2&&R.d3,'4장 단서'],[R.evHidden===0,'백야 난이도는 증거 목록 숨김'],[R.climax==='climax','승강장 장면'],[R.end==='ending-c','진엔딩 도착']];
+let BDN=()=>0;const EXPECT=(R,errs)=>[[R.mode&&R.mode.includes('백야'),'백야 난이도로 시작'],...Object.keys(R).filter(k=>/^[ab]/.test(k)&&k!=='mode').map(k=>[R[k]===true,'단서 '+k]),[R.c1&&R.c2&&R.c3&&R.c4&&R.c5&&R.c6&&R.c7,'3장 단서'],[R.c6wrong===false,'틀린 답은 거절'],[R.civYes&&!R.civNo,'민원 답장 조건'],[R.d1&&R.d2&&R.d3,'4장 단서'],[R.evHidden===0,'백야 난이도는 증거 목록 숨김'],[BDN()===3,'추리 보드 3장 (틀린 순서는 거절 · 맞힌 순서 인정)'],[R.climax==='climax','승강장 장면'],[R.end==='ending-c','진엔딩 도착']];
 const chromium=require('playwright')[process.env.BROWSER||'chromium'];(async()=>{const b=await chromium.launch();const errs=[];
 const c=(await (async()=>{const _c=await b.newContext({viewport:{width:1280,height:860}});return _c})());const p=await c.newPage();p.on('pageerror',e=>{errs.push(e.message);console.log('STACK',e.stack.split('\n').slice(0,4).join(' | '),p.url())});p.on('dialog',d=>d.accept());
 const go=async u=>{await p.goto(B+u);await p.waitForTimeout(450)};const txt=async()=>p.evaluate(()=>document.querySelector('main').innerText);
@@ -12,7 +12,11 @@ await p.click('[data-go=next]');await p.waitForTimeout(3500);await p.screenshot(
 await p.click('[data-go=next]');await p.waitForTimeout(300);await p.click('[data-go=next]');await p.waitForTimeout(300);R.final=await p.textContent('.pro-acts button');
 await p.click('.pro-acts button');await p.waitForLoadState();await p.waitForTimeout(600);
 R.mode=await p.textContent('#caseHints');
-const step=async(ans)=>{if(!(await p.isVisible('#casePanel')))await p.click('#caseTab');await p.fill('#caseIn',ans);await p.click('.case-q button[type=submit]');await p.waitForTimeout(120);const okk=await p.isVisible('.case-next');if(okk){await p.click('.case-next');await p.waitForTimeout(150);if(await p.isVisible('.case-inter')){R['inter_'+ans]=true;await p.screenshot({path:OUT+'/g3_inter.png'});await p.click('.ci-go')}}return okk};
+/* 추리 보드: ↑ 버튼으로 카드를 정답 순서(data-c 0..4)로 정렬하고 확인 */
+const BD=[];BDN=()=>BD.filter(Boolean).length;const solveBoard=async()=>{await p.click('.bd-ok');await p.waitForTimeout(100);const wrongFirst=!(await p.isVisible('.bd.solved'));
+ for(let i=0;i<5;i++){let j=await p.evaluate(i=>[...document.querySelectorAll('.bd-c')].findIndex(x=>x.dataset.c==String(i)),i);while(j>i){await p.locator('.bd-c').nth(j).locator('.bd-up').click();j--}}
+ await p.click('.bd-ok');await p.waitForTimeout(200);const ok=await p.isVisible('.bd.solved');await p.screenshot({path:OUT+'/g3_board'+BD.length+'.png'});await p.click('.bd-next');await p.waitForTimeout(150);return ok&&wrongFirst};
+const step=async(ans)=>{if(!(await p.isVisible('#casePanel')))await p.click('#caseTab');await p.fill('#caseIn',ans);await p.click('.case-q button[type=submit]');await p.waitForTimeout(120);const okk=await p.isVisible('.case-next');if(okk){await p.click('.case-next');await p.waitForTimeout(150);if(await p.isVisible('.case-inter')){R['inter_'+ans]=true;if(await p.isVisible('.bd-list'))BD.push(await solveBoard());await p.screenshot({path:OUT+'/g3_inter.png'});await p.click('.ci-go')}}return okk};
 for(const a of ['개봉','1021-0','0333','B-12','백야','34-0333'])R['a'+a]=await step(a);
 await p.evaluate(()=>sessionStorage.setItem('hr-mirror','1'));await go('index.html');
 for(const a of ['1','봉투','바꾼다','0343','지하도','이름','승차권'])R['b'+a]=await step(a);

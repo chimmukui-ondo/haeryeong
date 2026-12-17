@@ -272,9 +272,41 @@ ${just?`<p class="case-stamp" role="status">확인</p><p class="case-after">${es
   body.querySelector('.case-next')?.addEventListener('click',()=>{setTimeout(()=>HR._gd?.(),80);const s0=STEPS[i];S.just=null;let nx=i+1;while(nx<N&&S.solved.includes(nx))nx++;S.step=nx;save();if(TRIAL&&nx>=TN){S.step=TN;S.tt=S.tt||Date.now();save();location.href='play.html#ending-t';return}draw();if(s0&&s0.f&&s0.ch<3)inter(s0.ch);else setTimeout(()=>body.querySelector('input,.case-choice button')?.focus(),20)});
   body.querySelectorAll('[data-end]').forEach(b=>b.addEventListener('click',()=>{S.end=b.dataset.end;mark(S.end);S.t1=Date.now();save();location.href='play.html#ending-'+S.end}));
  }
+ /* 추리 보드: 장이 끝날 때, 그 장에서 알아낸 일을 일어난 순서대로 놓음 (카드에는 날짜 없음 · 맞히면 날짜 도장) */
+ const BOARD=[
+  [['먼저 온 봉투가 공단 정문 우편함에 도착한다','10월 21일'],['제34기 신입 공개채용 공고가 올라온다','11월 1일'],['보관함 B-12의 휴대전화로 4초짜리 통화가 걸려 온다','11월 22일 04:12'],['휴대전화가 보관함 B-12에서 사라진다','11월 24일 03:10'],['두 번째 통지서가 당신 집 문틈에 끼워진다','12월 14일 밤']],
+  [['저쪽 등대지기가 사라지고, 저쪽에 밤이 오지 않게 된다','1991년 11월'],['저쪽 34기가 일기에 “나는 가지 않는다. 바꾼다.”라고 쓴다','12월 1일'],['저쪽 34기가 되찾은 7번 승차권을 봉투에 넣어 보낸다','12월 13일'],['저쪽 34기가 일기에 “7번 자리. 그림자는 반대로.”라고 쓴다','12월 14일'],['저쪽 34기가 7번 승강장으로 첫 출근한다','12월 16일 03:10 (저쪽 시계)']],
+  [['예보에 없던 백야가 찾아와 그림자들이 거리로 나온다','12월 15일 03:10'],['당신의 첫 출근 시각이 된다','12월 15일 23:00'],['이쪽에 예보된 백야가 시작된다','12월 16일 03:10'],['저쪽 34기가 7번 승강장에 선다','12월 16일 03:28 (저쪽 03:10)'],['백야가 끝나고 두 바다가 다시 갈라진다','12월 16일 03:43']]];
+ function board(k,o,done){const B=BOARD[k];if(!B){done();return}S.bd=S.bd||{};if(S.bd[k]&&S.bd[k].r){done();return}
+  let ord=B.map((_,i)=>i);do{ord.sort(()=>Math.random()-.5)}while(ord.every((v,i)=>v===i));
+  const ev=STEPS.map((s,i)=>[s,i]).filter(([s,i])=>s.ch===k&&S.solved.includes(i));
+  o.classList.add('bd');o.setAttribute('aria-label',`제${k+1}장 정리 · 추리 보드`);
+  o.innerHTML=`<div class="bd-in"><p class="ci-k">제${k+1}장 끝 · 추리 보드</p><h2 class="bd-t">일어난 순서대로 놓으세요</h2><p class="bd-h">이 장에서 알아낸 일 다섯 가지입니다. 카드를 끌어서 옮기거나, ↑ ↓ 버튼(또는 카드에서 Alt + 방향키)으로 옮기세요. 날짜는 모은 기록에 있습니다.</p>
+<div class="bd-wrap"><ol class="bd-list" aria-label="사건 카드 (위가 먼저)"></ol><details class="bd-ev"><summary>모은 기록 보기 (${ev.length})</summary><ul>${ev.map(([s,i])=>`<li><b>${i+1}. ${s.t}</b>${esc(s.e)}</li>`).join('')}</ul></details></div>
+<p class="bd-msg" role="status" aria-live="polite"></p><div class="bd-acts"><button type="button" class="bd-ok">순서 확인</button><button type="button" class="bd-skip">건너뛰고 막간으로</button></div></div>`;
+  const L=o.querySelector('.bd-list'),msg=o.querySelector('.bd-msg');
+  const draw=(focusIdx)=>{L.innerHTML=ord.map((c,pos)=>`<li class="bd-c" data-c="${c}" tabindex="0" aria-label="${pos+1}번째: ${esc(B[c][0].replace(/[“”]/g,''))}"><span class="bd-n" aria-hidden="true">${pos+1}</span><span class="bd-x">${esc(B[c][0])}</span><em class="bd-d" aria-hidden="true">${esc(B[c][1])}</em><span class="bd-mv"><button type="button" class="bd-up" aria-label="위로" ${pos?'':'disabled'}>↑</button><button type="button" class="bd-dn" aria-label="아래로" ${pos<ord.length-1?'':'disabled'}>↓</button></span></li>`).join('');if(focusIdx!=null)L.children[focusIdx]?.focus()};
+  const mv=(pos,d)=>{const t=pos+d;if(t<0||t>=ord.length)return;[ord[pos],ord[t]]=[ord[t],ord[pos]];draw(t);SND.click?.();o.querySelectorAll('.bd-c').forEach(x=>x.classList.remove('ok','no'));msg.textContent=''};
+  draw();
+  L.addEventListener('click',e=>{const b=e.target.closest('.bd-up,.bd-dn');if(!b)return;const pos=[...L.children].indexOf(b.closest('.bd-c'));mv(pos,b.classList.contains('bd-up')?-1:1)});
+  L.addEventListener('keydown',e=>{const c=e.target.closest('.bd-c');if(!c||!e.altKey||!/Arrow(Up|Down)/.test(e.key))return;e.preventDefault();mv([...L.children].indexOf(c),e.key==='ArrowUp'?-1:1)});
+  /* 끌어서 옮기기 */
+  let drag=null;
+  L.addEventListener('pointerdown',e=>{const c=e.target.closest('.bd-c');if(!c||e.target.closest('button')||e.button!==0)return;drag=c;c.classList.add('drag');c.setPointerCapture(e.pointerId);e.preventDefault()});
+  L.addEventListener('pointermove',e=>{if(!drag)return;const sib=[...L.children].filter(x=>x!==drag);const nx=sib.find(x=>{const r=x.getBoundingClientRect();return e.clientY<r.top+r.height/2});L.insertBefore(drag,nx||null)});
+  const drop=()=>{if(!drag)return;drag.classList.remove('drag');const c=+drag.dataset.c;drag=null;ord=[...L.children].map(x=>+x.dataset.c);draw(ord.indexOf(c));o.querySelectorAll('.bd-c').forEach(x=>x.classList.remove('ok','no'));msg.textContent=''};
+  L.addEventListener('pointerup',drop);L.addEventListener('pointercancel',drop);
+  const fin=(r)=>{S.bd[k]={r,tries:(S.bd[k]&&S.bd[k].tries)||0};save();done()};
+  o.querySelector('.bd-ok').addEventListener('click',()=>{S.bd[k]={tries:((S.bd[k]||{}).tries||0)+1};save();const right=ord.filter((c,i)=>c===i).length;
+   if(right===ord.length){SND.stamp();setTimeout(()=>SND.chime(),180);o.classList.add('solved');o.querySelectorAll('.bd-c').forEach(x=>x.classList.add('ok'));msg.textContent='기록이 맞물린다. 카드마다 날짜 도장이 찍혔다.';srSay('순서가 맞았습니다. '+B.map(x=>x[1]+', '+x[0]).join('. '));
+    const a=o.querySelector('.bd-acts');a.innerHTML=`<button type="button" class="bd-next">막간으로 →</button>`;a.querySelector('.bd-next').focus();a.querySelector('.bd-next').addEventListener('click',()=>fin('ok'))}
+   else{SND.wrong();msg.textContent=`다섯 장 중 ${right}장이 제자리에 있다. 기록의 날짜를 다시 맞춰 보자.`;L.classList.remove('shake');void L.offsetWidth;L.classList.add('shake')}});
+  o.querySelector('.bd-skip').addEventListener('click',()=>fin('skip'));
+  setTimeout(()=>L.querySelector('.bd-c')?.focus(),50)}
  function inter(k){SND.thud();const I=INTER[k];const o=document.createElement('div');o.className='case-inter';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',I.t);
+  w.appendChild(o);board(k,o,()=>{o.classList.remove('bd','solved');o.setAttribute('aria-label',I.t);
   o.innerHTML=`<div class="ci-in"><p class="ci-k">제${k+1}장 끝 · 막간 · 첫 출근까지 ${lefts()}</p><p class="ci-t">${hhmm(clock())} · ${I.t}</p>${I.p.map(x=>x.startsWith('“')?`<q>${esc(x)}</q>`:`<p>${esc(x)}</p>`).join('')}<button type="button" class="ci-go">제${k+2}장 · ${CH[k+1]} →</button></div>`;
-  w.appendChild(o);const b=o.querySelector('.ci-go');b.focus();const close=()=>{o.remove();body.querySelector('input')?.focus()};b.addEventListener('click',close);o.addEventListener('keydown',e=>{if(e.key==='Escape')close()})}
+  const b=o.querySelector('.ci-go');b.focus();const close=()=>{o.remove();body.querySelector('input')?.focus()};b.addEventListener('click',close);o.addEventListener('keydown',e=>{if(e.key==='Escape'&&!o.classList.contains('bd'))close()})})}
  const rsay=t=>{if(!SND.on()||!('speechSynthesis' in window)||/^\(/.test(t))return;try{const u=new SpeechSynthesisUtterance(t.replace(/^치[—지직\s]*—\s*/,''));u.lang='ko-KR';u.pitch=.55;u.rate=1.02;speechSynthesis.speak(u)}catch(e){}};
  const badge=()=>{let d=tab.querySelector('.rd-dot');if(S.rnew&&!d){d=document.createElement('i');d.className='rd-dot';d.setAttribute('aria-label','새 무전');tab.appendChild(d)}else if(!S.rnew&&d)d.remove()};
  function rdPop(lines){document.querySelector('.rd-pop')?.remove();const d=document.createElement('div');d.className='rd-pop';d.setAttribute('role','status');d.setAttribute('aria-live','polite');

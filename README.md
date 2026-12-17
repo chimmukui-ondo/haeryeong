@@ -130,7 +130,7 @@ python3 -m http.server 8000
 
 ## 자동 시험
 
-누리집과 게임이 망가지지 않았는지 브라우저로 직접 눌러 보며 확인하는 시험 28가지가 `tests/` 폴더에 있습니다.
+누리집과 게임이 망가지지 않았는지 브라우저로 직접 눌러 보며 확인하는 시험 30가지가 `tests/` 폴더에 있습니다.
 
 GitHub에 새 버전을 올리면 같은 시험이 GitHub Actions(`.github/workflows/test.yml`)에서 저절로 돕니다. 크롬 계열(Chromium)로 전부, 파이어폭스와 사파리 계열(WebKit)로 빠른 시험을 함께 돌립니다. 다른 브라우저로 직접 돌릴 때는 `BROWSER=firefox node tests/run.js --quick`처럼 씁니다. 실패하면 커밋 옆에 빨간 ✕가 뜨고, 그 실행 화면의 `test-screens`에서 시험 화면 캡처를 내려받을 수 있습니다.
 

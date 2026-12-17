@@ -429,6 +429,16 @@ ${under}
 <text x="40" y="44" class="mp-area">구도심 · 소금골</text><text x="436" y="58" class="mp-area">신시가지</text><text x="150" y="380" class="mp-sea-t">해령항</text><text x="470" y="352" class="mp-sea-t">제3부두</text>
 <text x="22" y="196" class="mp-rdt">소금골로</text>${crt||''}${over}<g transform="translate(606,40)" class="mp-n"><path d="M0,-18 L8,8 L0,3 L-8,8Z"/><text y="26">북</text></g>
 </svg>`;
+const RSIGN=[/* 시민 행동수칙 안내판: [종류(n 금지 · m 지시), 그림, 이름] */
+ ['n','<circle cx="17" cy="19" r="6"/><path d="M8 37c0-7 4-11 9-11s9 4 9 11"/><path d="M28 12h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-6l-4 4v-4h-1a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2z"/>','대답 금지'],
+ ['n','<path d="M10 22c5-6 23-6 28 0-5 6-23 6-28 0z"/><circle cx="24" cy="22" r="3.5"/><path d="M12 36c4-3 20-3 24 0" class="sw"/>','들여다보기 금지'],
+ ['n','<rect x="12" y="10" width="24" height="26" rx="1.5"/><path d="M24 10v26M12 23h24"/><circle cx="18" cy="16.5" r="2.6" class="sf"/>','창밖 보기 금지'],
+ ['n','<path d="M17 38V24c0-2 3-2 3 0v-8c0-2 3-2 3 0v-2c0-2 3-2 3 0v4c0-2 3-2 3 0v12c0 5-3 8-7 8h-1c-3 0-4-2-4-4z"/><path d="M35 12c0 0-3 4-3 6a3 3 0 0 0 6 0c0-2-3-6-3-6z" class="sw"/>','젖은 물건 만지기 금지'],
+ ['n','<circle cx="15" cy="18" r="4.5"/><path d="M8 34c0-5 3-8 7-8s7 3 7 8"/><circle cx="32" cy="18" r="4.5"/><path d="M25 34c0-5 3-8 7-8s7 3 7 8"/><path d="M21 9c0-3 6-3 6 0 0 2-3 2-3 5M24 16.5v.5"/>','먼저 묻기 금지'],
+ ['m','<circle cx="24" cy="13" r="4.5"/><path d="M15 38V26c0-4 4-6 9-6s9 2 9 6v12"/><rect x="26" y="25" width="6" height="4" rx="1" class="sf"/>','직원 복장 확인'],
+ ['m','<path d="M14 38l3-20h4l3 20z"/><path d="M15 18h8M19 14v-3"/><path d="M27 38v-9l6-5 6 5v9z"/><path d="M24 30h-2" /><path d="M25 26l3 3-3 3"/>','실내로 대피'],
+ ['m','<ellipse cx="24" cy="22" rx="9" ry="12"/><path d="M13 14c4 3 18 3 22 0l2 10c-6 4-20 4-26 0z" class="sf"/>','거울 덮기']];
+const rsign=i=>{const g=RSIGN[i];if(!g)return '';const n=g[0]==='n';return `<svg class="rsg ${n?'rs-n':'rs-m'}" viewBox="0 0 48 48" role="img" aria-label="안내판: ${g[2]}"><circle cx="24" cy="24" r="22" class="rs-bg"/><g class="rs-i">${g[1]}</g>${n?'<circle cx="24" cy="24" r="20" class="rs-ring"/><path d="M10 10l28 28" class="rs-slash"/>':''}</svg>`};
 VIEWS.fog={
  now:el=>{el.innerHTML=`<div class="bigw"><div class="wd" id="fw"></div><div><h4>지역별 현황</h4><div class="tw"><table><thead><tr><th>지역</th><th>등급</th><th>상태</th></tr></thead><tbody>${HR.AREAS.map(a=>`<tr><td style="text-align:left">${a[0]}</td><td>${lvPill(a[1])}</td><td>${a[2]}</td></tr>`).join('')}</tbody></table></div><p style="font-size:13px;color:var(--g5);margin-top:10px">등급은 매시 정각에 갱신됩니다.</p><div class="lh"><span class="lamp" id="lhLamp" aria-hidden="true"></span><div><b>해령 등대 점등 상태</b><span>정상 점등 · 유효 반경 4.2km · 점검 신호 송출 중</span><small>점검 신호는 등대과가 정해진 무늬로 반복 송출하는 점멸입니다. 길고 짧은 빛이 섞여 있습니다.</small><button type="button" class="lh-tb" id="lhTxt" aria-controls="lhLog" aria-expanded="false">점멸을 글자로 보기</button><p class="lh-log" id="lhLog" hidden aria-label="점멸 기록. 굵은 선은 긴 빛, 점은 짧은 빛, 빗금은 숫자 사이"></p></div></div></div></div>`;HR.widget(el.querySelector('#fw'));
   {const L=el.querySelector('#lhLamp'),U=320,M=['.----','----.','----.','.----'],seq=[];M.forEach((m,k)=>{[...m].forEach((s,j)=>{seq.push([1,s==='.'?U:U*3]);if(j<m.length-1)seq.push([0,U])});seq.push([0,k<M.length-1?U*3:U*9])});
@@ -437,7 +447,7 @@ VIEWS.fog={
  forecast:el=>{el.innerHTML=`<h4>오늘의 시간대별 예보</h4><div class="hbars"></div><p style="font-size:13px;color:var(--g5);margin-top:8px">막대 높이는 등급, 주황은 백야 예상 시간대, 흰 테두리는 현재 시각입니다.</p>
 <h4>주간 예보 (야간 최고 등급)</h4><div class="week">${HR.WEEK.map((v,i)=>{const d=new Date(now);d.setDate(d.getDate()+i);return `<div style="--c:${HR.LV[v].c}"><b>${i?`${d.getMonth()+1}.${d.getDate()}`:'오늘'}</b><span style="font-weight:400;color:var(--g5)">${'일월화수목금토'[d.getDay()]}</span><i></i><span>${HR.LV[v].n}</span></div>`}).join('')}</div>`;HR.hours(el.querySelector('.hbars'))},
  grade:el=>{el.innerHTML=`<p class="lead">안개 등급은 0등급부터 4등급까지 다섯 단계입니다. 3등급 이상에서는 해안도로와 구도심이 통제됩니다.</p><div class="lvd">${HR.LV.map((l,i)=>`<article><div class="sw" style="--c:${l.c};--t:${l.t}"><small>${i}등급</small><b>${l.n}</b><small>가시거리 ${l.v}</small></div><div class="tx"><p>${l.w}</p><ul>${l.a.map(a=>`<li>${a}</li>`).join('')}</ul></div></article>`).join('')}</div>`},
- rules:el=>{el.innerHTML=`<p class="lead">시민 행동수칙 제12판 (2026.10.28 개정)</p><ol class="rlist">${HR.RULES.map(r=>`<li><b>${r[0]}</b><span>${r[1]}</span></li>`).join('')}<li class="ghost"><span class="sr">숨겨진 수칙. </span><b>백야 중 저쪽 사람에게 돌려줄 물건이 있다면, 그 사람의 손에 직접 쥐여 주지 마십시오</b><span>물 위에 내려놓으십시오. 손이 닿으면 자리가 바뀝니다.</span></li></ol>`},
+ rules:el=>{el.innerHTML=`<p class="lead">시민 행동수칙 제12판 (2026.10.28 개정)</p><ol class="rlist rsl">${HR.RULES.map((r,i)=>`<li><b>${r[0]}</b><span>${r[1]}</span>${rsign(i)}</li>`).join('')}<li class="ghost"><span class="sr">숨겨진 수칙. </span><b>백야 중 저쪽 사람에게 돌려줄 물건이 있다면, 그 사람의 손에 직접 쥐여 주지 마십시오</b><span>물 위에 내려놓으십시오. 손이 닿으면 자리가 바뀝니다.</span></li></ol>`},
  zones:el=>{const ZS=[/* 구역 모양 · 번호 위치 (HR.ZONES 순서) */
   ['<path d="M0,312 C120,304 290,302 366,284 C430,268 470,212 528,164 C572,128 608,114 640,108" class="zl"/>',[250,300]],
   ['<rect x="34" y="54" width="218" height="96" rx="10"/>',[143,102]],
