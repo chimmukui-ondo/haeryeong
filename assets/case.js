@@ -269,15 +269,10 @@ function hud(){
  let tick=null;
  function solveIt(i){SND.stamp();setTimeout(()=>SND.chime(),180);if(i===16&&!S.hints[16])achieve('morse');if(!S.solved.includes(i)){S.solved.push(i);if(spend(COST.solve))return}S.just=i;S.streak=0;save();draw();rerender();setTimeout(()=>HR.caseRadio?.(),2500);setTimeout(()=>HR._gd?.(),80);body.querySelector('.case-next')?.focus()}
  /* 찾기 단서: 지금 차례인 단서의 문장 한 줄을 눌러 기록 */
- const clueOff=()=>document.querySelectorAll('.clue-t').forEach(x=>{if(x.classList.contains('clue-got'))return;x.replaceWith(document.createTextNode(x.textContent));});
  function clueScan(){const i=S.step,f=FIND[i];const cur=document.querySelector('.clue-t:not(.clue-got)');
   const want=!!f&&!S.end&&!(TRIAL&&i>=TN)&&!S.solved.includes(i)&&S.just!==i&&(f.p==='*'||document.body.dataset.page===f.p)&&(!f.h||location.hash.slice(1)===f.h)&&(!!f.m===document.documentElement.classList.contains('mirror'));
-  if(!want){if(cur)clueOff();return}if(cur&&cur.dataset.i==String(i)&&cur.isConnected)return;
-  const tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.data.includes(f.t)&&!n.parentElement.closest('.case-hud,.case-panel,script,style,.clue-t,.case-now')?1:2});let n,hit=0;
-  while((n=tw.nextNode())){const d=n.data,k=d.indexOf(f.t);let a=0,z=d.length;if(d.includes('\n')){a=d.lastIndexOf('\n',k)+1;z=d.indexOf('\n',k);if(z<0)z=d.length}
-   const mid=n.splitText(a);mid.splitText(z-a);const sp=document.createElement('span');sp.className='clue-t'+(f.q?' clue-quiet':'');sp.dataset.i=i;sp.tabIndex=0;sp.setAttribute('role','button');sp.setAttribute('aria-label','수첩에 적기: '+mid.data.trim());mid.replaceWith(sp);sp.appendChild(mid);
-   const go=e=>{e.preventDefault();e.stopPropagation();if(S.step!==i||S.solved.includes(i))return;document.querySelectorAll('.clue-t').forEach(x=>x.classList.add('clue-got'));{const dl=sp.closest('dialog[open]');if(dl)dl.close()}toast('수첩에 기록했습니다 · '+STEPS[i].t);srSay('수첩에 기록했습니다. '+STEPS[i].t);solveIt(i);setOpen(true)};
-   sp.addEventListener('click',go);sp.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')go(e)});hit++;if(hit>=4)break;tw.currentNode=sp}}
+  if(!want){if(cur)clueClear();return}if(cur&&cur.dataset.i==String(i)&&cur.isConnected)return;
+  clueMark(f.t,f.q,i,()=>{if(S.step!==i||S.solved.includes(i))return false;toast('수첩에 기록했습니다 · '+STEPS[i].t);srSay('수첩에 기록했습니다. '+STEPS[i].t);solveIt(i);setOpen(true);return true})}
  let csT=null;new MutationObserver(()=>{clearTimeout(csT);csT=setTimeout(clueScan,200)}).observe(document.body,{childList:true,subtree:true});addEventListener('hashchange',()=>setTimeout(clueScan,250));setTimeout(clueScan,600);HR._clue=clueScan;
  const lockLeft=()=>Math.max(0,Math.ceil(((S.lock||0)-Date.now())/1000));
  const spend=spendT;
@@ -408,6 +403,15 @@ ${just?`<p class="case-stamp" role="status">확인</p><p class="case-after">${es
  draw();if(S.open&&!S.end)setOpen(true);badge();setTimeout(radio,5000);setTimeout(gdRun,900);setTimeout(nowDraw,1000);
  if(S.pi!=null&&!TRIAL){const k=S.pi;delete S.pi;save();setTimeout(()=>inter(k),300)}
 }
+
+/* ---------- 찾아서 기록: 문장 한 줄을 눌러 수첩에 적기 (본편 · 2회차 공용) ---------- */
+function clueMark(t,quiet,key,onHit){const tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.data.includes(t)&&!n.parentElement.closest('.case-hud,.case-panel,script,style,.clue-t,.case-now')?1:2});let n,hit=0;
+ while((n=tw.nextNode())){const d=n.data,k=d.indexOf(t);let a=0,z=d.length;if(d.includes('\n')){a=d.lastIndexOf('\n',k)+1;z=d.indexOf('\n',k);if(z<0)z=d.length}
+  const mid=n.splitText(a);mid.splitText(z-a);const sp=document.createElement('span');sp.className='clue-t'+(quiet?' clue-quiet':'');sp.dataset.i=key;sp.tabIndex=0;sp.setAttribute('role','button');sp.setAttribute('aria-label','수첩에 적기: '+mid.data.trim());mid.replaceWith(sp);sp.appendChild(mid);
+  const go=e=>{e.preventDefault();e.stopPropagation();if(sp.classList.contains('clue-got'))return;const dl=sp.closest('dialog[open]');if(onHit()===false)return;document.querySelectorAll('.clue-t').forEach(x=>x.classList.add('clue-got'));if(dl)dl.close()};
+  sp.addEventListener('click',go);sp.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')go(e)});hit++;if(hit>=4)break;tw.currentNode=sp}return hit}
+const clueClear=()=>document.querySelectorAll('.clue-t').forEach(x=>{if(!x.classList.contains('clue-got'))x.replaceWith(document.createTextNode(x.textContent))});
+HR.clueMark=clueMark;HR.clueClear=clueClear;
 
 /* ---------- 게임 설정 (누리집 어디서나) ---------- */
 function cfgOpen(from){document.querySelector('.case-cfgd')?.remove();const o=document.createElement('div');o.className='case-cfgd';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','cfgT');
@@ -628,7 +632,7 @@ HR.caseCall=num=>SIDEON?(HR._mods.more?HR._mods.more.sideCall(num):{who:'연결 
 /* ---------- 나눠 불러오는 코드 (2·3회차 · 보관소 → case-more.js, 결과 카드 → case-card.js, B열 보관함 → case-locker.js) ---------- */
 const S2K='hr-case2',S3K='hr-case3',rdj=k=>{try{return JSON.parse(ls.get(k)||'null')}catch(e){return null}};
 const found2=()=>rdj('hr-case2-end')||{},found3=()=>rdj('hr-case3-end')||{};
-HR._mods=HR._mods||{};const LZ={};const lazy=n=>LZ[n]||(LZ[n]=new Promise((res,rej)=>{if(HR._mods[n])return res(HR._mods[n]);const sc=document.createElement('script');sc.src='assets/case-'+n+'.js?v=2.44';sc.onload=()=>HR._mods[n]?res(HR._mods[n]):rej(new Error('module '+n));sc.onerror=()=>{delete LZ[n];rej(new Error('load '+n))};document.head.appendChild(sc)}));
+HR._mods=HR._mods||{};const LZ={};const lazy=n=>LZ[n]||(LZ[n]=new Promise((res,rej)=>{if(HR._mods[n])return res(HR._mods[n]);const sc=document.createElement('script');sc.src='assets/case-'+n+'.js?v=2.45';sc.onload=()=>HR._mods[n]?res(HR._mods[n]):rej(new Error('module '+n));sc.onerror=()=>{delete LZ[n];rej(new Error('load '+n))};document.head.appendChild(sc)}));
 HR.lazy=lazy;HR.caseLocker=()=>lazy('locker').then(m=>m.open());
 /* ---------- 이상 현상 (누리집 곳곳에 잠깐 나타나는 도래물) ---------- */
 const ANK='hr-case-anom';const anGot=()=>{try{return JSON.parse(ls.get(ANK)||'{}')}catch(e){return {}}};

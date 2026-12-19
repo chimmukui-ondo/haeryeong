@@ -13,7 +13,10 @@ await go('about.html#staff');R.dirPre=(await p.textContent('main')).includes('(�
 await go('civil.html#call');for(const k of '401')await p.click(`.tel-keys [data-k="${k}"]`);await p.click('#telCall');await p.waitForTimeout(14000);R.call=(await p.textContent('#telBody')).slice(0,90);
 await go('index.html');
 const step=async a=>{if(!(await p.isVisible('#casePanel')))await p.click('#caseTab');await p.fill('#caseIn',a);await p.click('.case-q button[type=submit]');await p.waitForTimeout(150);const ok=await p.isVisible('.case-next');if(ok){await p.click('.case-next');await p.waitForTimeout(200)}return ok};
-for(const a of ['12815','1127','1114','7','건네받은 표','물 위','놋쇠 열쇠','위로'])R['s_'+a]=await step(a);
+{const U=['notice.html#post-2000','notice.html#post-2097','notice.html#post-2000','notice.html#post-2088','notice.html#post-2090','notice.html#post-2090','civil.html#lost','civil.html#call'];const L=['12815','1127','1114','7','건네받은 표','물 위','놋쇠 열쇠','위로'];
+ for(let k=0;k<8;k++){await p.goto('about:blank');await p.goto(B+U[k]);await p.waitForTimeout(1300);if(k===7){for(const d of '401')await p.click(`.tel-keys [data-k="${d}"]`);await p.click('#telCall');await p.waitForTimeout(15000)}
+  let ok=false;if(await p.locator('.clue-t:not(.clue-got)').count()){await p.locator('.clue-t:not(.clue-got)').first().evaluate(e=>e.click());await p.waitForTimeout(400);if(!(await p.isVisible('#casePanel')))await p.click('#caseTab');await p.waitForTimeout(200);ok=await p.isVisible('.case-next');if(ok){await p.click('.case-next');await p.waitForTimeout(300)}}
+  R['s_'+L[k]]=ok}}
 await p.screenshot({path:OUT+'/sd_note.png'});
 await p.click('.case-go');await p.waitForTimeout(700);R.final=await p.isVisible('.cv-sch');await p.screenshot({path:OUT+'/sd_final.png'});
 await p.click('[data-c=wait]');await p.waitForTimeout(300);await p.click('[data-c=z]');await p.waitForTimeout(800);R.end=p.url().split('#')[1];R.endTitle=await p.textContent('.cv-sidesec h1');
@@ -23,6 +26,6 @@ R.mainKept=await p.evaluate(()=>JSON.parse(localStorage.getItem('hr-case')).end)
 await go('index.html');R.mainHud=await p.textContent('#caseProg');R.mirrorAfter=await p.evaluate(()=>document.documentElement.classList.contains('mirror'));
 // pause: start again, leave via mirror button
 await go('play.html');await p.click('.cv-side .cv-side-new');await p.waitForTimeout(300);for(let i=0;i<4;i++){await p.click('.hi-next');await p.waitForTimeout(150)}await p.waitForLoadState();await p.waitForTimeout(800);
-await step('12815');await p.click('.mxb');await p.waitForTimeout(2500);R.afterLeave=await p.evaluate(()=>[sessionStorage.getItem('hr-side'),!!document.querySelector('.case-hud.side'),document.documentElement.classList.contains('mirror')]);
+await p.goto('about:blank');await p.goto(B+'notice.html#post-2000');await p.waitForTimeout(1300);await p.locator('.clue-t:not(.clue-got)').first().evaluate(e=>e.click());await p.waitForTimeout(400);if(await p.isVisible('.case-next'))await p.click('.case-next');await p.waitForTimeout(300);await p.click('.mxb');await p.waitForTimeout(2500);R.afterLeave=await p.evaluate(()=>[sessionStorage.getItem('hr-side'),!!document.querySelector('.case-hud.side'),document.documentElement.classList.contains('mirror')]);
 await go('play.html');R.contBtn=await p.isVisible('.cv-side-go');
 finish(R,errs,EXPECT);await b.close()})()
