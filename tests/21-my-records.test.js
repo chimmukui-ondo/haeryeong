@@ -16,7 +16,7 @@ await seed({'hr-full':'1'});R.fresh=(await txt())===null;
 await seed({'hr-case':{v:3,n:23,mode:'r',step:1,solved:[0],hints:{},miss:{},cost:20,t0:Date.now()}});R.trial=(await txt())===null;
 await seed({'hr-full':'1','hr-case':{v:3,n:23,mode:'r',step:3,solved:[0,1,2],hints:{},miss:{},cost:80,t0:Date.now()}});R.mid=await txt();R.midNext=(await nxt()).join('|');
 await seed({'hr-full':'1','hr-case-end':{a:1}});R.one=await txt();const on=await nxt();R.oneNext=on.join('|');R.oneNextN=on.length;
-const ach={};['first','true','all','nohint','nopeek','hard','name','untouched','curtain','clear','early','morse','operator','locker','anom','other','keeper','late','night','dawn'].forEach(k=>ach[k]=1);
+const ach={};['first','true','all','nohint','nopeek','board','name','untouched','curtain','clear','early','morse','operator','locker','anom','other','keeper','late','night','dawn'].forEach(k=>ach[k]=1);
 const an={};['title','greet','hist','staff','fognow','rule','lost','faq','photo','mgmt','result','talent'].forEach(k=>an[k]=1);
 await seed({'hr-full':'1','hr-case-end':{a:1,b:1,c:1,d:1},'hr-case2-end':{x:1,y:1,z:1},'hr-case3-end':{go:1,stay:1},'hr-case-ach':ach,'hr-case-anom':an,'hr-arch-seen':'1'});R.all=await txt();
 R.tiles=await p.locator('#cv-mine .cv-mine-t li').count();R.ov=await p.evaluate(()=>{let n=0;document.querySelectorAll('#cv-mine *').forEach(e=>{const r=e.getBoundingClientRect();if(r.right>innerWidth+1)n++});return n+(document.documentElement.scrollWidth>innerWidth?1:0)});

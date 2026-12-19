@@ -8,4 +8,14 @@ function finish(R,errs,expect){const fails=[];for(const [ok,label] of expect(R,e
  if(errs&&errs.length)fails.push('페이지 오류: '+errs.slice(0,3).join(' | '));
  if(fails.length){console.log('FAIL\n - '+fails.join('\n - '));console.log('  결과: '+JSON.stringify(R).slice(0,1200));process.exitCode=1}else console.log('PASS')}
 const AXE=()=>fs.readFileSync(require.resolve('axe-core/axe.min.js'),'utf8');
-module.exports={ROOT,B,OUT,finish,AXE};
+/* 찾기 단서 k: 그 단서의 페이지로 가서(저쪽이면 미러 켬) 필요한 행동(문서 열람 · 민원 접수)을 한 뒤 정답 문장을 눌러 기록. tick=true면 가짜 시계 */
+async function findClue(p,B,k,tick){const w=ms=>tick?p.clock.runFor(ms):p.waitForTimeout(ms);
+ const f=await p.evaluate(k=>HR.CASE_FIND&&HR.CASE_FIND[k],k);if(!f)return false;
+ await p.evaluate(m=>{if(m)sessionStorage.setItem('hr-mirror','1');else sessionStorage.removeItem('hr-mirror')},!!f.m);
+ await p.goto('about:blank');await p.goto(B+(f.p==='*'?'index':f.p)+'.html'+(f.h?'#'+f.h:''));await w(1300);
+ if(k===4){await p.evaluate(()=>{const b=[...document.querySelectorAll('[data-doc]')].find(x=>x.closest('tr,li,div').textContent.includes('유실물 관리 규정'));b&&b.click()});await w(700)}
+ if(k===17){await p.selectOption('#cType','아는 사람이 조금 달라졌어요');await p.fill('#cPlace','등대');await p.fill('#cText','1991');await p.click('#cf button');await w(700)}
+ const n=await p.locator('.clue-t:not(.clue-got)').count();if(!n)return false;
+ await p.locator('.clue-t:not(.clue-got)').first().evaluate(e=>e.click());await w(500);
+ return p.evaluate(k=>JSON.parse(localStorage.getItem('hr-case')).solved.includes(k),k)}
+module.exports={ROOT,B,OUT,finish,AXE,findClue};

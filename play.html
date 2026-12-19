@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
-<script>/* 예전 버전이 캐시에 남아 있으면 최신으로 다시 불러옴 */(function(){var V='2.43';if(location.protocol==='file:')return;try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||j.v===V)return;var u=new URL(location.href);if(u.searchParams.get('_v')===j.v)return;u.searchParams.set('_v',j.v);location.replace(u.href)}).catch(function(){})}catch(e){}})()</script>
+<script>/* 예전 버전이 캐시에 남아 있으면 최신으로 다시 불러옴 */(function(){var V='2.44';if(location.protocol==='file:')return;try{fetch('version.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||j.v===V)return;var u=new URL(location.href);if(u.searchParams.get('_v')===j.v)return;u.searchParams.set('_v',j.v);location.replace(u.href)}).catch(function(){})}catch(e){}})()</script>
 <title>사건 파일 34-0333 · 두 번째 통지서 | 해령시 안개관리공단</title>
 <meta name="claude:search" content="가상의 해령시 안개관리공단 누리집을 무대로 한 단서 찾기 게임의 표지. 두 번째로 도착한 임용 통지서의 정체를 게시판·명부·공개 문서·정보공개 청구·민원 창구·저쪽 누리집까지 뒤져 밝히는 4장 23단서 추리 게임과 네 가지 엔딩, 도입 이야기와 장 사이 막간.">
 <meta name="description" content="첫 출근 하루 전날 밤, 문틈에 젖은 임용 통지서가 한 통 더 끼워져 있었다. 해령시 안개관리공단 누리집을 뒤져 두 번째 통지서의 정체를 밝히는 단서 찾기 게임.">
@@ -23,7 +23,7 @@
 <meta name="theme-color" content="#12494A">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@700;900&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="assets/site.css?v=2.43">
+<link rel="stylesheet" href="assets/site.css?v=2.44">
 </head>
 <body data-page="play">
 <div id="hr-head"></div>
@@ -47,7 +47,6 @@
 <fieldset class="cv-mode"><legend>난이도</legend>
 <label><input type="radio" name="cvMode" value="n"><span><b>신입</b><small>물때 12 · 잠금 30초부터 · 정답 보기 있음</small></span></label>
 <label><input type="radio" name="cvMode" value="r" checked><span><b>정규</b><small>물때 6 · 잠금 1분부터 · 정답 보기는 8번 틀린 뒤</small></span></label>
-<label><input type="radio" name="cvMode" value="w"><span><b>백야</b><small>물때 없음 · 정답 보기 없음 · 잠금 2분부터 · 증거 목록 없음</small></span></label>
 </fieldset>
 <fieldset class="cv-opt"><legend>소리 · 보조 기능</legend>
 <label><input type="checkbox" id="cvSound"> <span><b>소리 켜기</b><small>바람·속삭임·심장 소리·등대 신호음 등. 헤드폰 권장</small></span></label>
@@ -61,10 +60,10 @@
 <div class="how"><b>플레이 방법</b><ol>
 <li>수사를 시작하면 누리집 왼쪽 아래에 <b>사건 수첩</b>이 생깁니다.</li>
 <li>단서는 무엇을 찾아야 하는지만 말해 줍니다. 어디에 있는지는 직접 찾아야 합니다. 게시판, 명부, 문서, 청구서, 민원 창구, 그리고 <b>저쪽 누리집</b>까지.</li>
-<li>답을 맞히면 가려져 있던 기록이 하나씩 드러나고, 장이 끝날 때마다 도장을 하나 얻습니다.</li>
+<li>찾던 기록을 발견하면 그 문장에 마우스를 올려 <b>✎ 수첩에 적기</b>를 누르세요. 수첩에 기록이 쌓이며 이야기가 이어지고, 장이 끝날 때마다 도장을 하나 얻습니다. 숫자 암호나 시각 계산처럼 따져야 하는 몇 곳만 수첩에 직접 적습니다.</li>
 </ol><b>규칙</b><ol>
 <li>힌트는 <b>물때</b>를 씁니다. 난이도마다 게임 전체에서 쓸 수 있는 횟수가 정해져 있습니다.</li>
-<li>연속으로 세 번 틀리면 <b>안개가 짙어져</b> 잠시 답을 입력할 수 없습니다. 짙어질수록 오래 갇힙니다.</li>
+<li>암호를 연속으로 세 번 틀리면 <b>안개가 짙어져</b> 잠시 답을 입력할 수 없습니다. 짙어질수록 오래 갇힙니다. 찾기 단서는 틀린 곳을 눌러도 벌칙이 없습니다.</li>
 <li>모스 부호, 거울 글씨, 어두운 곳에서만 보이는 글자, 서로 어긋난 두 기록. 기록끼리 비교하고 계산해야 풀리는 단서가 많습니다. 메모할 종이를 준비하세요.</li>
 <li>수첩의 시계는 누리집을 보고 있는 동안에도 흐릅니다. 그리고 12월 15일 새벽, <b>예보에 없던 백야</b>가 찾아옵니다. 그림자들이 거리로 나오면, 피하고, 숨고, 말을 걸어야 할지도 모릅니다.</li>
 <li>진행은 이 브라우저에 자동 저장됩니다. 끊었다가 이어서 해도 됩니다.</li>
@@ -201,8 +200,8 @@
 </section>
 </main>
 <div id="hr-foot"></div>
-<script src="assets/data.js?v=2.43"></script>
-<script src="assets/case.js?v=2.43"></script>
-<script src="assets/common.js?v=2.43"></script>
+<script src="assets/data.js?v=2.44"></script>
+<script src="assets/case.js?v=2.44"></script>
+<script src="assets/common.js?v=2.44"></script>
 </body>
 </html>

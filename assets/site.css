@@ -1339,3 +1339,16 @@ html.mirror .case-cfg{bottom:80px}html.mirror .case-now{bottom:134px}
 .cv-wipe{height:36px;padding:0 14px;border-radius:8px;border:1px solid rgba(255,180,150,.6);color:#ffcfb8;font-size:13.5px;font-weight:700}.cv-wipe:hover{background:rgba(255,120,80,.12)}
 .cv-wiped{background:rgba(111,224,207,.14);color:#bff3ea}
 .cfg-a .cfg-wipe{border-color:#e3b3a0;color:#9a2f0a}
+/* 찾아서 기록하는 단서 */
+.clue-t{position:relative;cursor:pointer;border-radius:3px;transition:background .15s}
+.clue-t:hover,.clue-t:focus-visible{background:rgba(224,72,15,.1);text-decoration:underline dotted #D0400C 2px;text-underline-offset:4px;outline:none}
+.clue-t:hover::after,.clue-t:focus-visible::after{content:"✎ 수첩에 적기";position:absolute;left:0;top:calc(100% + 4px);z-index:30;white-space:nowrap;padding:4px 10px;border-radius:6px;background:#D0400C;color:#fff;font:700 12.5px/1.4 "Noto Sans KR",sans-serif;box-shadow:0 6px 16px rgba(0,0,0,.25);text-decoration:none;pointer-events:none}
+.clue-t.clue-quiet:hover,.clue-t.clue-quiet:focus-visible{background:transparent;text-decoration:none}.clue-t.clue-quiet:hover::after{content:"✎";padding:2px 6px}
+.clue-t.clue-got{cursor:default;background:rgba(43,154,90,.14);text-decoration:none}.clue-t.clue-got::after{content:none}
+.case-find{margin:12px 0 4px;padding:12px 14px;border-radius:10px;background:#f1ebde;border:1px dashed #cfc3a8}
+.case-ask{margin:0 0 6px;font-weight:700;font-size:15px;line-height:1.55}.case-ask small{display:block;font-size:11.5px;color:#b8390b;font-weight:700;letter-spacing:.04em;margin-bottom:2px}
+.case-fh{margin:0;font-size:13px;color:#5f5a50;line-height:1.6}
+.case-code{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:5px;background:#12494A;color:#fff;font-size:11px;font-weight:700;vertical-align:2px}
+.case-dir{margin:8px 0 0;font-size:13.5px;font-weight:700;color:#12494A}.case-dir small{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:5px;background:#e3ecea;color:#12494A;font-size:11px}
+.case-q+.case-dir,.case-dir+.case-q{margin-top:8px}
+.case-now .now-dir{margin-top:3px;font-size:12.5px;font-weight:700;color:#12494A}
