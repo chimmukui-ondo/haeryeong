@@ -7,7 +7,7 @@ await p.clock.install({time:new Date('2026-12-17T14:00:00')});
 await p.goto(B+'index.html');
 await p.evaluate(()=>{localStorage.setItem('hr-intro','1');localStorage.setItem('hr-full','1');localStorage.setItem('hr-case',JSON.stringify({v:3,mode:'r',step:23,solved:[...Array(23).keys()],hints:{},miss:{},used:0,wrong:0,cost:700,wn1:'done',t0:Date.now(),open:true}))});
 await p.reload();await p.clock.runFor(1000);
-await p.fill('#caseC','03:30 지하도');await p.fill('#caseC2','물 위에 내려놓는다');await p.click('.case-c button');await p.waitForLoadState();await p.clock.runFor(1000);
+await p.fill('#caseC','03:30 지하도');await p.fill('#caseC2','물 위에 내려놓는다');await p.click('.case-c button');await p.waitForURL(/play\.html#climax/,{timeout:15000}).catch(()=>{});await p.waitForLoadState();await p.clock.runFor(1000);
 R.url=p.url().split('#')[1];R.people=await p.locator('.cl-p').count();
 if(choice==='c')await p.screenshot({path:OUT+'/clim1.png'});
 if(choice==='timeout'){await p.clock.runFor(80000);R.to=p.url().split('#')[1]}
