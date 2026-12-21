@@ -39,9 +39,10 @@ if(S&&!S.n){const T28=1797470037000;if((S.t0||0)<T28){const sh=i=>i>=11?i+1:i,mo
  S.solved=(S.solved||[]).map(sh);S.hints=mo(S.hints);S.miss=mo(S.miss);if(S.step>=11)S.step++;if(S.just!=null)S.just=sh(S.just);
  if(S.step>11&&!S.solved.includes(11))S.step=11}S.n=23;ls.set(KEY,JSON.stringify(S))}
 /* 다른 탭 · 화면이 더 진행했으면 그 진행을 따름 (예전 진행으로 덮어쓰지 않게) */
-const fresher=()=>{if(!S)return;try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(c&&c.t0===S.t0&&((c.solved||[]).length>(S.solved||[]).length||(c.end&&!S.end)))Object.assign(S,c)}catch(e){}};
+const ahead=(c,s)=>!!c&&!!s&&c.t0===s.t0&&((c.solved||[]).length>(s.solved||[]).length||(c.step||0)>(s.step||0)||(!!c.end&&!s.end)||(!!c.climax&&!s.climax));
+const fresher=()=>{if(!S)return;try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(ahead(c,S))Object.assign(S,c)}catch(e){}};
 const save=()=>{fresher();ls.set(KEY,S?JSON.stringify(S):null)};
-addEventListener('storage',e=>{if(e.key!==KEY||!S||!e.newValue)return;try{const c=JSON.parse(e.newValue);if(c.t0===S.t0&&(c.solved||[]).length>(S.solved||[]).length){Object.assign(S,c);HR.caseRedraw?.();HR._now?.();HR._clue?.()}}catch(x){}});
+addEventListener('storage',e=>{if(e.key!==KEY||!S||!e.newValue)return;try{const c=JSON.parse(e.newValue);if(ahead(c,S)){Object.assign(S,c);HR.caseRedraw?.();HR._now?.();HR._clue?.()}}catch(x){}});
 
 /* ---------- 저쪽 누리집 데이터 바꿔 끼우기 (미러 모드일 때) ---------- */
 let MIR=false;try{MIR=sessionStorage.getItem('hr-mirror')==='1'}catch(e){}
@@ -632,7 +633,7 @@ HR.caseCall=num=>SIDEON?(HR._mods.more?HR._mods.more.sideCall(num):{who:'연결 
 /* ---------- 나눠 불러오는 코드 (2·3회차 · 보관소 → case-more.js, 결과 카드 → case-card.js, B열 보관함 → case-locker.js) ---------- */
 const S2K='hr-case2',S3K='hr-case3',rdj=k=>{try{return JSON.parse(ls.get(k)||'null')}catch(e){return null}};
 const found2=()=>rdj('hr-case2-end')||{},found3=()=>rdj('hr-case3-end')||{};
-HR._mods=HR._mods||{};const LZ={};const lazy=n=>LZ[n]||(LZ[n]=new Promise((res,rej)=>{if(HR._mods[n])return res(HR._mods[n]);const sc=document.createElement('script');sc.src='assets/case-'+n+'.js?v=2.45';sc.onload=()=>HR._mods[n]?res(HR._mods[n]):rej(new Error('module '+n));sc.onerror=()=>{delete LZ[n];rej(new Error('load '+n))};document.head.appendChild(sc)}));
+HR._mods=HR._mods||{};const LZ={};const lazy=n=>LZ[n]||(LZ[n]=new Promise((res,rej)=>{if(HR._mods[n])return res(HR._mods[n]);const sc=document.createElement('script');sc.src='assets/case-'+n+'.js?v=2.46';sc.onload=()=>HR._mods[n]?res(HR._mods[n]):rej(new Error('module '+n));sc.onerror=()=>{delete LZ[n];rej(new Error('load '+n))};document.head.appendChild(sc)}));
 HR.lazy=lazy;HR.caseLocker=()=>lazy('locker').then(m=>m.open());
 /* ---------- 이상 현상 (누리집 곳곳에 잠깐 나타나는 도래물) ---------- */
 const ANK='hr-case-anom';const anGot=()=>{try{return JSON.parse(ls.get(ANK)||'{}')}catch(e){return {}}};
