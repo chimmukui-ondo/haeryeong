@@ -1,0 +1,19 @@
+/* 그 줄 비추기(마지막 도움) · 문장을 내 메모로 · 관리자 정답 위치 보기 · 수첩에 적는 소리 · 바뀐 힌트 문구 */
+const {B,OUT,finish}=require('./lib');
+const EXPECT=R=>[[R.glowBtn&&R.glow>0&&R.cost==='3/3','힌트 2개 뒤 "그 줄 비추기" (물때 1) → 줄이 빛남'],[!R.glowNoMore,'물때가 없으면 비추기 단추 없음'],[R.pick&&/“[^”]+”\n  — 알림마당 › 도래물 회수 일지/.test(R.memo||''),'드래그한 문장을 출처와 함께 내 메모로'],[R.noPickPanel,'수첩 안에서는 메모 단추 안 뜸'],
+ [R.adm.includes('본편 3')&&R.adm.includes('본편 15'),'관리자 정답 위치 (본편)'],[R.adm2.includes('2회차 1')&&R.adm2.includes('2회차 3'),'관리자 정답 위치 (2회차)'],[R.admOff===0,'끄면 사라짐'],[R.pen,'수첩에 적는 소리'],[R.hint&&!/붙여 쓰세요/.test(R.hint),'2번 단서 힌트가 찾기 방식 문구']];
+const chromium=require('playwright')[process.env.BROWSER||'chromium'];(async()=>{const b=await chromium.launch();const errs=[];const R={};
+const c=await b.newContext({viewport:{width:1366,height:768}});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
+const seed=async(o,ss)=>{await p.goto(B+'index.html');await p.evaluate(([o,ss])=>{localStorage.clear();sessionStorage.clear();localStorage.setItem('hr-full','1');localStorage.setItem('hr-intro','1');localStorage.setItem('hr-guide','off');for(const k in o)localStorage.setItem(k,JSON.stringify(o[k]));for(const k in ss||{})sessionStorage.setItem(k,ss[k])},[o,ss])};
+const st=(x)=>Object.assign({v:3,n:23,mode:'r',step:1,solved:[0],hints:{1:2},miss:{},used:2,t0:Date.now(),cost:100,nb:1,open:true,rad:[{id:'start',t:0,l:['x']}],rlast:Date.now()+1e9},x||{});
+await seed({'hr-case':st()});await p.goto('about:blank');await p.goto(B+'notice.html#post-611');await p.waitForTimeout(1300);
+R.hint=await p.evaluate(()=>[...document.querySelectorAll('.case-hints p')].map(x=>x.textContent).join(' | '));R.pen=await p.evaluate(()=>typeof HR._k.SND.pen==='function');
+R.glowBtn=await p.isVisible('.case-glow');await p.click('.case-glow');await p.waitForTimeout(700);R.glow=await p.locator('.clue-t.clue-glow').count();R.cost=await p.evaluate(()=>{const s=JSON.parse(localStorage.getItem('hr-case'));return s.hints[1]+'/'+s.used});
+await p.click('#caseX');await p.waitForTimeout(200);const t=p.locator('main .ph2 h4');await t.scrollIntoViewIfNeeded();const bb=await t.boundingBox();await p.mouse.move(bb.x+2,bb.y+bb.height/2);await p.mouse.down();await p.mouse.move(bb.x+bb.width-2,bb.y+bb.height/2,{steps:6});await p.mouse.up();await p.waitForTimeout(200);
+R.pick=await p.isVisible('.memo-pick');await p.screenshot({path:OUT+'/memo_pick.png'});await p.click('.memo-pick');await p.waitForTimeout(300);R.memo=await p.evaluate(()=>localStorage.getItem('hr-case-memo'));
+await p.click('#caseTab');await p.waitForTimeout(300);const h3=p.locator('#casePanel h3').first();const hb=await h3.boundingBox();await p.mouse.move(hb.x+2,hb.y+hb.height/2);await p.mouse.down();await p.mouse.move(hb.x+hb.width-2,hb.y+hb.height/2,{steps:4});await p.mouse.up();await p.waitForTimeout(200);R.noPickPanel=!(await p.isVisible('.memo-pick'));
+await seed({'hr-case':st({mode:'r',used:6})});await p.goto('about:blank');await p.goto(B+'notice.html#post-611');await p.waitForTimeout(1200);R.glowNoMore=await p.isVisible('.case-glow');
+await seed({'hr-case':st()},{'hr-adm-clue':'1'});await p.goto('about:blank');await p.goto(B+'about.html#staff');await p.waitForTimeout(1500);R.adm=await p.evaluate(()=>[...document.querySelectorAll('.clue-adm')].map(x=>x.dataset.n).join(','));await p.screenshot({path:OUT+'/adm_clue.png'});
+await seed({'hr-case':st(),'hr-case-end':{a:1},'hr-case2':{v:1,step:0,solved:[],hints:{},t0:Date.now()}},{'hr-adm-clue':'1','hr-side':'1','hr-mirror':'1'});await p.goto('about:blank');await p.goto(B+'notice.html#post-2000');await p.waitForTimeout(1800);R.adm2=await p.evaluate(()=>[...document.querySelectorAll('.clue-adm')].map(x=>x.dataset.n).join(','));
+await p.evaluate(()=>sessionStorage.removeItem('hr-adm-clue'));await p.reload();await p.waitForTimeout(1000);R.admOff=await p.locator('.clue-adm').count();
+await c.close();finish(R,errs,EXPECT);await b.close()})()

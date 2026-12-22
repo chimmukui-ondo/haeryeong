@@ -73,7 +73,7 @@ $('hr-foot').outerHTML=`<div class="rel"><div class="in"><b>관련 사이트</b>
 <div class="ph3"><div><small>관리자 전용</small><h3>관리자 도구</h3></div><div class="pa"><button type="button" class="btn ln" id="admOut">관리자 로그아웃</button><button type="button" class="x2" data-close aria-label="닫기">×</button></div></div>
 <div class="pbody"><div class="adm-tools">
 <p class="nt">관리자로 들어와 있는 동안에는 누리집의 비공개 처리된 문장이 모두 원문으로 보입니다. 게임을 직접 플레이할 때는 관리자 로그아웃을 해 주세요.</p>
-<div class="adm-row"><div><b>백야 미리보기</b><span>실제 시간과 상관없이 5분 동안 백야 모드를 켭니다.</span></div><button type="button" class="btn ln" id="wnPrev">백야 미리보기 (5분)</button></div>
+<div class="adm-row"><div><b>백야 미리보기</b><span>실제 시간과 상관없이 5분 동안 백야 모드를 켭니다.</span></div><button type="button" class="btn ln" id="wnPrev">백야 미리보기 (5분)</button></div><div class="adm-row"><div><b>찾기 단서 정답 위치</b><span>이 창에서만 본편 · 2회차 찾기 단서의 정답 줄을 모두 점선으로 표시합니다(2회차는 저쪽 누리집에서). 글을 고친 뒤 정답 줄이 남아 있는지 확인할 때. 게임 진행에는 영향 없음.</span></div><button type="button" class="btn ln" id="admClue">정답 위치 보기</button></div>
 <div class="adm-row"><div><b>사건 파일 진행 상황</b><span id="admCase">—</span></div><button type="button" class="btn ln" id="admCaseReset">진행 초기화</button></div>
 <div class="adm-row"><div><b>찾은 엔딩 기록</b><span id="admEnd">—</span></div><button type="button" class="btn ln" id="admEndReset">기록 초기화</button></div>
 <div class="adm-row"><div><b>막힘 기록</b><span>단서마다 화면을 보고 있던 시간 · 오답 · 힌트. 10분 넘게 머물렀거나 5번 넘게 틀린 단서는 "막힘"으로 표시합니다. 본편 · 2회차 · 3회차 모두 기록하며, 끝낸 판은 최근 12판까지 보관합니다.</span></div><div class="adm-lc"><select id="admLogSel" aria-label="기록 고르기"></select><button type="button" class="btn ln" id="admLogCopy">표 복사</button></div></div>
@@ -245,6 +245,7 @@ const wnTick=first=>{const st=wnEnd(),on=!!st;
  if(on){const left=Math.max(0,Math.round((st.end-Date.now())/1000));document.getElementById('wnLeft').textContent=`${pad(Math.floor(left/60))}:${pad(left%60)}`;
   document.getElementById('wnOff').hidden=!!st.live||store.get('hr-wn-game')==='1';wb.classList.toggle('prev',!st.live&&store.get('hr-wn-game')!=='1')}};
 document.getElementById('wnOff').addEventListener('click',()=>{store.set('hr-wn-prev',null);wnTick()});
+{const cb=document.getElementById('admClue');if(cb){const on=()=>!!HR.admClueOn?.();cb.textContent=on()?'정답 위치 숨기기':'정답 위치 보기';cb.addEventListener('click',()=>HR.admClue?.(!on()))}}
 document.getElementById('wnPrev').addEventListener('click',()=>{store.set('hr-wn-prev',String(Date.now()+5*60*1000));$('dPanel').close();wnTick()});
 
 
