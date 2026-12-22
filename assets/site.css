@@ -1352,3 +1352,12 @@ html.mirror .case-cfg{bottom:80px}html.mirror .case-now{bottom:134px}
 .case-dir{margin:8px 0 0;font-size:13.5px;font-weight:700;color:#12494A}.case-dir small{display:inline-block;margin-right:6px;padding:1px 7px;border-radius:5px;background:#e3ecea;color:#12494A;font-size:11px}
 .case-q+.case-dir,.case-dir+.case-q{margin-top:8px}
 .case-now .now-dir{margin-top:3px;font-size:12.5px;font-weight:700;color:#12494A}
+/* 수첩에 옮겨 적은 원문 · 이미 적은 줄 */
+.case-ev q.case-qt{display:block;quotes:"“" "”";margin:2px 0 0;font-family:"Noto Serif KR",serif;font-size:13.5px;line-height:1.6;color:#2b2a27}
+.case-ev .case-src{display:block;margin-top:2px;font-size:11.5px;color:#7a7365}
+.case-qb{margin:8px 0 10px;padding:10px 12px;border-left:3px solid #2b8a55;background:#eef5ef;border-radius:0 8px 8px 0}
+.case-qb q{display:block;quotes:"“" "”";font-family:"Noto Serif KR",serif;font-size:14.5px;line-height:1.65;color:#1f2326}.case-qb small{display:block;margin-top:4px;font-size:12px;color:#5f6f63}
+.clue-t.clue-old{background:rgba(43,154,90,.12);border-bottom:2px solid rgba(43,154,90,.55);border-radius:2px;cursor:default}
+.clue-t.clue-old:hover::after{content:"✓ 수첩에 적음";position:absolute;left:0;top:calc(100% + 4px);z-index:30;white-space:nowrap;padding:3px 9px;border-radius:6px;background:#2b7a50;color:#fff;font:700 12px/1.4 "Noto Sans KR",sans-serif;pointer-events:none}
+.rlist li.ghost .clue-old{background:transparent;border-bottom-color:transparent}
+.case-ev ol{list-style:none;padding-left:0}
