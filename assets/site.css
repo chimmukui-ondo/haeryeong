@@ -1439,3 +1439,18 @@ html.case-right .rd-pop{right:auto;left:20px}}
 .sb-opt input:checked+.sb-sw{background:#2f9ea5}.sb-opt input:checked+.sb-sw::after{left:19px;background:#fff}
 .sb-sum{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1);font-size:12.5px;color:#9fb3af}
 .sb-sum span{padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.07);color:#dfe7e5}.sb-sum span.hot{background:rgba(224,72,15,.25);color:#fff}
+
+/* 힌트 담당 공단 유령 말풍선 */
+.gh-say{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px}
+.gh-ic{flex:none;width:52px;display:flex;flex-direction:column;align-items:center;gap:1px}
+.gh-ic svg{display:block;animation:ghBob 3.2s ease-in-out infinite}
+.gh-ic small{font-size:10px;font-weight:700;color:var(--cm);white-space:nowrap}
+.gh-b{position:relative;flex:1;min-width:0;background:#fff;border:1.5px solid #e4dccb;border-radius:12px;padding:8px 11px;color:var(--ci);font-size:13px;line-height:1.6}
+.gh-b::before{content:"";position:absolute;left:-7px;top:16px;width:11px;height:11px;background:#fff;border-left:1.5px solid #e4dccb;border-bottom:1.5px solid #e4dccb;transform:rotate(45deg)}
+.gh-b p{margin:0!important}.gh-b .case-none{color:var(--ci)}
+.gh-say-worry .gh-b{border-color:#cfe3ea}.gh-say-worry .gh-b::before{border-color:#cfe3ea}
+.gh-say-glow .gh-b{background:#fff9e6;border-color:#f0d58a}.gh-say-glow .gh-b::before{background:#fff9e6;border-color:#f0d58a}
+.case-glow{display:inline-flex;align-items:center;gap:6px}.case-glow svg{flex:none}
+@keyframes ghBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.gh-ic svg{animation:none}}
+html.calm .gh-ic svg{animation:none}
