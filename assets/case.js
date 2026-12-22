@@ -692,7 +692,7 @@ HR.caseCall=num=>SIDEON?(HR._mods.more?HR._mods.more.sideCall(num):{who:'연결 
 /* ---------- 나눠 불러오는 코드 (2·3회차 · 보관소 → case-more.js, 결과 카드 → case-card.js, B열 보관함 → case-locker.js) ---------- */
 const S2K='hr-case2',S3K='hr-case3',rdj=k=>{try{return JSON.parse(ls.get(k)||'null')}catch(e){return null}};
 const found2=()=>rdj('hr-case2-end')||{},found3=()=>rdj('hr-case3-end')||{};
-HR._mods=HR._mods||{};const LZ={};const lazy=n=>LZ[n]||(LZ[n]=new Promise((res,rej)=>{if(HR._mods[n])return res(HR._mods[n]);const sc=document.createElement('script');sc.src='assets/case-'+n+'.js?v=2.50';sc.onload=()=>HR._mods[n]?res(HR._mods[n]):rej(new Error('module '+n));sc.onerror=()=>{delete LZ[n];rej(new Error('load '+n))};document.head.appendChild(sc)}));
+HR._mods=HR._mods||{};const LZ={};const lazy=n=>LZ[n]||(LZ[n]=new Promise((res,rej)=>{if(HR._mods[n])return res(HR._mods[n]);const sc=document.createElement('script');sc.src='assets/case-'+n+'.js?v=2.51';sc.onload=()=>HR._mods[n]?res(HR._mods[n]):rej(new Error('module '+n));sc.onerror=()=>{delete LZ[n];rej(new Error('load '+n))};document.head.appendChild(sc)}));
 HR.lazy=lazy;HR.caseLocker=()=>lazy('locker').then(m=>m.open());
 /* ---------- 이상 현상 (누리집 곳곳에 잠깐 나타나는 도래물) ---------- */
 const ANK='hr-case-anom';const anGot=()=>{try{return JSON.parse(ls.get(ANK)||'{}')}catch(e){return {}}};
@@ -752,7 +752,7 @@ function intro(force){const PG=document.body.dataset.page;if(!force&&(S||ls.get(
   b.classList.remove('hi-in');void b.offsetWidth;b.classList.add('hi-in');
   const a=o.querySelector('.hi-acts');a.innerHTML=(k?'<button type="button" class="hi-prev">← 이전</button>':'<span></span>')+(last?(PG==='play'?'<button type="button" class="hi-go">시작 준비하기</button>':`<span class="hi-two"><button type="button" class="hi-look">먼저 누리집 둘러보기</button><a class="hi-go" href="play.html">사건 파일 열기</a></span>`):'<button type="button" class="hi-next">다음 →</button>');
   a.querySelector('.hi-prev')?.addEventListener('click',()=>{k--;draw()});a.querySelector('.hi-next')?.addEventListener('click',()=>{k++;draw()});
-  a.querySelector('.hi-look')?.addEventListener('click',close);const go=a.querySelector('.hi-go');go?.addEventListener('click',()=>{ls.set('hr-intro','1');if(PG==='play'){close();document.querySelector('.cv-mode')?.scrollIntoView({block:'center'})}});
+  a.querySelector('.hi-look')?.addEventListener('click',close);const go=a.querySelector('.hi-go');go?.addEventListener('click',()=>{ls.set('hr-intro','1');if(PG==='play'){close();document.querySelector('.sb-mode,.cv-mode')?.scrollIntoView({block:'center'})}});
   (a.querySelector('.hi-next,.hi-go')).focus()};
  o.querySelector('.hi-skip').addEventListener('click',close);
  o.addEventListener('keydown',e=>{if(e.key==='Escape')close();else if(e.key==='Tab'){const f=[...o.querySelectorAll('button,a')];const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}});
@@ -859,3 +859,7 @@ addEventListener('DOMContentLoaded',()=>{if(SIDEON&&document.body.dataset.page!=
 /* 나눠 불러오는 파일들이 쓰는 공용 창구 */
 HR._k={get S(){return S},ls,SND,esc,fmt,hhmm,T0,MODES,ENDS,found,found2,found3,achieve,achGot,ACH,ANOM,anGot,toast,scare,norm,z,spendT,lazy};
 })();
+/* 시작 화면 수사 설정: 고른 내용 요약 */
+(()=>{const w=document.querySelector('.sb-wrap');if(!w)return;const f=()=>{const m=w.querySelector('input[name=cvMode]:checked');const on=[...w.querySelectorAll('.sb-row')].filter(r=>r.querySelector('input').checked).map(r=>r.querySelector('b').textContent);
+ w.querySelector('.sb-sum').innerHTML='이대로 시작 <span class="hot">'+(m&&m.value==='n'?'신입 · 힌트 12번':'정규 · 힌트 6번')+'</span>'+(on.length?on.map(t=>'<span>'+t+'</span>').join(''):'<span>보조 기능 없음</span>')};
+ w.addEventListener('change',f);addEventListener('load',()=>setTimeout(f,50));f()})();
