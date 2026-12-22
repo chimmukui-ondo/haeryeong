@@ -97,11 +97,12 @@ const info=(t,b)=>{$('infoT').textContent=t;$('infoB').innerHTML=b;$('dInfo').sh
 HR.info=info;
 document.addEventListener('click',e=>{const a=e.target.closest('[data-dummy]');if(a){e.preventDefault();info('외부 사이트 안내',`${esc(a.textContent)} 누리집은 현재 안개로 인해 연결할 수 없습니다.`)}});
 let fsz=+store.get('hr-fs')||100;
-const setFs=v=>{fsz=Math.min(130,Math.max(90,v));document.body.style.fontSize=(15*fsz/100)+'px';store.set('hr-fs',fsz)};
+const setFs=v=>{fsz=Math.min(130,Math.max(90,v));document.body.style.fontSize=(15*fsz/100)+'px';document.documentElement.style.setProperty('--hz',fsz/100);store.set('hr-fs',fsz)};HR.fs={get:()=>fsz,set:v=>setFs(v)};
 setFs(fsz);
 {const mq=matchMedia('(prefers-color-scheme: dark)');const cur=()=>document.documentElement.dataset.theme||(mq.matches?'dark':'light');
  const paint=()=>{const d=cur()==='dark';document.querySelectorAll('.thb').forEach(b=>{b.innerHTML=svg(d?'sun':'moon',16)+'<span>'+(d?'밝은 화면':'어두운 화면')+'</span>';b.setAttribute('aria-label',d?'밝은 화면 보기':'어두운 화면 보기');b.setAttribute('aria-pressed',d)})};
- document.querySelectorAll('.thb').forEach(b=>b.addEventListener('click',()=>{const n=cur()==='dark'?'light':'dark';document.documentElement.dataset.theme=n;store.set('hr-theme',n);paint()}));
+ const setTh=n=>{document.documentElement.dataset.theme=n;store.set('hr-theme',n);paint()};HR.theme={get:cur,set:setTh};
+ document.querySelectorAll('.thb').forEach(b=>b.addEventListener('click',()=>setTh(cur()==='dark'?'light':'dark')));
  mq.addEventListener?.('change',paint);paint()}
 document.querySelectorAll('#fsUp,.fsU').forEach(b=>b.addEventListener('click',()=>setFs(fsz+10)));
 document.querySelectorAll('#fsDn,.fsD').forEach(b=>b.addEventListener('click',()=>setFs(fsz-10)));

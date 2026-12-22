@@ -462,10 +462,17 @@ function cfgOpen(from){document.querySelector('.case-cfgd')?.remove();const o=do
   ['guide','첫 단서 길잡이','처음 하는 사람을 위해 수첩과 메뉴를 짚어 줌. 첫 단서를 풀면 저절로 끝남',()=>ls.get('hr-guide')!=='off',v=>ls.set('hr-guide',v?null:'off')]];
  const st=S||{};o.innerHTML=`<div class="cfg-in"><header><h2 id="cfgT">게임 설정</h2><button type="button" class="cfg-x" aria-label="설정 닫기">×</button></header>
 <div class="cfg-l">${R.map(r=>`<label><input type="checkbox" data-k="${r[0]}"${r[3]()?' checked':''}><span><b>${r[1]}</b><small>${r[2]}</small></span></label>`).join('')}</div>
+<div class="cfg-r"><div class="cfg-row"><span><b>소리 크기</b><small>작은 속삭임과 깜짝 연출의 큰 소리가 함께 바뀝니다</small></span><span class="cfg-vol"><input type="range" min="0" max="100" step="5" id="cfgVol" value="${Math.round(VOL()*100)}" aria-label="소리 크기"><output id="cfgVolO">${Math.round(VOL()*100)}</output><button type="button" class="cfg-try">들어 보기</button></span></div>
+<div class="cfg-row"><span><b>글자 크기</b><small>누리집과 사건 수첩 글자가 함께 커집니다</small></span><span class="cfg-seg" role="group" aria-label="글자 크기">${[90,100,110,120,130].map(v=>`<button type="button" data-fs="${v}" aria-pressed="${(HR.fs?HR.fs.get():100)===v}">${v}%</button>`).join('')}</span></div>
+<div class="cfg-row"><span><b>화면</b><small>누리집 맨 위의 어두운 화면 단추와 같습니다</small></span><span class="cfg-seg" role="group" aria-label="화면 밝기">${[['light','밝은 화면'],['dark','어두운 화면']].map(([k,n])=>`<button type="button" data-th="${k}" aria-pressed="${(HR.theme?HR.theme.get():'light')===k}">${n}</button>`).join('')}</span></div></div>
 <p class="cfg-m">${S&&S.t0?`난이도 <b>${(MODES[st.mode]||MODES.r).name}</b> · 난이도는 진행 중에 바꿀 수 없습니다 (표지에서 처음부터 다시).`:''} 설정은 이 브라우저에 저장되고 바로 적용됩니다.</p>
 <div class="cfg-a"><button type="button" class="cfg-intro">게임 소개 다시 보기</button><button type="button" class="cfg-wipe">모든 기록 지우고 처음부터</button><a href="play.html">사건 파일 표지</a><button type="button" class="cfg-ok">닫기</button></div></div>`;
  document.body.appendChild(o);document.documentElement.classList.add('hi-on');
  o.querySelectorAll('input[data-k]').forEach(c=>c.addEventListener('change',()=>{const r=R.find(x=>x[0]===c.dataset.k);r[4](c.checked);if(r[0]==='guide'&&c.checked&&ls.get('hr-guide')==='done')ls.set('hr-guide',null);dispatchEvent(new Event('hr-cfg'));srSay(`${r[1]} ${c.checked?'켬':'끔'}`)}));
+ {const r=o.querySelector('#cfgVol'),out=o.querySelector('#cfgVolO');r.addEventListener('input',()=>{ls.set('hr-case-vol',r.value);out.textContent=r.value;SND.vol()});r.addEventListener('change',()=>srSay('소리 크기 '+r.value));
+  o.querySelector('.cfg-try').addEventListener('click',()=>{if(!SND.on()){SND.set(true);const c=o.querySelector('input[data-k="snd"]');if(c)c.checked=true;dispatchEvent(new Event('hr-cfg'))}SND.vol();SND.pen();setTimeout(()=>SND.stamp(),420)});
+  o.querySelectorAll('[data-fs]').forEach(b=>b.addEventListener('click',()=>{HR.fs?.set(+b.dataset.fs);o.querySelectorAll('[data-fs]').forEach(x=>x.setAttribute('aria-pressed',x===b));srSay('글자 크기 '+b.dataset.fs+'%')}));
+  o.querySelectorAll('[data-th]').forEach(b=>b.addEventListener('click',()=>{HR.theme?.set(b.dataset.th);o.querySelectorAll('[data-th]').forEach(x=>x.setAttribute('aria-pressed',x===b));srSay(b.textContent)}))}
  const close=()=>{o.remove();document.documentElement.classList.remove('hi-on');(from&&from.isConnected?from:document.getElementById('caseTab'))?.focus();setTimeout(()=>{HR._now?.();HR._gd?.()},50)};
  o.querySelector('.cfg-x').onclick=close;o.querySelector('.cfg-ok').onclick=close;o.addEventListener('click',e=>{if(e.target===o)close()});o.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close()}});
  o.querySelector('.cfg-intro').onclick=()=>{close();setTimeout(()=>intro(true),60)};o.querySelector('.cfg-wipe').onclick=()=>HR.caseWipe();
@@ -570,14 +577,15 @@ function cover(){
 
 
 /* ---------- 소리 (Web Audio로 즉석 합성 · 기본 꺼짐) ---------- */
-const SND=(()=>{let C=null,M=null,NB=null,amb=null;const on=()=>ls.get('hr-case-sound')==='1';
- const init=()=>{if(C)return C;const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;C=new A();M=C.createGain();M.gain.value=.55;M.connect(C.destination);
+const VOL=()=>{const v=+ls.get('hr-case-vol');return ls.get('hr-case-vol')==null||isNaN(v)?.8:Math.min(1,Math.max(0,v/100))};
+const SND=(()=>{let C=null,M=null,NB=null,amb=null;const on=()=>ls.get('hr-case-sound')==='1';const vol=()=>{if(M&&C)M.gain.setTargetAtTime(.55*VOL(),C.currentTime,.05)};
+ const init=()=>{if(C)return C;const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;C=new A();M=C.createGain();M.gain.value=.55*VOL();M.connect(C.destination);
   NB=C.createBuffer(1,C.sampleRate*2,C.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return C};
  const ok=()=>{if(!on())return false;init();if(!C)return false;if(C.state==='suspended')C.resume();return true};
  const env=(g,t,v,a,d)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)};
  const tone=(f,d,type='sine',v=.15,a=.01,w=0,f2)=>{if(!ok())return;const t=C.currentTime+w,o=C.createOscillator(),g=C.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);env(g,t,v,a,d);o.connect(g).connect(M);o.start(t);o.stop(t+a+d+.05)};
  const noise=(d,v=.2,type='bandpass',fr=1000,q=1,w=0,fr2,a=.01)=>{if(!ok())return;const t=C.currentTime+w,src=C.createBufferSource(),f=C.createBiquadFilter(),g=C.createGain();src.buffer=NB;src.loop=true;f.type=type;f.frequency.setValueAtTime(fr,t);if(fr2)f.frequency.exponentialRampToValueAtTime(fr2,t+d);f.Q.value=q;env(g,t,v,a,d);src.connect(f).connect(g).connect(M);src.start(t,Math.random());src.stop(t+a+d+.05)};
- return {on,ok,unlock(){if(on())ok()},
+ return {on,ok,vol,unlock(){if(on())ok()},
   set(v){ls.set('hr-case-sound',v?'1':null);if(v){ok();this.chime();if(this._want)this.bed(this._want)}else{this.amb(false);this.bed(null)}},
   want(k){this._want=k;this.bed(k)},
   beep:d=>tone(880,d/1000,'square',.05,.005),
@@ -672,7 +680,7 @@ HR.caseCall=num=>SIDEON?(HR._mods.more?HR._mods.more.sideCall(num):{who:'연결 
 /* ---------- 나눠 불러오는 코드 (2·3회차 · 보관소 → case-more.js, 결과 카드 → case-card.js, B열 보관함 → case-locker.js) ---------- */
 const S2K='hr-case2',S3K='hr-case3',rdj=k=>{try{return JSON.parse(ls.get(k)||'null')}catch(e){return null}};
 const found2=()=>rdj('hr-case2-end')||{},found3=()=>rdj('hr-case3-end')||{};
-HR._mods=HR._mods||{};const LZ={};const lazy=n=>LZ[n]||(LZ[n]=new Promise((res,rej)=>{if(HR._mods[n])return res(HR._mods[n]);const sc=document.createElement('script');sc.src='assets/case-'+n+'.js?v=2.48';sc.onload=()=>HR._mods[n]?res(HR._mods[n]):rej(new Error('module '+n));sc.onerror=()=>{delete LZ[n];rej(new Error('load '+n))};document.head.appendChild(sc)}));
+HR._mods=HR._mods||{};const LZ={};const lazy=n=>LZ[n]||(LZ[n]=new Promise((res,rej)=>{if(HR._mods[n])return res(HR._mods[n]);const sc=document.createElement('script');sc.src='assets/case-'+n+'.js?v=2.49';sc.onload=()=>HR._mods[n]?res(HR._mods[n]):rej(new Error('module '+n));sc.onerror=()=>{delete LZ[n];rej(new Error('load '+n))};document.head.appendChild(sc)}));
 HR.lazy=lazy;HR.caseLocker=()=>lazy('locker').then(m=>m.open());
 /* ---------- 이상 현상 (누리집 곳곳에 잠깐 나타나는 도래물) ---------- */
 const ANK='hr-case-anom';const anGot=()=>{try{return JSON.parse(ls.get(ANK)||'{}')}catch(e){return {}}};
