@@ -1378,3 +1378,16 @@ html.mirror .case-cfg{bottom:80px}html.mirror .case-now{bottom:134px}
 .cfg-seg{display:flex;gap:4px;flex-wrap:nowrap;justify-content:flex-end;flex:none}.cfg-seg button{padding:5px 8px}.cfg-row>span:first-child{flex:1;min-width:0}.cfg-seg button[aria-pressed="true"]{background:#12494A;border-color:#12494A;color:#fff}
 /* 사건 수첩 · 지금 할 일도 글자 크기를 따름 */
 .case-body,.case-now>*{zoom:var(--hz,1)}
+
+/* 설정: 남은 시간 숨기기 · 찾기 표시 줄이기 · 수첩 오른쪽 · 한 번에 바꾸기 */
+html.no-left .case-clock span{display:none}
+html.clue-hard .clue-t:not(.clue-got):not(.clue-glow):hover,html.clue-hard .clue-t:not(.clue-got):not(.clue-glow):focus-visible{background:transparent;text-decoration:none;cursor:text}
+html.clue-hard .clue-t:not(.clue-got)::after{content:none}
+@media(min-width:761px){
+html.case-right .case-tab,html.case-right .case-panel,html.case-right .case-now{left:auto;right:16px}
+html.case-right .totop{right:auto;left:16px}
+html.case-right .rd-pop{right:auto;left:20px}}
+.cfg-p{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:12px 0 0;padding-top:12px;border-top:1px solid #e4dccb}
+.cfg-p span{font-weight:700;font-size:13px;margin-right:auto}
+.cfg-p button{padding:6px 12px;border-radius:7px;border:1px solid #12494A;background:#fff;color:#12494A;font-size:12.5px;font-weight:700}
+.cfg-p button:hover{background:#12494A;color:#fff}
