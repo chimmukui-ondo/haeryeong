@@ -1460,3 +1460,14 @@ html.calm .gh-ic svg{animation:none}
 .gd-row{display:flex;gap:10px;align-items:flex-start}
 .gd-gh{flex:none;padding-top:2px}.gd-gh svg{display:block;animation:ghBob 3.2s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.gd-gh svg{animation:none}}
+
+/* 시작 화면 용어 풀이: 소복이가 설명 */
+.sb-help summary::before{content:none}
+.sbh-gh{display:inline-grid;place-items:center;width:26px;height:22px}.sbh-gh svg{display:block}
+.sbh-hi{display:flex;gap:12px;align-items:flex-start;margin:2px 14px 12px}
+.sbh-big{flex:none;display:flex;flex-direction:column;align-items:center;gap:1px}.sbh-big svg{display:block;animation:ghBob 3.2s ease-in-out infinite}
+.sbh-big small{font-size:10.5px;font-weight:700;color:#9fe3e8}
+.sbh-hi p{position:relative;flex:1;margin:4px 0 0;padding:9px 12px;border-radius:12px;background:#fbf8f1;color:#1f2326;font-size:13px;line-height:1.6}
+.sbh-hi p::before{content:"";position:absolute;left:-6px;top:14px;width:11px;height:11px;background:#fbf8f1;transform:rotate(45deg)}
+.sbh-hi p b{color:#b8390b}
+@media(prefers-reduced-motion:reduce){.sbh-big svg{animation:none}}
