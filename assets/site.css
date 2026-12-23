@@ -1454,3 +1454,9 @@ html.case-right .rd-pop{right:auto;left:20px}}
 @keyframes ghBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @media(prefers-reduced-motion:reduce){.gh-ic svg{animation:none}}
 html.calm .gh-ic svg{animation:none}
+
+/* 길잡이: 소복이가 안내 */
+.gd{width:min(340px,calc(100vw - 20px))}
+.gd-row{display:flex;gap:10px;align-items:flex-start}
+.gd-gh{flex:none;padding-top:2px}.gd-gh svg{display:block;animation:ghBob 3.2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.gd-gh svg{animation:none}}

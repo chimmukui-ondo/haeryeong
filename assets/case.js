@@ -409,17 +409,17 @@ ${just?`<p class="case-stamp" role="status">${S.qt&&S.qt[i]?'기록':'확인'}</
  const gdShow=(target,k,title,text,btn,onBtn,pos)=>{if(gdEl&&gdEl.dataset.k===String(k)&&gdTarget===target)return;gdClose();gdTarget=target;
   gdRing=document.createElement('div');gdRing.className='gd-ring';gdRing.setAttribute('aria-hidden','true');
   gdEl=document.createElement('div');gdEl.className='gd';gdEl.dataset.k=k;gdEl.dataset.pos=pos||'auto';gdEl.setAttribute('role','status');gdEl.setAttribute('aria-live','polite');
-  gdEl.innerHTML=`<p class="gd-k">길잡이 · ${k} / 5</p><b>${title}</b><p>${text}</p><div class="gd-a">${btn?`<button type="button" class="gd-go">${btn}</button>`:''}<button type="button" class="gd-off">길잡이 끄기</button></div>`;
+  gdEl.innerHTML=`<div class="gd-row"><span class="gd-gh">${GHOST(k===5?'glow':'base',48)}</span><div><p class="gd-k">소복이의 길잡이 · ${k} / 5</p><b>${title}</b><p>${text}</p></div></div><div class="gd-a">${btn?`<button type="button" class="gd-go">${btn}</button>`:''}<button type="button" class="gd-off">길잡이 끄기</button></div>`;
   document.body.append(gdRing,gdEl);gdEl.querySelector('.gd-off').onclick=()=>{ls.set('hr-guide','off');gdClose()};if(btn)gdEl.querySelector('.gd-go').onclick=onBtn;gdPlace()};
  function gdRun(){if(GOFF()||ls.get('hr-guide')==='done'||!S||S.end||ENC||document.querySelector('.case-inter,.hr-intro')){gdClose();return}
   const g=S.gd||0,PG=document.body.dataset.page;
   if(S.solved.length>1||S.step>1||(S.step===1&&!S.solved.includes(0))){ls.set('hr-guide','done');gdClose();return}
-  if(S.solved.includes(0)){const nx=body.querySelector('.case-next');if(!pan.hidden&&gdVis(nx))gdShow(nx,5,'확인 도장을 받았어요','이제 다음 단서로 넘어가세요. 막히면 수첩의 "힌트 보기"를 쓸 수 있어요. 힌트는 물때를 하나씩 씁니다.','길잡이 끝내기',()=>{ls.set('hr-guide','done');gdClose()},'side');else gdClose();return}
-  if(g<1){if(pan.hidden)gdShow(tab,1,'여기가 사건 수첩이에요','지금 풀어야 할 단서가 적혀 있어요. 눌러서 열어 보세요.');else{S.gd=1;save();gdRun()}return}
-  if(g<2){const q=body.querySelector('.case-card');if(!pan.hidden&&gdVis(q))gdShow(q,2,'단서는 "무엇을" 찾을지만 알려 줘요','어디에 있는지는 알려 주지 않아요. 공단 누리집의 메뉴와 게시판을 직접 뒤져서 찾아야 해요.','어디부터 볼까요?',()=>{S.gd=2;save();setOpen(false)},'side');else if(pan.hidden)gdShow(tab,1,'여기가 사건 수첩이에요','지금 풀어야 할 단서가 적혀 있어요. 눌러서 열어 보세요.');return}
-  if(PG==='notice'){if(g<3){S.gd=3;save()}const b=document.querySelector('.cnt section:not([hidden]) .tw')||document.querySelector('.cnt section:not([hidden])');if(g<4&&pan.hidden&&gdVis(b)&&!/post-/.test(location.hash))gdShow(b,4,'게시판이에요','제목을 눌러 글을 열고, 끝까지 읽어 보세요. 찾는 기록이 보이면 그 문장에 마우스를 올려 ✎ 수첩에 적기를 누르면 돼요.','알겠어요',()=>{S.gd=4;save();gdClose()});else gdClose();return}
+  if(S.solved.includes(0)){const nx=body.querySelector('.case-next');if(!pan.hidden&&gdVis(nx))gdShow(nx,5,'확인 도장을 받았어요!','잘했어요, 신입님! 이제 다음 단서로 넘어가요. 막히면 수첩의 "힌트 보기"를 눌러요. 그럼 제가 와서 알려 줄게요. 힌트는 물때를 하나씩 써요.','길잡이 끝내기',()=>{ls.set('hr-guide','done');gdClose()},'side');else gdClose();return}
+  if(g<1){if(pan.hidden)gdShow(tab,1,'여기가 사건 수첩이에요','안녕하세요, 신입님! 공단 마스코트 소복이예요. 여기 사건 수첩에 지금 풀어야 할 단서가 적혀 있어요. 눌러서 열어 봐요!');else{S.gd=1;save();gdRun()}return}
+  if(g<2){const q=body.querySelector('.case-card');if(!pan.hidden&&gdVis(q))gdShow(q,2,'단서는 "무엇을" 찾을지만 알려 줘요','어디에 있는지는 안 알려 줘요. 공단 누리집의 메뉴랑 게시판을 직접 뒤져서 찾아야 해요. 제가 옆에서 같이 갈게요!','어디부터 볼까요?',()=>{S.gd=2;save();setOpen(false)},'side');else if(pan.hidden)gdShow(tab,1,'여기가 사건 수첩이에요','안녕하세요, 신입님! 공단 마스코트 소복이예요. 여기 사건 수첩에 지금 풀어야 할 단서가 적혀 있어요. 눌러서 열어 봐요!');return}
+  if(PG==='notice'){if(g<3){S.gd=3;save()}const b=document.querySelector('.cnt section:not([hidden]) .tw')||document.querySelector('.cnt section:not([hidden])');if(g<4&&pan.hidden&&gdVis(b)&&!/post-/.test(location.hash))gdShow(b,4,'게시판이에요','제목을 눌러 글을 열고, 끝까지 읽어 봐요. 찾는 기록이 보이면 그 문장에 마우스를 올려 ✎ 수첩에 적기를 누르면 돼요. 천천히 해도 괜찮아요.','알겠어요',()=>{S.gd=4;save();gdClose()});else gdClose();return}
   if(g<3&&pan.hidden){const desk=[...document.querySelectorAll('#gnb .menu a')].find(a=>a.textContent.trim()==='알림마당');const t=gdVis(desk)?desk:document.getElementById('drOpen');
-   if(gdVis(t))gdShow(t,3,t===desk?'"알림마당"을 열어 보세요':'메뉴를 열어 "알림마당"으로',t===desk?'공단이 시민에게 알리는 글이 모여 있는 곳이에요. 첫 단서는 여기서부터 찾아보세요.':'메뉴 버튼을 눌러 "알림마당"을 찾아보세요. 공단이 시민에게 알리는 글이 모여 있어요.');return}
+   if(gdVis(t))gdShow(t,3,t===desk?'"알림마당"을 열어 봐요':'메뉴를 열어 "알림마당"으로',t===desk?'공단이 시민에게 알리는 글이 모여 있는 곳이에요. 첫 단서는 여기서부터 찾아봐요!':'메뉴 버튼을 눌러 "알림마당"을 찾아봐요. 공단이 시민에게 알리는 글이 모여 있어요.');return}
   gdClose()}
  addEventListener('hashchange',()=>setTimeout(gdRun,120));addEventListener('resize',()=>setTimeout(gdRun,120));HR._gd=gdRun;
  HR.caseRedraw=()=>{if(!pan.hidden)draw();else{const L=left();tab.querySelector('small').textContent=S.end?'사건 파일 34-0333':NOLEFT()?'수사 중':`출근까지 ${lefts()}`}};
@@ -703,7 +703,7 @@ HR.caseCall=num=>SIDEON?(HR._mods.more?HR._mods.more.sideCall(num):{who:'연결 
 /* ---------- 나눠 불러오는 코드 (2·3회차 · 보관소 → case-more.js, 결과 카드 → case-card.js, B열 보관함 → case-locker.js) ---------- */
 const S2K='hr-case2',S3K='hr-case3',rdj=k=>{try{return JSON.parse(ls.get(k)||'null')}catch(e){return null}};
 const found2=()=>rdj('hr-case2-end')||{},found3=()=>rdj('hr-case3-end')||{};
-HR._mods=HR._mods||{};const LZ={};const lazy=n=>LZ[n]||(LZ[n]=new Promise((res,rej)=>{if(HR._mods[n])return res(HR._mods[n]);const sc=document.createElement('script');sc.src='assets/case-'+n+'.js?v=2.54';sc.onload=()=>HR._mods[n]?res(HR._mods[n]):rej(new Error('module '+n));sc.onerror=()=>{delete LZ[n];rej(new Error('load '+n))};document.head.appendChild(sc)}));
+HR._mods=HR._mods||{};const LZ={};const lazy=n=>LZ[n]||(LZ[n]=new Promise((res,rej)=>{if(HR._mods[n])return res(HR._mods[n]);const sc=document.createElement('script');sc.src='assets/case-'+n+'.js?v=2.55';sc.onload=()=>HR._mods[n]?res(HR._mods[n]):rej(new Error('module '+n));sc.onerror=()=>{delete LZ[n];rej(new Error('load '+n))};document.head.appendChild(sc)}));
 HR.lazy=lazy;HR.caseLocker=()=>lazy('locker').then(m=>m.open());
 /* ---------- 이상 현상 (누리집 곳곳에 잠깐 나타나는 도래물) ---------- */
 const ANK='hr-case-anom';const anGot=()=>{try{return JSON.parse(ls.get(ANK)||'{}')}catch(e){return {}}};
