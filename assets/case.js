@@ -47,7 +47,7 @@ const GHOST=(face,sz)=>{const I='#2A2A2A',body=face==='glow'?'#FFF3C4':'#FFFFFF'
  else{s+=`<ellipse cx="92" cy="134" rx="6" ry="7.5" fill="${I}"/><ellipse cx="134" cy="134" rx="6" ry="7.5" fill="${I}"/>`;
   s+=face==='worry'?`<path d="M82 118l14-4M144 118l-14-4" stroke="${I}" stroke-width="5" stroke-linecap="round"/><path d="M105 151q4-5 8 0t8 0" fill="none" stroke="${I}" stroke-width="5" stroke-linecap="round"/><path d="M168 92c5 9 8 13 8 17a8 8 0 0 1-16 0c0-4 3-8 8-17z" fill="#EAF8FB" stroke="#5FB6C8" stroke-width="3"/>`:`<path d="M104 146q4.5 6 9 0q4.5 6 9 0" fill="none" stroke="${I}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`}
  return s+'</svg>'};
-const GSAY=(face,html)=>`<div class="gh-say gh-say-${face}"><span class="gh-ic">${GHOST(face,46)}<small>공단 유령</small></span><div class="gh-b">${html}</div></div>`;
+const GSAY=(face,html)=>`<div class="gh-say gh-say-${face}"><span class="gh-ic">${GHOST(face,46)}<small>소복이</small></span><div class="gh-b">${html}</div></div>`;
 HR.ghost=GHOST;HR.ghostSay=GSAY;
 const NOLEFT=()=>ls.get('hr-case-noleft')==='1',HARD=()=>ls.get('hr-case-hard')==='1';HR.caseHard=HARD;
 const applyPrefs=()=>{const d=document.documentElement.classList;d.toggle('no-left',NOLEFT());d.toggle('clue-hard',ls.get('hr-case-hard')==='1');d.toggle('case-right',ls.get('hr-case-right')==='1')};applyPrefs();
@@ -703,7 +703,7 @@ HR.caseCall=num=>SIDEON?(HR._mods.more?HR._mods.more.sideCall(num):{who:'연결 
 /* ---------- 나눠 불러오는 코드 (2·3회차 · 보관소 → case-more.js, 결과 카드 → case-card.js, B열 보관함 → case-locker.js) ---------- */
 const S2K='hr-case2',S3K='hr-case3',rdj=k=>{try{return JSON.parse(ls.get(k)||'null')}catch(e){return null}};
 const found2=()=>rdj('hr-case2-end')||{},found3=()=>rdj('hr-case3-end')||{};
-HR._mods=HR._mods||{};const LZ={};const lazy=n=>LZ[n]||(LZ[n]=new Promise((res,rej)=>{if(HR._mods[n])return res(HR._mods[n]);const sc=document.createElement('script');sc.src='assets/case-'+n+'.js?v=2.52';sc.onload=()=>HR._mods[n]?res(HR._mods[n]):rej(new Error('module '+n));sc.onerror=()=>{delete LZ[n];rej(new Error('load '+n))};document.head.appendChild(sc)}));
+HR._mods=HR._mods||{};const LZ={};const lazy=n=>LZ[n]||(LZ[n]=new Promise((res,rej)=>{if(HR._mods[n])return res(HR._mods[n]);const sc=document.createElement('script');sc.src='assets/case-'+n+'.js?v=2.53';sc.onload=()=>HR._mods[n]?res(HR._mods[n]):rej(new Error('module '+n));sc.onerror=()=>{delete LZ[n];rej(new Error('load '+n))};document.head.appendChild(sc)}));
 HR.lazy=lazy;HR.caseLocker=()=>lazy('locker').then(m=>m.open());
 /* ---------- 이상 현상 (누리집 곳곳에 잠깐 나타나는 도래물) ---------- */
 const ANK='hr-case-anom';const anGot=()=>{try{return JSON.parse(ls.get(ANK)||'{}')}catch(e){return {}}};
