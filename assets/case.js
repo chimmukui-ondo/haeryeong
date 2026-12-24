@@ -70,6 +70,22 @@ const OFACE={base:'other',proud:'other',glow:'other',surprise:'other',think:'oth
 const fmtH=t=>esc(t).replace(/~~(.+?)~~/g,'<s class="gh-x">$1</s>').replace(/\[\[(.+?)\]\]/g,'<span class="gh-r">$1</span>').replace(/\^\^(.+?)\^\^/g,'<span class="gh-j">$1</span>');
 const GSAY=(face,html)=>{const m=GMIR();const f=m?(OFACE[face]||'other'):face;return `<div class="gh-say gh-say-${f}${m?' gh-other':''}"><span class="gh-ic">${GHOST(f,46)}<small>${m?'이복소':'소복이'}</small></span><div class="gh-b">${html}</div></div>`};
 HR.ghost=GHOST;HR.ghostSay=GSAY;HR.fmtH=fmtH;HR.isMir=GMIR;
+/* 소복이 눌러 보기: 어디서든 소복이를 누르면 잠깐 표정이 바뀌고 한마디. 연달아 누르면 시무룩, 저쪽에서는 이복소가 섬뜩하게 */
+{const POKE=[['surprise','앗! 간지러워요'],['proud','헤헤, 불렀어요?'],['glow','반가워요, 신입님!'],['think','음? 저 여기 있어요'],['scared','깜짝이야!']];
+ const TIRED=[['worry','어… 왜 자꾸 눌러요?'],['sad','그만 눌러요… 힝'],['scared','으앗, 무서워요!']];
+ const OTHER=[['other','만지지 마.'],['other2','한 번 더 누르면…'],['other','[[이름을 알려 주면 그만할게.]]'],['other2','~~괜찮아~~ 안 괜찮아.']];
+ let n=0,lastT=0;
+ document.addEventListener('click',e=>{const box=e.target.closest&&e.target.closest('.gh-ic,.gd-gh,.sbh-big,.sbh-gh,.msc-big,.msc-f figure,.cc-say,.msc-key');if(!box)return;
+  const svg=box.querySelector('svg.gh-svg');if(!svg||box.dataset.poking)return;
+  const now=Date.now();n=now-lastT<2500?n+1:0;lastT=now;
+  const mir=GMIR()||!!box.closest('.msc-mir');
+  const curF=(svg.getAttribute('class')||'').replace(/.*gh-/,'');const pool=POKE.filter(x=>x[0]!==curF);const pick=mir?OTHER[n%OTHER.length]:n>=4?TIRED[Math.min(n-4,TIRED.length-1)]:pool[Math.floor(Math.random()*pool.length)];
+  const sz=+svg.getAttribute('width')||46;const keep=svg.outerHTML;box.dataset.poking='1';
+  svg.outerHTML=GHOST(pick[0],sz);const nw=box.querySelector('svg.gh-svg');nw&&nw.classList.add('gh-poke');
+  const say=document.createElement('span');say.className='gh-pop'+(mir?' gh-pop-o':'');say.innerHTML=fmtH(pick[1]);say.setAttribute('role','status');
+  if(getComputedStyle(box).position==='static')box.style.position='relative';box.appendChild(say);
+  try{const SN=HR._k&&HR._k.SND;if(SN&&SN.on())(mir?SN.wrong||SN.pen:SN.pen||SN.chime).call(SN)}catch(x){}
+  setTimeout(()=>{const cur=box.querySelector('svg.gh-svg');if(cur)cur.outerHTML=keep;say.remove();delete box.dataset.poking},1400)});}
 const NOLEFT=()=>ls.get('hr-case-noleft')==='1',HARD=()=>ls.get('hr-case-hard')==='1';HR.caseHard=HARD;
 const applyPrefs=()=>{const d=document.documentElement.classList;d.toggle('no-left',NOLEFT());d.toggle('clue-hard',ls.get('hr-case-hard')==='1');d.toggle('case-right',ls.get('hr-case-right')==='1')};applyPrefs();
 let S=(()=>{try{return JSON.parse(ls.get(KEY)||'null')}catch(e){return null}})();
@@ -760,7 +776,7 @@ HR.caseCall=num=>SIDEON?(HR._mods.more?HR._mods.more.sideCall(num):{who:'연결 
 /* ---------- 나눠 불러오는 코드 (2·3회차 · 보관소 → case-more.js, 결과 카드 → case-card.js, B열 보관함 → case-locker.js) ---------- */
 const S2K='hr-case2',S3K='hr-case3',rdj=k=>{try{return JSON.parse(ls.get(k)||'null')}catch(e){return null}};
 const found2=()=>rdj('hr-case2-end')||{},found3=()=>rdj('hr-case3-end')||{};
-HR._mods=HR._mods||{};const LZ={};const lazy=n=>LZ[n]||(LZ[n]=new Promise((res,rej)=>{if(HR._mods[n])return res(HR._mods[n]);const sc=document.createElement('script');sc.src='assets/case-'+n+'.js?v=2.60';sc.onload=()=>HR._mods[n]?res(HR._mods[n]):rej(new Error('module '+n));sc.onerror=()=>{delete LZ[n];rej(new Error('load '+n))};document.head.appendChild(sc)}));
+HR._mods=HR._mods||{};const LZ={};const lazy=n=>LZ[n]||(LZ[n]=new Promise((res,rej)=>{if(HR._mods[n])return res(HR._mods[n]);const sc=document.createElement('script');sc.src='assets/case-'+n+'.js?v=2.61';sc.onload=()=>HR._mods[n]?res(HR._mods[n]):rej(new Error('module '+n));sc.onerror=()=>{delete LZ[n];rej(new Error('load '+n))};document.head.appendChild(sc)}));
 HR.lazy=lazy;HR.caseLocker=()=>lazy('locker').then(m=>m.open());
 /* ---------- 이상 현상 (누리집 곳곳에 잠깐 나타나는 도래물) ---------- */
 const ANK='hr-case-anom';const anGot=()=>{try{return JSON.parse(ls.get(ANK)||'{}')}catch(e){return {}}};

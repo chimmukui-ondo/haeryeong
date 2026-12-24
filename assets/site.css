@@ -1559,3 +1559,12 @@ html.calm .gh-j,html.calm .gh-other .gh-ic svg{animation:none}
 .cc-tab:focus-visible{outline:3px solid #ffb38a;outline-offset:1px}
 .cc-pane{display:none;flex-direction:column;gap:6px}.cc-pane.on{display:flex}.cc-pane>h3{margin:2px 0 6px;font-size:18px;color:#fff}.cc-pane>p.cc-pd{margin:-4px 0 8px;font-size:12.5px;color:#9fb3af}
 .cc .gh-r{color:#ff5a68;font-weight:700}.cc .gh-x{color:#9f8a8e}
+
+/* 소복이 눌러 보기 */
+.gh-ic svg,.gd-gh svg,.sbh-big svg,.sbh-gh svg,.msc-big svg,.msc-f figure svg,.cc-say svg,.msc-key svg{cursor:pointer}
+.gh-poke{animation:ghPoke .45s cubic-bezier(.3,1.6,.5,1)!important}
+@keyframes ghPoke{0%{transform:scale(1)}30%{transform:scale(1.18,.86) translateY(2px)}60%{transform:scale(.92,1.1) translateY(-6px)}100%{transform:none}}
+.gh-pop{position:absolute;left:50%;bottom:calc(100% + 4px);transform:translateX(-50%);z-index:5;white-space:nowrap;padding:4px 10px;border-radius:99px;background:#12494A;color:#fff;font:700 12px/1.4 "Noto Sans KR",sans-serif;box-shadow:0 6px 16px rgba(0,0,0,.25);pointer-events:none;animation:ghPop .2s ease-out}
+.gh-pop-o{background:#2a0f13;color:#ffb3ba;border:1px solid #5a2a30}.gh-pop .gh-r{color:#ff5a68}.gh-pop .gh-x{color:#b9a3a7}
+@keyframes ghPop{from{opacity:0;transform:translate(-50%,4px)}to{opacity:1;transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.gh-poke,.gh-pop{animation:none!important}}
