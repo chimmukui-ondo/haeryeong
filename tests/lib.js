@@ -15,6 +15,7 @@ async function findClue(p,B,k,tick){const w=ms=>tick?p.clock.runFor(ms):p.waitFo
  /* 사람처럼 잠깐 쉬었다가 넘어감 (방금 한 저장이 반영되도록) */await w(500);await p.goto('about:blank');await p.goto(B+(f.p==='*'?'index':f.p)+'.html'+(f.h?'#'+f.h:''));await w(1300);
  if(k===4){await p.evaluate(()=>{const b=[...document.querySelectorAll('[data-doc]')].find(x=>x.closest('tr,li,div').textContent.includes('유실물 관리 규정'));b&&b.click()});await w(700)}
  if(k===17){await p.selectOption('#cType','아는 사람이 조금 달라졌어요');await p.fill('#cPlace','등대');await p.fill('#cText','1991');await p.click('#cf button');await w(700)}
+ /* 느린 컴퓨터에서는 답장 · 문서가 늦게 뜰 수 있어 최대 4초 기다림 */if(!tick)await p.locator('.clue-t:not(.clue-got)').first().waitFor({state:'attached',timeout:4000}).catch(()=>{});
  const n=await p.locator('.clue-t:not(.clue-got)').count();if(!n)return false;
  await p.locator('.clue-t:not(.clue-got)').first().evaluate(e=>e.click());await w(500);
  return p.evaluate(k=>JSON.parse(localStorage.getItem('hr-case')).solved.includes(k),k)}

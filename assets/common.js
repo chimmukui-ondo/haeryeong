@@ -399,6 +399,22 @@ VIEWS.about={
 <div class="row">${HR.DEPTS.map(d=>`<div><b>${d[1]}</b><ul>${d[3].map(t=>`<li>${t}</li>`).join('')}</ul></div>`).join('')}</div></div>
 <h4>부서별 업무</h4><div class="tw"><table class="stack"><thead><tr><th style="width:110px">부서</th><th>주요 업무</th><th style="width:150px">위치</th></tr></thead><tbody>
 ${HR.DEPTS.map((d,i)=>`<tr><td data-l="부서"><b>${d[1]}</b></td><td data-l="주요 업무" style="text-align:left">${d[2]}</td><td data-l="위치">${['관측동 3층','관측동 1층','해령 등대','관측동 1층 민원실','관측동 2층'][i]}</td></tr>`).join('')}</tbody></table></div>`},
+ mascot:function MSC(el){const G=HR.ghost||(()=>''),mir=document.documentElement.classList.contains('mirror');el._m=mir;if(!el._mo){el._mo=new MutationObserver(()=>{if(el.isConnected&&document.documentElement.classList.contains('mirror')!==el._m)MSC(el)});el._mo.observe(document.documentElement,{attributes:true,attributeFilter:['class']})}
+  const P=mir?[['이름','이복소 <small>(소복이라고 부르지 마)</small>'],['정체','저쪽 공단의 마스코트. 이쪽 소복이와 <s>같은</s> 다른 유령'],['생일','■월 ■일. 너도 곧 잊을 거야'],['키','손바닥 두 개. 밤이 안 와서 더 안 자라'],['좋아하는 것','신입님 이름 · 첫 글자 · 첫 글자 · 첫 ㄱ'],['싫어하는 것','소복이 · 아침 · 이름을 바르게 부르는 것'],['특기','길 잃은 사람에게 <b class="msc-r">다른 길</b> 알려 주기'],['근무지','역해령 관측동 1층 민원실 창가 (거울 쪽)'],['말버릇','"대답해." "아니, 대답하지 마."']]
+   :[['이름','소복이'],['정체','공단 관측동에 사는 유령 <small>(본인은 "안개 요정"이라고 주장)</small>'],['생일','3월 3일'],['키','손바닥 두 개'],['좋아하는 것','따뜻한 보리차 · 회수 일지 정리 · 신입 직원'],['싫어하는 것','백야 · 거울 · 이름을 거꾸로 부르는 것'],['특기','길 잃은 시민에게 길 알려 주기 · 들키지 않게 숨기'],['근무지','관측동 1층 민원실 창가'],['말버릇','"~해 봐요!" "제가 알려 줄게요."']];
+  const F=mir?[['other','웃음'],['other2','침묵'],['other','대답해'],['other2','대답하지 마']]:[['base','기본'],['proud','뿌듯'],['think','생각 중'],['surprise','놀람'],['worry','걱정'],['sad','시무룩'],['scared','무서움'],['glow','빛남']];
+  el.innerHTML=`<div class="msc${mir?' msc-mir':''}">
+<div class="msc-hero"><div class="msc-big">${G(mir?'other':'proud',220)}</div><div><p class="msc-k">${mir?'역해령 안개관리공단 공식 마스코트':'해령시 안개관리공단 공식 마스코트'}</p><h3>${mir?'이복소':'소복이'}</h3>
+<p class="msc-lead">${mir?'안녕. 여긴 내 쪽이야. 이쪽 이름은 거꾸로 불러. <span class="msc-r">이복소. 이복소. 이복소.</span> 세 번 부르면 내가 대답해.':'안녕하세요! 해령시 안개관리공단 마스코트 <b>소복이</b>예요. 안개 낀 밤에 길을 잃으면 저를 찾아 주세요. 제가 길을 알려 줄게요.'}</p>
+<p class="msc-badge">${mir?'2026 역해령 공공기관 마스코트 선호도 <b>1위</b> · 응답자 1명':'2026 해령시 공공기관 마스코트 선호도 <b>1위</b>'}</p></div></div>
+<h4>프로필</h4><div class="tw"><table class="msc-p"><tbody>${P.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</tbody></table></div>
+<h4>이름의 뜻</h4><p>${mir?'소복을 거꾸로 입으면 저쪽으로 가는 옷이 된대. <s>몰랐지?</s> 알았잖아.':'흰 <b>소복</b>을 입은 유령, 그리고 눈이 <b>소복소복</b> 쌓인 모양을 함께 담았습니다. 2025년 시민 이름 공모에서 1,288건 중 뽑혔습니다.'}</p>
+<h4>표정 모음</h4><div class="msc-f">${F.map(f=>`<figure>${G(f[0],96)}<figcaption>${f[1]}</figcaption></figure>`).join('')}</div>
+<h4>${mir?'이복소':'소복이'} 굿즈</h4><div class="msc-g">
+<div class="msc-gi"><div class="msc-key"><i></i>${G(mir?'other2':'base',84)}</div><b>반사 키링</b><p>${mir?'어두운 데서 빛나. 너를 비추려고.':'밤길에 빛을 반사해요. 걷기 대회 참가자 기념품(알림마당 › 행사 안내).'}</p></div>
+<div class="msc-gi"><div class="msc-sign"><span>${G(mir?'other':'surprise',56)}</span><em>${mir?'거울을 보세요':'거울을 보지 마세요'}</em></div><b>안내판 스티커</b><p>${mir?'이쪽 수칙은 반대로 읽어.':'공단 안내판 귀퉁이에 붙이는 스티커예요. 안개 낀 날에도 잘 보이게 큼직하게!'}</p></div>
+<div class="msc-gi"><div class="msc-cup">${G(mir?'other2':'glow',64)}<span>${mir?'찬물':'보리차'}</span></div><b>보온 컵</b><p>${mir?'여긴 밤이 없어서 식지도 않아.':'야간 상황실 직원 전용. 소복이가 제일 좋아하는 보리차와 함께.'}</p></div></div>
+<p class="msc-note">${mir?'※ 이쪽 소복이를 만나면 안부 전해 줘. <span class="msc-r">아니, 전하지 마.</span>':'※ 소복이의 이름을 거꾸로 부르지 마십시오. (민원과)'}</p></div>`},
  staff:el=>{const depts=[...new Set(HR.DIR.map(d=>d[0]))];
   el.innerHTML=`<p class="lead">부서별 담당자와 연락처입니다. 대표전화 1588-0333으로 거신 뒤 내선 번호를 누르시면 연결됩니다.</p>
 <div class="bsrch"><span class="cnt2" id="dc"></span><form id="df"><select id="dd" aria-label="부서"><option value="">전체 부서</option>${depts.map(d=>`<option>${d}</option>`).join('')}</select><input id="dq" type="search" placeholder="이름 또는 업무" aria-label="검색어"><button class="btn pr sm" type="submit">검색</button></form></div>

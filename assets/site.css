@@ -1502,3 +1502,32 @@ html.gh-nudging .case-now{display:none}
 @media(prefers-reduced-motion:reduce){.gh-other .gh-ic svg,.gh-j{animation:none}}
 html.calm .gh-j,html.calm .gh-other .gh-ic svg{animation:none}
 .gh-nudge.gh-mir{background:#140e10;border-color:#5a2a30}
+
+/* 기관소개 › 공단 마스코트 */
+.msc h4{margin:34px 0 12px}
+.msc-hero{display:flex;gap:28px;align-items:center;padding:26px 30px;border-radius:20px;background:linear-gradient(135deg,#eaf5f4,#fbf8f1);border:1px solid #d9e7e5}
+.msc-big{flex:none}.msc-big svg{display:block;animation:ghBob 3.2s ease-in-out infinite}
+.msc-k{margin:0;font-size:13px;font-weight:700;color:#c63a0b}
+.msc-hero h3{margin:2px 0 8px;font-size:40px;letter-spacing:.02em}
+.msc-lead{margin:0 0 12px;font-size:16px;line-height:1.75}
+.msc-badge{display:inline-block;margin:0;padding:5px 12px;border-radius:99px;background:#12494A;color:#fff;font-size:13px}.msc-badge b{color:#ffcf7a}
+.msc-p th{width:130px;text-align:left;background:#f3f6f6;white-space:nowrap}.msc-p td{text-align:left}.msc-p small{color:#6b7478}
+.msc-f{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px}
+.msc-f figure{margin:0;padding:10px 6px 8px;border-radius:14px;background:#fbf8f1;border:1px solid #ece4d3;text-align:center}
+.msc-f svg{display:block;margin:0 auto}.msc-f figcaption{font-size:13px;font-weight:700;color:#4b5459}
+.msc-g{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.msc-gi{padding:16px;border-radius:16px;border:1px solid #e3e7ea;background:#fff}.msc-gi b{display:block;margin-top:10px}.msc-gi p{margin:4px 0 0;font-size:13.5px;color:#5b646a}
+.msc-key{position:relative;width:120px;height:120px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#dff0ef);border:4px solid #c9d6d8;display:grid;place-items:center;box-shadow:inset 0 0 0 6px rgba(255,255,255,.7)}
+.msc-key i{position:absolute;top:-22px;left:50%;width:26px;height:26px;margin-left:-13px;border-radius:50%;border:4px solid #a9b4b8;border-bottom-color:transparent}
+.msc-sign{width:150px;height:120px;margin:0 auto;border-radius:10px;background:#1f6b4f;border:4px solid #fff;outline:2px solid #1f6b4f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff}
+.msc-sign span{background:#fff;border-radius:50%;padding:2px}.msc-sign em{font-style:normal;font-weight:900;font-size:14px}
+.msc-cup{position:relative;width:96px;height:118px;margin:0 auto;border-radius:10px 10px 22px 22px;background:#12494A;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#fff;font-size:11px;font-weight:700}
+.msc-cup::after{content:"";position:absolute;right:-18px;top:30px;width:18px;height:42px;border:6px solid #12494A;border-left:0;border-radius:0 16px 16px 0}
+.msc-note{margin-top:26px;font-size:13px;color:#6b7478}
+.msc-mir .msc-hero{background:linear-gradient(135deg,#2a1417,#140e10);border-color:#5a2a30;color:#ead9dc}
+.msc-mir .msc-big svg{animation:ghTwitch 4.5s steps(1) infinite}
+.msc-mir .msc-badge{background:#5a0d12}
+.msc-r{color:#e0303f;font-weight:700;text-shadow:0 0 6px rgba(255,40,60,.35)}
+.msc-mir .msc-f figure{background:#1c1416;border-color:#5a2a30}.msc-mir .msc-f figcaption{color:#d9b8bd}
+@media(max-width:760px){.msc-hero{flex-direction:column;text-align:center}.msc-g{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.msc-big svg{animation:none}}
