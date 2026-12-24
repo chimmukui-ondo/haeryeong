@@ -377,9 +377,12 @@ ${just?`<p class="case-stamp" role="status">${S.qt&&S.qt[i]?'기록':'확인'}</
    else{SND.wrong();msg.textContent=`다섯 장 중 ${right}장이 제자리에 있다. 기록의 날짜를 다시 맞춰 보자.`;L.classList.remove('shake');void L.offsetWidth;L.classList.add('shake')}});
   o.querySelector('.bd-skip').addEventListener('click',()=>fin('skip'));
   setTimeout(()=>L.querySelector('.bd-c')?.focus(),50)}
+ const GLINE=[['glow','1장 끝! 두 번째 통지서가 어디서 왔는지 알아냈어요. 신입님, 정말 잘하고 있어요. 다음은 저쪽 공단이래요… 저도 따라갈게요.'],
+  ['worry','2장도 끝났어요. 이름을 부른다니… 저 지금 조금 떨고 있어요. 그래도 신입님 옆에 꼭 붙어 있을게요.'],
+  ['worry','이제 마지막 장이에요. 첫 출근까지 얼마 안 남았어요. 대답하지 말고, 손 내밀지 말고… 우리 같이 끝까지 가요.']];
  function inter(k){SND.thud();const I=INTER[k];const o=document.createElement('div');o.className='case-inter';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',I.t);
   w.appendChild(o);board(k,o,()=>{o.classList.remove('bd','solved');o.setAttribute('aria-label',I.t);
-  o.innerHTML=`<div class="ci-in"><p class="ci-k">제${k+1}장 끝 · 막간 · 첫 출근까지 ${lefts()}</p><p class="ci-t">${hhmm(clock())} · ${I.t}</p>${I.p.map(x=>x.startsWith('“')?`<q>${esc(x)}</q>`:`<p>${esc(x)}</p>`).join('')}<button type="button" class="ci-go">제${k+2}장 · ${CH[k+1]} →</button></div>`;
+  o.innerHTML=`<div class="ci-in"><p class="ci-k">제${k+1}장 끝 · 막간 · 첫 출근까지 ${lefts()}</p><p class="ci-t">${hhmm(clock())} · ${I.t}</p>${I.p.map(x=>x.startsWith('“')?`<q>${esc(x)}</q>`:`<p>${esc(x)}</p>`).join('')}${GSAY(GLINE[k][0],`<p>${esc(GLINE[k][1])}</p>`).replace('gh-say','gh-say ci-gh')}<button type="button" class="ci-go">제${k+2}장 · ${CH[k+1]} →</button></div>`;
   const b=o.querySelector('.ci-go');b.focus();const close=()=>{o.remove();body.querySelector('input')?.focus()};b.addEventListener('click',close);o.addEventListener('keydown',e=>{if(e.key==='Escape'&&!o.classList.contains('bd'))close()})})}
  const rsay=t=>{if(!SND.on()||!('speechSynthesis' in window)||/^\(/.test(t))return;try{const u=new SpeechSynthesisUtterance(t.replace(/^치[—지직\s]*—\s*/,''));u.lang='ko-KR';u.pitch=.55;u.rate=1.02;speechSynthesis.speak(u)}catch(e){}};
  const badge=()=>{let d=tab.querySelector('.rd-dot');if(S.rnew&&!d){d=document.createElement('i');d.className='rd-dot';d.setAttribute('aria-label','새 무전');tab.appendChild(d)}else if(!S.rnew&&d)d.remove()};
@@ -422,6 +425,23 @@ ${just?`<p class="case-stamp" role="status">${S.qt&&S.qt[i]?'기록':'확인'}</
    if(gdVis(t))gdShow(t,3,t===desk?'"알림마당"을 열어 봐요':'메뉴를 열어 "알림마당"으로',t===desk?'공단이 시민에게 알리는 글이 모여 있는 곳이에요. 첫 단서는 여기서부터 찾아봐요!':'메뉴 버튼을 눌러 "알림마당"을 찾아봐요. 공단이 시민에게 알리는 글이 모여 있어요.');return}
   gdClose()}
  addEventListener('hashchange',()=>setTimeout(gdRun,120));addEventListener('resize',()=>setTimeout(gdRun,120));HR._gd=gdRun;
+ /* 막혔을 때 소복이가 먼저 말 걸기: 한 단서에서 기록도 힌트도 없이 오래 머물면 */
+ const NUDGE_MS=4*60*1000,NK='hr-case-nudge';
+ const nRead=()=>{try{return JSON.parse(ls.get(NK)||'null')}catch(e){return null}};
+ const nSync=()=>{let n=nRead();const hn=(S.hints||{})[S.step]||0;if(!n||n.step!==S.step||n.t0!==S.t0||n.hn!==hn){n={step:S.step,t0:S.t0,hn,since:Date.now(),off:0};ls.set(NK,JSON.stringify(n))}return n};
+ const nClose=()=>{document.querySelector('.gh-nudge')?.remove();document.documentElement.classList.remove('gh-nudging')};
+ function nTick(){if(!S||S.end||!S.t0||S.solved.includes(S.step)||S.step>=N){nClose();return}const n=nSync();
+  const busy=!pan.hidden||document.querySelector('.case-inter,.gd,.case-cfgd,.hr-intro,.rd-pop,dialog[open]');
+  if(n.off||busy||Date.now()-n.since<NUDGE_MS){if(busy)nClose();return}
+  if(document.querySelector('.gh-nudge'))return;
+  const d=document.createElement('div');d.className='gh-nudge';d.setAttribute('role','status');d.setAttribute('aria-live','polite');
+  const left=(S.used||0)<MD().hints;
+  d.innerHTML=GSAY('worry',`<p>신입님, 혹시 막혔어요? 제가 도와줄까요?</p><small>${left?'힌트를 볼 때만 물때를 써요.':'물때는 다 썼지만, 단서를 같이 다시 읽어 봐요.'}</small><div class="gh-n-a"><button type="button" class="gh-n-go">${left?'도와줘요':'수첩 열기'}</button><button type="button" class="gh-n-no">괜찮아요</button></div>`);
+  w.appendChild(d);document.documentElement.classList.add('gh-nudging');
+  const off=()=>{const m=nRead()||n;m.off=1;ls.set(NK,JSON.stringify(m));nClose()};
+  d.querySelector('.gh-n-no').onclick=off;
+  d.querySelector('.gh-n-go').onclick=()=>{off();setOpen(true);setTimeout(()=>{const b=body.querySelector('.case-hint,.case-glow')||body.querySelector('.case-hints');if(b){b.scrollIntoView({block:'center'});b.classList.add('gh-hl');setTimeout(()=>b.classList.remove('gh-hl'),2600);b.focus?.()}},120)}}
+ setInterval(nTick,10000);setTimeout(nTick,1500);HR._nudge=nTick;
  HR.caseRedraw=()=>{if(!pan.hidden)draw();else{const L=left();tab.querySelector('small').textContent=S.end?'사건 파일 34-0333':NOLEFT()?'수사 중':`출근까지 ${lefts()}`}};
  draw();if(S.open&&!S.end)setOpen(true);badge();setTimeout(radio,5000);setTimeout(gdRun,900);setTimeout(nowDraw,1000);
  if(S.pi!=null&&!TRIAL){const k=S.pi;delete S.pi;save();setTimeout(()=>inter(k),300)}
@@ -703,7 +723,7 @@ HR.caseCall=num=>SIDEON?(HR._mods.more?HR._mods.more.sideCall(num):{who:'연결 
 /* ---------- 나눠 불러오는 코드 (2·3회차 · 보관소 → case-more.js, 결과 카드 → case-card.js, B열 보관함 → case-locker.js) ---------- */
 const S2K='hr-case2',S3K='hr-case3',rdj=k=>{try{return JSON.parse(ls.get(k)||'null')}catch(e){return null}};
 const found2=()=>rdj('hr-case2-end')||{},found3=()=>rdj('hr-case3-end')||{};
-HR._mods=HR._mods||{};const LZ={};const lazy=n=>LZ[n]||(LZ[n]=new Promise((res,rej)=>{if(HR._mods[n])return res(HR._mods[n]);const sc=document.createElement('script');sc.src='assets/case-'+n+'.js?v=2.56';sc.onload=()=>HR._mods[n]?res(HR._mods[n]):rej(new Error('module '+n));sc.onerror=()=>{delete LZ[n];rej(new Error('load '+n))};document.head.appendChild(sc)}));
+HR._mods=HR._mods||{};const LZ={};const lazy=n=>LZ[n]||(LZ[n]=new Promise((res,rej)=>{if(HR._mods[n])return res(HR._mods[n]);const sc=document.createElement('script');sc.src='assets/case-'+n+'.js?v=2.57';sc.onload=()=>HR._mods[n]?res(HR._mods[n]):rej(new Error('module '+n));sc.onerror=()=>{delete LZ[n];rej(new Error('load '+n))};document.head.appendChild(sc)}));
 HR.lazy=lazy;HR.caseLocker=()=>lazy('locker').then(m=>m.open());
 /* ---------- 이상 현상 (누리집 곳곳에 잠깐 나타나는 도래물) ---------- */
 const ANK='hr-case-anom';const anGot=()=>{try{return JSON.parse(ls.get(ANK)||'{}')}catch(e){return {}}};

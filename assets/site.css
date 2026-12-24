@@ -1471,3 +1471,18 @@ html.calm .gh-ic svg{animation:none}
 .sbh-hi p::before{content:"";position:absolute;left:-6px;top:14px;width:11px;height:11px;background:#fbf8f1;transform:rotate(45deg)}
 .sbh-hi p b{color:#b8390b}
 @media(prefers-reduced-motion:reduce){.sbh-big svg{animation:none}}
+
+/* 막간의 소복이 한마디 */
+.ci-gh{margin:18px 0 6px;text-align:left}.ci-gh .gh-b{font-size:14px}.ci-gh .gh-ic small{color:#9fb3af}
+/* 막혔을 때 소복이가 먼저 */
+.gh-nudge{position:fixed;left:16px;bottom:76px;z-index:62;width:min(330px,calc(100vw - 32px));padding:12px 12px 10px;border-radius:14px;background:#fbf8f1;box-shadow:0 16px 40px rgba(0,0,0,.35);border:1px solid #e4dccb;--cm:#6b6459;--ci:#1f2326;animation:ghIn .35s ease-out}
+html.case-right .gh-nudge{left:auto;right:16px}
+html.mirror .gh-nudge{bottom:136px}
+.gh-nudge .gh-say{margin:0}.gh-nudge small{display:block;margin-top:2px;font-size:11.5px;color:#7a7365}
+.gh-n-a{display:flex;gap:8px;margin-top:8px}
+.gh-n-go{height:32px;padding:0 14px;border-radius:8px;background:#12494A;color:#fff;font-weight:700;font-size:13px}
+.gh-n-no{height:32px;padding:0 10px;border-radius:8px;color:#6b6459;font-size:12.5px;text-decoration:underline;text-underline-offset:3px}
+.gh-hl{outline:3px solid #E0480F;outline-offset:3px;border-radius:8px;transition:outline-color .3s}
+@keyframes ghIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.gh-nudge{animation:none}}
+html.gh-nudging .case-now{display:none}
