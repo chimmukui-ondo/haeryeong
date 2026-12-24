@@ -19,4 +19,8 @@ async function findClue(p,B,k,tick){const w=ms=>tick?p.clock.runFor(ms):p.waitFo
  const n=await p.locator('.clue-t:not(.clue-got)').count();if(!n)return false;
  await p.locator('.clue-t:not(.clue-got)').first().evaluate(e=>e.click());await w(500);
  return p.evaluate(k=>JSON.parse(localStorage.getItem('hr-case')).solved.includes(k),k)}
-module.exports={ROOT,B,OUT,finish,AXE,findClue};
+/* 게임 설정 창(탭 콘솔): 항목이 든 탭을 열고 스위치(라벨)를 누름. on을 주면 그 상태가 되도록 */
+async function cfgTab(p,sel){await p.evaluate(sel=>{const el=document.querySelector('.case-cfgd '+sel);const pane=el&&el.closest('.cc-pane');if(pane&&!pane.classList.contains('on'))document.querySelector('.case-cfgd .cc-tab[data-t="'+pane.dataset.p+'"]').click()},sel)}
+async function cfgToggle(p,k,on){await cfgTab(p,`input[data-k="${k}"]`);const cur=await p.evaluate(k=>document.querySelector(`.case-cfgd input[data-k="${k}"]`).checked,k);if(on===undefined||cur!==on)await p.locator(`.case-cfgd label:has(input[data-k="${k}"])`).click()}
+async function cfgClick(p,sel){await cfgTab(p,sel);await p.click('.case-cfgd '+sel)}
+module.exports={ROOT,B,OUT,finish,AXE,findClue,cfgToggle,cfgClick,cfgTab};

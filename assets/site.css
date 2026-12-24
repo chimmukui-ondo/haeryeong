@@ -1531,3 +1531,31 @@ html.calm .gh-j,html.calm .gh-other .gh-ic svg{animation:none}
 .msc-mir .msc-f figure{background:#1c1416;border-color:#5a2a30}.msc-mir .msc-f figcaption{color:#d9b8bd}
 @media(max-width:760px){.msc-hero{flex-direction:column;text-align:center}.msc-g{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.msc-big svg{animation:none}}
+
+/* 게임 설정 창: 탭 콘솔 */
+.cfg-in.cc{width:min(860px,100%);max-height:calc(100vh - 40px);overflow:auto;padding:18px 20px 16px;border-radius:16px;background:linear-gradient(180deg,#0c2424,#071717);border:1px solid rgba(255,255,255,.12);box-shadow:0 30px 70px rgba(0,0,0,.55);color:#e9efed}
+.cc-hd{display:flex;align-items:center;gap:10px;margin-bottom:14px}.cc-hd h2{margin:0;font-size:17px;color:#fff;letter-spacing:.04em}
+.cc-say{display:flex;align-items:center;gap:8px;margin-left:12px;padding:4px 12px 4px 6px;border-radius:99px;background:rgba(255,255,255,.06);font-size:12.5px;color:#b9ccc8;min-width:0}.cc-say em{font-style:normal}.cc-say svg{flex:none}
+.cc-x{margin-left:auto;flex:none;width:34px;height:34px;border-radius:50%;color:#cfe;font-size:22px;line-height:1;background:rgba(255,255,255,.06)}
+.cc .sb-row{margin:0}.cc .sb-row input{position:absolute;opacity:0;pointer-events:none}.cc .sb-row input:checked+.sb-sw{background:#2f9ea5}.cc .sb-row input:checked+.sb-sw::after{left:19px;background:#fff}.cc .sb-row input:focus-visible+.sb-sw{outline:3px solid #ffb38a;outline-offset:2px}
+.cc-ctl{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08)}
+.cc-vol{display:flex;align-items:center;gap:8px}.cc-vol input{width:150px;accent-color:#2f9ea5}.cc-vol output{min-width:2em;text-align:right;font-weight:700;color:#fff}
+.cc-seg{display:flex;gap:4px;flex:none}.cc-seg button,.cc-btn{padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04);color:#dfe7e5;font-size:12.5px;font-weight:700;white-space:nowrap}
+.cc-seg button[aria-pressed=true]{background:#2f9ea5;border-color:#2f9ea5;color:#fff}
+.cc-btn:hover,.cc-seg button:hover{border-color:rgba(255,255,255,.4)}
+.cc-pre{display:flex;align-items:center;gap:8px;padding:12px;border-radius:10px;border:1px dashed rgba(255,255,255,.18)}.cc-pre span{margin-right:auto;font-weight:700;font-size:13px}
+.cc-pnote{margin:6px 2px 0;font-size:12.5px;color:#9fb3af}
+.cc-foot{display:flex;align-items:center;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1);flex-wrap:wrap}
+.cc-diff{font-size:12.5px;color:#9fb3af}.cc-diff b{color:#fff}.cc-diff small{display:block;font-size:11px}
+.cc-links{display:flex;gap:14px;margin-left:auto;align-items:center}.cc-links button,.cc-links a{font-size:12.5px;color:#b9ccc8;text-decoration:underline;text-underline-offset:3px;background:none;border:0}.cc-links .cc-danger{color:#ff9a8a}
+.cc-close{height:38px;padding:0 22px;border-radius:10px;background:#D0400C;color:#fff;font-weight:700}
+.cc-b{display:grid;grid-template-columns:190px 1fr;gap:16px;min-height:430px}
+.cc-tabs{display:flex;flex-direction:column;gap:4px;padding-right:12px;border-right:1px solid rgba(255,255,255,.08)}
+.cc-tab{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:#b9ccc8;font-weight:700;font-size:14px;text-align:left;background:none}
+.cc-tab:hover{background:rgba(255,255,255,.05)}
+.cc-tab svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.cc-tab small{margin-left:auto;font-size:11px;font-weight:500;color:#7f9894}
+.cc-tab[aria-selected=true]{background:rgba(224,72,15,.16);color:#fff;box-shadow:inset 3px 0 0 #E0480F}
+.cc-tab:focus-visible{outline:3px solid #ffb38a;outline-offset:1px}
+.cc-pane{display:none;flex-direction:column;gap:6px}.cc-pane.on{display:flex}.cc-pane>h3{margin:2px 0 6px;font-size:18px;color:#fff}.cc-pane>p.cc-pd{margin:-4px 0 8px;font-size:12.5px;color:#9fb3af}
+.cc .gh-r{color:#ff5a68;font-weight:700}.cc .gh-x{color:#9f8a8e}
