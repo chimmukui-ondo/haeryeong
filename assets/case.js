@@ -86,6 +86,20 @@ HR.ghost=GHOST;HR.ghostSay=GSAY;HR.fmtH=fmtH;HR.isMir=GMIR;
   if(getComputedStyle(box).position==='static')box.style.position='relative';box.appendChild(say);
   try{const SN=HR._k&&HR._k.SND;if(SN&&SN.on())(mir?SN.wrong||SN.pen:SN.pen||SN.chime).call(SN)}catch(x){}
   setTimeout(()=>{const cur=box.querySelector('svg.gh-svg');if(cur)cur.outerHTML=keep;say.remove();delete box.dataset.poking},1400)});}
+/*PROGCODE*/
+/* 진행 코드: 이 브라우저의 게임 진행을 코드 한 줄로 → 다른 컴퓨터에서 넣으면 이어서. 정식판 해제 · 관리자 · 화면 설정은 넣지 않음 */
+const PKEYS=['hr-case','hr-case-end','hr-case2','hr-case2-end','hr-case3','hr-case3-end','hr-case-ach','hr-case-memo','hr-case-calls','hr-case-anom','hr-arch-seen','hr-unl','hr-intro','hr-pro'];
+const pHash=t=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (h2>>>0).toString(36).slice(0,4).toUpperCase()};
+const b64u={to:u8=>{let s='';u8.forEach(b=>s+=String.fromCharCode(b));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},from:t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const s=atob(t);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}};
+const zip=async(u8,dir)=>{if(typeof CompressionStream==='undefined')return null;const st=new Blob([u8]).stream().pipeThrough(dir?new CompressionStream('deflate-raw'):new DecompressionStream('deflate-raw'));return new Uint8Array(await new Response(st).arrayBuffer())};
+HR.progExport=async()=>{const o={};PKEYS.forEach(k=>{const v=ls.get(k);if(v!=null)o[k]=v});if(!o['hr-case'])return null;
+ const raw=new TextEncoder().encode(JSON.stringify({v:1,o}));const z=await zip(raw,1).catch(()=>null);const body=(z?'Z':'J')+b64u.to(z||raw);return 'HR1-'+pHash(body)+'-'+body};
+HR.progImport=async code=>{code=String(code||'').replace(/\s+/g,'');const m=code.match(/^HR1-([0-9A-Z]{1,4})-([ZJ])([A-Za-z0-9_-]+)$/);if(!m)return {ok:false,why:'코드 모양이 맞지 않아요. HR1- 로 시작하는 한 줄 전체를 붙여 넣어 주세요.'};
+ if(pHash(m[2]+m[3])!==m[1])return {ok:false,why:'코드 일부가 빠졌거나 바뀐 것 같아요. 한 줄 전체를 다시 복사해 주세요.'};
+ let d;try{let u=b64u.from(m[3]);if(m[2]==='Z'){u=await zip(u,0);if(!u)return {ok:false,why:'이 브라우저는 압축된 코드를 읽지 못해요. 크롬 · 엣지 · 파이어폭스 최신판에서 열어 주세요.'}}d=JSON.parse(new TextDecoder().decode(u))}catch(e){return {ok:false,why:'코드를 읽지 못했어요. 한 줄 전체를 다시 복사해 주세요.'}}
+ if(!d||d.v!==1||!d.o||!d.o['hr-case'])return {ok:false,why:'진행 기록이 들어 있지 않은 코드예요.'};
+ PKEYS.forEach(k=>ls.set(k,null));Object.entries(d.o).forEach(([k,v])=>{if(PKEYS.includes(k))ls.set(k,v)});try{window.name=''}catch(e){}
+ let st=null;try{st=JSON.parse(d.o['hr-case'])}catch(e){}return {ok:true,st}};
 const NOLEFT=()=>ls.get('hr-case-noleft')==='1',HARD=()=>ls.get('hr-case-hard')==='1';HR.caseHard=HARD;
 const applyPrefs=()=>{const d=document.documentElement.classList;d.toggle('no-left',NOLEFT());d.toggle('clue-hard',ls.get('hr-case-hard')==='1');d.toggle('case-right',ls.get('hr-case-right')==='1')};applyPrefs();
 let S=(()=>{try{return JSON.parse(ls.get(KEY)||'null')}catch(e){return null}})();
@@ -548,7 +562,7 @@ function cfgOpen(from){document.querySelector('.case-cfgd')?.remove();const o=do
    +`<div class="cc-ctl">${ic('theme')}<span class="sb-tx"><b>화면</b><small>누리집 맨 위 단추와 같아요</small></span><span class="cc-seg cfg-seg" role="group" aria-label="화면 밝기">${[['light','밝게'],['dark','어둡게']].map(([k,n])=>`<button type="button" data-th="${k}" aria-pressed="${(HR.theme?HR.theme.get():'light')===k}">${n}</button>`).join('')}</span></div>`,4],
   ['guide','도움','처음이라면 길잡이와 할 일 표시를 켜 두세요.',['goal','guide','calm','assist','mread'].map(row).join(''),5],
   ['right','사건 수첩','수첩의 위치와 표시를 바꿔요.',['right','noleft','hard'].map(row).join(''),3],
-  ['reset','한 번에 · 기록','추천 설정으로 맞추거나 처음부터 다시 시작해요.',`<div class="cc-pre cfg-p"><span>한 번에 바꾸기</span><button type="button" class="cc-btn" data-preset="rec">처음 하는 사람 추천</button><button type="button" class="cc-btn" data-preset="def">기본값으로</button></div><p class="cc-pnote">추천: 소리 · 지금 할 일 · 길잡이를 켜고 나머지는 꺼요. 기본값: 소리도 꺼요. 화면 밝기는 그대로예요.</p>`,0]];
+  ['reset','한 번에 · 기록','추천 설정으로 맞추거나 처음부터 다시 시작해요.',`<div class="cc-pre cfg-p"><span>한 번에 바꾸기</span><button type="button" class="cc-btn" data-preset="rec">처음 하는 사람 추천</button><button type="button" class="cc-btn" data-preset="def">기본값으로</button></div><p class="cc-pnote">추천: 소리 · 지금 할 일 · 길잡이를 켜고 나머지는 꺼요. 기본값: 소리도 꺼요. 화면 밝기는 그대로예요.</p><div class="cc-code"><b>다른 컴퓨터에서 이어하기</b><p>진행 코드를 받아 두었다가, 다른 컴퓨터 · 다른 브라우저의 이 창에 넣으면 그대로 이어서 할 수 있어요.</p><div class="cc-code-r"><button type="button" class="cc-btn cc-get">진행 코드 받기</button><button type="button" class="cc-btn cc-copy" hidden>복사</button></div><textarea class="cc-out" readonly hidden aria-label="진행 코드"></textarea><div class="cc-code-r"><textarea class="cc-in" rows="2" placeholder="HR1- 로 시작하는 진행 코드를 붙여 넣으세요" aria-label="진행 코드 넣기"></textarea><button type="button" class="cc-btn cc-put">불러오기</button></div><p class="cc-cmsg" role="status" aria-live="polite"></p><small>정식판 코드 · 화면 설정은 들어 있지 않아요. 새 컴퓨터에서는 정식판 코드를 한 번 더 넣어 주세요.</small></div>`,0]];
  let cur=+(sessionStorage.getItem('hr-cfg-tab')||0);if(!(cur>=0&&cur<TABS.length))cur=0;
  o.innerHTML=`<div class="cfg-in cc"><div class="cc-hd"><span class="sb-led"></span><h2 id="cfgT">게임 설정</h2><span class="cc-say">${GHOST(GMIR()?'other':'base',40)}<em>${GMIR()?fmtH('바꾼 건 바로 적용돼. [[되돌릴 수는 없어.]] ~~농담이야~~'):'바꾼 건 바로 적용돼요! 잘 모르겠으면 그대로 둬도 괜찮아요.'}</em></span><button type="button" class="cfg-x cc-x" aria-label="설정 닫기">×</button></div>
 <div class="cc-b"><div class="cc-tabs" role="tablist" aria-label="설정 묶음">${TABS.map((t,i)=>`<button type="button" class="cc-tab" role="tab" id="cfgTab${i}" aria-controls="cfgPane${i}" aria-selected="${i===cur}" tabindex="${i===cur?0:-1}" data-t="${i}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[t[0]]}</svg>${t[1]}${t[4]?`<small>${t[4]}</small>`:''}</button>`).join('')}</div>
@@ -563,13 +577,21 @@ function cfgOpen(from){document.querySelector('.case-cfgd')?.remove();const o=do
   o.querySelector('.cfg-try').addEventListener('click',()=>{if(!SND.on()){SND.set(true);const c=o.querySelector('input[data-k="snd"]');if(c)c.checked=true;dispatchEvent(new Event('hr-cfg'))}SND.vol();SND.pen();setTimeout(()=>SND.stamp(),420)});
   o.querySelectorAll('[data-fs]').forEach(b=>b.addEventListener('click',()=>{HR.fs?.set(+b.dataset.fs);o.querySelectorAll('[data-fs]').forEach(x=>x.setAttribute('aria-pressed',x===b));srSay('글자 크기 '+b.dataset.fs+'%')}));
   o.querySelectorAll('[data-th]').forEach(b=>b.addEventListener('click',()=>{HR.theme?.set(b.dataset.th);o.querySelectorAll('[data-th]').forEach(x=>x.setAttribute('aria-pressed',x===b));srSay(b.textContent)}))}
+ {const out=o.querySelector('.cc-out'),cp=o.querySelector('.cc-copy'),msg=o.querySelector('.cc-cmsg');
+  o.querySelector('.cc-get').onclick=async()=>{const c=await HR.progExport();if(!c){msg.textContent='아직 저장된 진행이 없어요. 수사를 시작한 뒤에 받을 수 있어요.';return}out.value=c;out.hidden=false;cp.hidden=false;out.focus();out.select();msg.textContent=`진행 코드를 만들었어요 (${c.length}자). 복사해서 메모장 · 메일 등에 보관하세요.`};
+  cp.onclick=async()=>{try{await navigator.clipboard.writeText(out.value);msg.textContent='복사했어요!'}catch(e){out.select();msg.textContent='Ctrl+C로 복사해 주세요.'}};
+  o.querySelector('.cc-put').onclick=async()=>{const v=o.querySelector('.cc-in').value.trim();if(!v){msg.textContent='진행 코드를 붙여 넣어 주세요.';return}
+   if(ls.get('hr-case')&&!confirm('이 브라우저의 지금 진행을 코드의 진행으로 바꿀까요? 지금 진행은 사라져요.'))return;
+   const r=await HR.progImport(v);if(!r.ok){msg.textContent=r.why;return}msg.textContent='불러왔어요! 이어서 시작할게요.';
+   setTimeout(()=>{location.href=r.st&&r.st.end?'play.html#ending-'+r.st.end:'index.html'},600)}}
+ if(from==='code'){o._tab(3);setTimeout(()=>o.querySelector('.cc-in')?.focus(),50)}
  o.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>{const rec=b.dataset.preset==='rec';
   const want={snd:rec,calm:false,assist:false,mread:false,goal:true,guide:true,noleft:false,hard:false,right:false};
   R.forEach(r=>{if(!(r[0] in want))return;const v=want[r[0]];if(r[0]==='snd'){if(SND.on()!==v)SND.set(v)}else if(r[3]()!==v)r[4](v);if(r[0]==='guide'&&v&&ls.get('hr-guide')==='done')ls.set('hr-guide',null);const c=o.querySelector(`input[data-k="${r[0]}"]`);if(c)c.checked=v});
   ls.set('hr-case-vol',null);const vr=o.querySelector('#cfgVol');vr.value=80;o.querySelector('#cfgVolO').textContent='80';SND.vol();
   HR.fs?.set(100);o.querySelectorAll('[data-fs]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.fs==='100'));
   dispatchEvent(new Event('hr-cfg'));srSay(rec?'처음 하는 사람 추천 설정을 적용했습니다':'기본값으로 되돌렸습니다');toast(rec?'추천 설정을 적용했습니다 · 소리 켜기 · 할 일 표시 · 길잡이':'기본값으로 되돌렸습니다 (화면 밝기는 그대로)')}));
- const close=()=>{o.remove();document.documentElement.classList.remove('hi-on');(from&&from.isConnected?from:document.getElementById('caseTab'))?.focus();setTimeout(()=>{HR._now?.();HR._gd?.()},50)};
+ const close=()=>{o.remove();document.documentElement.classList.remove('hi-on');(from&&from.isConnected?from:document.getElementById('caseTab')||document.querySelector('.cv-pcode'))?.focus();setTimeout(()=>{HR._now?.();HR._gd?.()},50)};
  o.querySelector('.cfg-x').onclick=close;o.querySelector('.cfg-ok').onclick=close;o.addEventListener('click',e=>{if(e.target===o)close()});o.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();close()}});
  o.querySelector('.cfg-intro').onclick=()=>{close();setTimeout(()=>intro(true),60)};o.querySelector('.cfg-wipe').onclick=()=>HR.caseWipe();
  const f=[...o.querySelectorAll('input,button,a')];o.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}});
@@ -664,6 +686,30 @@ function cover(){
     k=g==='next'?(x.to??k+1):sc.findIndex(y=>y.id===g);draw()}))};
   P.querySelector('.pro-skip').onclick=()=>{P.hidden=true;done()};draw()}
  $('cv-cont').addEventListener('click',()=>{S.open=true;save();location.href='index.html'});
+ {const a=document.querySelector('#cv-intro .acts');if(a&&!a.querySelector('.cv-pcode')){a.insertAdjacentHTML('beforeend','<button type="button" class="b3 cv-pcode">다른 컴퓨터에서 이어하기</button>');a.querySelector('.cv-pcode').addEventListener('click',()=>cfgOpen('code'))}}
+
+ /* 엔딩 뒤 소복이의 수사 일지: 내 플레이를 한 장으로 */
+ function diary(k){if(!S)return;document.querySelector('.dy-bg')?.remove();const rows=logRows(S),fmt=s=>s>=3600?`${Math.floor(s/3600)}시간 ${Math.floor(s%3600/60)}분`:s>=60?`${Math.floor(s/60)}분 ${s%60}초`:`${s}초`;
+  const tot=rows.reduce((a,r)=>a+r.sec,0),hints=rows.reduce((a,r)=>a+r.hint,0),wrong=rows.reduce((a,r)=>a+r.wrong,0),done=rows.filter(r=>r.done).length,peek=rows.filter(r=>r.peek).length;
+  const chs=CH.map((n,i)=>{const rr=rows.filter(r=>r.ch===i+1);return {n:i+1,t:n,sec:rr.reduce((a,r)=>a+r.sec,0),hint:rr.reduce((a,r)=>a+r.hint,0),done:rr.filter(r=>r.done).length,all:rr.length}});
+  const mx=Math.max(1,...chs.map(c=>c.sec));const stuck=rows.slice().sort((a,b)=>b.sec-a.sec)[0];
+  const q=Object.entries(S.qt||{}).sort((a,b)=>a[0]-b[0]).map(([i,v])=>({i:+i,...v}));const qs=q.length>3?[q[0],q[Math.floor(q.length/2)],q[q.length-1]]:q;
+  const E=ENDS[k]||['엔딩',''];
+  const face=k==='d'?'sad':k==='b'?'worry':hints===0?'surprise':'proud';
+  const say=k==='d'?'시간이 다 됐어요… 그래도 여기까지 온 건 신입님이에요. 다음엔 제가 더 빨리 도와줄게요.':k==='b'?'신입님… 무사한 거 맞죠? 다른 결말도 있대요. 한 번 더 같이 가요.':k==='c'?'열세 번째 표를 찾아냈어요! 공단 역사에 남을 수사예요, 신입님.':hints===0?'힌트 없이 끝까지!? 신입님, 혹시 저보다 공단을 잘 아는 거 아니에요?':hints<=3?'힌트도 거의 안 쓰고! 정말 잘했어요, 신입님.':'끝까지 함께해서 기뻤어요. 다음 출근 때도 제가 옆에 있을게요.';
+  const o=document.createElement('div');o.className='dy-bg';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','dyT');
+  o.innerHTML=`<div class="dy"><button type="button" class="dy-x" aria-label="닫기">×</button>
+<div class="dy-hd"><div class="dy-gh">${GHOST(face,120)}</div><div><p class="dy-k">해령시 안개관리공단 · 사건 파일 34-0333</p><h2 id="dyT">소복이의 수사 일지</h2><p class="dy-end"><b>${E[0]}</b> · ${esc(E[1])} <span>${(MODES[S.mode]||MODES.r).name}</span></p></div></div>
+<div class="dy-say">${esc(say)}</div>
+<div class="dy-stat"><div><b>${fmt(tot)}</b><small>누리집을 본 시간</small></div><div><b>${done} / ${rows.length}</b><small>푼 단서</small></div><div><b>${hints}번</b><small>힌트${peek?` · 정답 보기 ${peek}`:''}</small></div><div><b>${wrong}번</b><small>헛짚은 횟수</small></div></div>
+<h3>장마다</h3><div class="dy-ch">${chs.map(c=>`<div class="dy-row"><span class="dy-cn">${c.n}장 · ${esc(c.t)}</span><span class="dy-bar"><i style="width:${Math.max(3,Math.round(c.sec/mx*100))}%"></i></span><span class="dy-cv">${fmt(c.sec)}${c.hint?` · 힌트 ${c.hint}`:''}</span></div>`).join('')}</div>
+${stuck&&stuck.sec>0?`<h3>가장 오래 머문 단서</h3><p class="dy-stuck"><b>단서 ${stuck.n} · ${esc(stuck.t)}</b> ${fmt(stuck.sec)}${stuck.hint?` · 힌트 ${stuck.hint}번`:''}${stuck.wrong?` · 헛짚음 ${stuck.wrong}번`:''} <em>${stuck.sec>=600?'여기서 정말 고생했죠? 저도 같이 머리 싸맸어요.':'그래도 금방 찾아냈어요!'}</em></p>`:''}
+${qs.length?`<h3>수첩에 옮겨 적은 문장</h3><ul class="dy-q">${qs.map(x=>`<li><q>${esc(x.t)}</q><small>단서 ${x.i+1} · ${esc(x.s||'')}</small></li>`).join('')}</ul>`:''}
+<div class="dy-a"><button type="button" class="dy-print">인쇄 · PDF로 저장</button><button type="button" class="dy-ok">닫기</button></div></div>`;
+  document.body.appendChild(o);const close=()=>{o.remove();document.querySelector('.cv-diary')?.focus()};o.querySelector('.dy-x').onclick=close;o.querySelector('.dy-ok').onclick=close;o.addEventListener('click',e=>{if(e.target===o)close()});o.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+  o.querySelector('.dy-print').onclick=()=>{document.documentElement.classList.add('dy-printing');print();setTimeout(()=>document.documentElement.classList.remove('dy-printing'),500)};o.querySelector('.dy-ok').focus()}
+ HR._diary=diary;
+ ['a','b','c','d'].forEach(k=>{const sec=$('cv-end-'+k),acts=sec?.querySelector('.acts');if(!acts||acts.querySelector('.cv-diary'))return;acts.insertAdjacentHTML('afterbegin','<button type="button" class="b1 cv-diary">소복이의 수사 일지</button>');acts.querySelector('.cv-diary').addEventListener('click',()=>diary(k))});
  const cardOpen=(k,side)=>lazy('card').then(m=>m.open(k,side));
  ['a','b','c','d'].forEach(k=>{const sec=$('cv-end-'+k),acts=sec?.querySelector('.acts');if(!acts||acts.querySelector('.cv-card'))return;acts.insertAdjacentHTML('afterbegin','<button type="button" class="b2 cv-card">결과 카드 저장</button>');acts.querySelector('.cv-card').addEventListener('click',()=>cardOpen(k))});
  HR._card=(k,side)=>lazy('card').then(m=>m.draw(k,side)).then(c=>c.toDataURL('image/png'));HR._cardOpen=cardOpen;
@@ -776,7 +822,7 @@ HR.caseCall=num=>SIDEON?(HR._mods.more?HR._mods.more.sideCall(num):{who:'연결 
 /* ---------- 나눠 불러오는 코드 (2·3회차 · 보관소 → case-more.js, 결과 카드 → case-card.js, B열 보관함 → case-locker.js) ---------- */
 const S2K='hr-case2',S3K='hr-case3',rdj=k=>{try{return JSON.parse(ls.get(k)||'null')}catch(e){return null}};
 const found2=()=>rdj('hr-case2-end')||{},found3=()=>rdj('hr-case3-end')||{};
-HR._mods=HR._mods||{};const LZ={};const lazy=n=>LZ[n]||(LZ[n]=new Promise((res,rej)=>{if(HR._mods[n])return res(HR._mods[n]);const sc=document.createElement('script');sc.src='assets/case-'+n+'.js?v=2.61';sc.onload=()=>HR._mods[n]?res(HR._mods[n]):rej(new Error('module '+n));sc.onerror=()=>{delete LZ[n];rej(new Error('load '+n))};document.head.appendChild(sc)}));
+HR._mods=HR._mods||{};const LZ={};const lazy=n=>LZ[n]||(LZ[n]=new Promise((res,rej)=>{if(HR._mods[n])return res(HR._mods[n]);const sc=document.createElement('script');sc.src='assets/case-'+n+'.js?v=2.62';sc.onload=()=>HR._mods[n]?res(HR._mods[n]):rej(new Error('module '+n));sc.onerror=()=>{delete LZ[n];rej(new Error('load '+n))};document.head.appendChild(sc)}));
 HR.lazy=lazy;HR.caseLocker=()=>lazy('locker').then(m=>m.open());
 /* ---------- 이상 현상 (누리집 곳곳에 잠깐 나타나는 도래물) ---------- */
 const ANK='hr-case-anom';const anGot=()=>{try{return JSON.parse(ls.get(ANK)||'{}')}catch(e){return {}}};

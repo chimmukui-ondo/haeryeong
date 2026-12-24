@@ -1568,3 +1568,27 @@ html.calm .gh-j,html.calm .gh-other .gh-ic svg{animation:none}
 .gh-pop-o{background:#2a0f13;color:#ffb3ba;border:1px solid #5a2a30}.gh-pop .gh-r{color:#ff5a68}.gh-pop .gh-x{color:#b9a3a7}
 @keyframes ghPop{from{opacity:0;transform:translate(-50%,4px)}to{opacity:1;transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.gh-poke,.gh-pop{animation:none!important}}
+
+/* 진행 코드 */
+.cc-code{margin-top:14px;padding:12px;border-radius:10px;background:rgba(79,179,185,.07);border:1px solid rgba(79,179,185,.25)}
+.cc-code>b{color:#fff;font-size:14px}.cc-code>p{margin:4px 0 8px;font-size:12.5px;color:#b9ccc8}.cc-code>small{display:block;margin-top:6px;font-size:11.5px;color:#8fa6a2}
+.cc-code-r{display:flex;gap:6px;align-items:stretch;margin-top:6px}
+.cc-code textarea{flex:1;width:100%;min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.25);color:#fff;font:12px/1.4 ui-monospace,Menlo,monospace;word-break:break-all;resize:vertical}
+.cc-out{margin-top:6px;height:64px}.cc-cmsg{margin:6px 0 0;font-size:12.5px;color:#9fe3e8;min-height:1em}
+/* 소복이의 수사 일지 */
+.dy-bg{position:fixed;inset:0;z-index:400;background:rgba(5,15,15,.7);display:grid;place-items:center;padding:20px;overflow:auto}
+.dy{position:relative;width:min(720px,100%);max-height:calc(100vh - 40px);overflow:auto;padding:26px 30px 22px;border-radius:18px;background:#fbf8f1;color:#1f2326;box-shadow:0 30px 70px rgba(0,0,0,.5);background-image:repeating-linear-gradient(transparent 0 31px,rgba(120,100,70,.07) 31px 32px)}
+.dy-x{position:absolute;right:14px;top:12px;width:34px;height:34px;border-radius:50%;font-size:22px;color:#6b6459}
+.dy-hd{display:flex;gap:18px;align-items:center}.dy-gh svg{display:block}
+.dy-k{margin:0;font-size:12px;font-weight:700;color:#c63a0b;letter-spacing:.04em}.dy h2{margin:2px 0 4px;font-family:"Noto Serif KR",serif;font-size:28px}
+.dy-end{margin:0;font-size:14px}.dy-end b{color:#12494A}.dy-end span{margin-left:6px;padding:1px 8px;border-radius:99px;background:#12494A;color:#fff;font-size:11.5px}
+.dy-say{position:relative;margin:14px 0 16px;padding:10px 14px;border-radius:12px;background:#fff;border:1.5px solid #e4dccb;font-size:14.5px;line-height:1.6}
+.dy-stat{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.dy-stat div{padding:10px;border-radius:10px;background:#fff;border:1px solid #ece4d3;text-align:center}.dy-stat b{display:block;font-size:18px;color:#12494A}.dy-stat small{font-size:11.5px;color:#6b6459}
+.dy h3{margin:18px 0 8px;font-size:14px;color:#6b6459;letter-spacing:.06em}
+.dy-row{display:grid;grid-template-columns:150px 1fr 150px;gap:10px;align-items:center;margin:5px 0;font-size:13px}.dy-cn{font-weight:700}
+.dy-bar{height:10px;border-radius:99px;background:#ece4d3;overflow:hidden}.dy-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#4fb3b9,#12494A)}.dy-cv{text-align:right;color:#5f594d;font-size:12.5px}
+.dy-stuck{margin:0;font-size:13.5px}.dy-stuck em{display:block;font-style:normal;color:#6b6459;margin-top:2px}
+.dy-q{list-style:none;margin:0;padding:0;display:grid;gap:8px}.dy-q li{padding:8px 12px;border-left:3px solid #2b8a55;background:#eef5ef;border-radius:0 8px 8px 0}
+.dy-q q{display:block;font-family:"Noto Serif KR",serif;font-size:13.5px;quotes:"“" "”"}.dy-q small{font-size:11.5px;color:#5f6f63}
+.dy-a{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.dy-a button{height:38px;padding:0 16px;border-radius:10px;font-weight:700}.dy-print{border:1px solid #cfc5b0;background:#fff}.dy-ok{background:#12494A;color:#fff}
+@media print{html.dy-printing body>*:not(.dy-bg){display:none!important}html.dy-printing .dy-bg{position:static;background:none;padding:0}html.dy-printing .dy{box-shadow:none;max-height:none;overflow:visible}html.dy-printing .dy-a,html.dy-printing .dy-x{display:none}}
