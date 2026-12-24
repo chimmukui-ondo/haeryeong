@@ -1486,3 +1486,19 @@ html.mirror .gh-nudge{bottom:136px}
 @keyframes ghIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.gh-nudge{animation:none}}
 html.gh-nudging .case-now{display:none}
+
+/* 저쪽 소복이: 텍스트 고어 */
+.gh-other .gh-b{background:#1c1416;border-color:#5a2a30;color:#e9dfe1}
+.gh-other .gh-b::before{background:#1c1416;border-color:#5a2a30}
+.gh-other .gh-b b{color:#ff9aa3}
+.gh-other .gh-ic small{color:#a8404b;letter-spacing:.08em}
+.gh-other .gh-ic svg{animation:ghTwitch 4.5s steps(1) infinite}
+.gh-x{color:#b9a3a7;text-decoration-color:#c0303d;text-decoration-thickness:2px}
+.gh-r{color:#ff5a68;font-weight:700;text-shadow:0 0 6px rgba(255,40,60,.45),1px 0 0 rgba(0,200,255,.35)}
+.gh-j{display:inline-block;animation:ghShake .25s steps(2) infinite;color:#f2c9ce}
+.gh-say-glow.gh-other .gh-b,.gh-other.gh-say-other .gh-b{background:#1c1416}
+@keyframes ghTwitch{0%,92%,100%{transform:none}93%{transform:translate(2px,-1px) skewX(-6deg)}95%{transform:translate(-2px,1px) scaleX(-1)}97%{transform:none}}
+@keyframes ghShake{0%{transform:translate(0,0)}50%{transform:translate(1px,-1px)}100%{transform:translate(-1px,1px)}}
+@media(prefers-reduced-motion:reduce){.gh-other .gh-ic svg,.gh-j{animation:none}}
+html.calm .gh-j,html.calm .gh-other .gh-ic svg{animation:none}
+.gh-nudge.gh-mir{background:#140e10;border-color:#5a2a30}
